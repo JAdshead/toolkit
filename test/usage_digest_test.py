@@ -482,6 +482,16 @@ class UsageDigestTest(unittest.TestCase):
         loader.exec_module(module)
         return module
 
+    def test_loading_the_script_leaves_no_bytecode_beside_it(self):
+        scripts = os.path.join(self.tmp.name, "scripts")
+        os.mkdir(scripts)
+        copy = os.path.join(scripts, "usage-digest")
+        with open(DIGEST) as src, open(copy, "w") as dst:
+            dst.write(src.read())
+        loader = importlib.machinery.SourceFileLoader("usage_digest_copy", copy)
+        loader.exec_module(importlib.util.module_from_spec(importlib.util.spec_from_loader("usage_digest_copy", loader)))
+        self.assertNotIn("__pycache__", os.listdir(scripts))
+
     def test_out_in_a_folder_that_cant_take_a_new_file_reports_why(self):
         module = self.load_digest_module()
         out = os.path.join(self.tmp.name, "reports", "digest.md")
