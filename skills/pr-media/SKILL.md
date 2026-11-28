@@ -22,6 +22,8 @@ Exit 0: it changes views, components, templates, styles or copy (it prints those
 
 ## 2. Capture
 
+If the caller hands you screenshots whose `head.txt` is the PR's head (`implement` takes them with `ui-design` before the PR opens), attach those instead of capturing them again, and capture only what they lack, such as each changed interaction's GIF.
+
 Capturing runs the PR's code. Before running its head, check `gh pr view <pr> --json isCrossRepository` and `gh api "repos/{owner}/{repo}/pulls/<pr>" --jq .author_association`: running it is fine when the PR is not from a fork and its author is `OWNER`, `MEMBER` or `COLLABORATOR`. Otherwise ask the user before running it.
 
 Run the app at the base branch and again at the PR's head, and for each changed screen and state take a screenshot before and after, at 1280 and 375 px wide, with the browser or Playwright tooling this session has. Name the files so they sort and say what they show, using only letters, digits, `.`, `_` and `-`: `stay-card-after-1280.png`.
