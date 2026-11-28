@@ -15,6 +15,13 @@ git -C "<worktree>" ls-tree -r --name-only "origin/<default-branch>" -- AGENTS.m
   while read -r f; do mkdir -p "$in/base-rules/$(dirname "$f")"; git -C "<worktree>" show "origin/<default-branch>:$f" > "$in/base-rules/$f"; done
 ```
 
+For a UI change, copy in `implement`'s screenshots (`<scratch>/<slug>-screens/`, from `ui-design`) when their `head.txt` is this commit, for the UX lens:
+
+```bash
+screens="<scratch>/<slug>-screens"
+[ "$(cat "$screens/head.txt" 2>/dev/null)" = "$sha" ] && cp -R "$screens" "$in/screenshots"
+```
+
 Then write two files with your file-write tool:
 
 - `problem.md`: the title and full text of each issue (or the spec change) this work solves, as you read them.

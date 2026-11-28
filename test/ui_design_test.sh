@@ -78,6 +78,40 @@ check "the critique stops after two rounds" "yes" \
 check "the critique falls back to a headless process without subagents" "yes" \
   "$(printf '%s' "$critique" | grep -qiF "codex exec" && echo yes || echo no)"
 
+# implement runs the Look and Critique steps on a UI change before the PR
+# opens, and hands the screenshots on so nothing captures them twice (#73).
+implement="$root/skills/implement/SKILL.md"
+review="$root/skills/review-pr/SKILL.md"
+media="$root/skills/pr-media/SKILL.md"
+lenses="$root/shared/lenses.md"
+inputs="$root/shared/lens-inputs.md"
+build="$(section "$implement" "Phase 2")"
+in_build() { printf '%s' "$build" | grep -qiF -- "$1" && echo yes || echo no; }
+check "implement runs ui-design's Look and Critique steps when the diff touches UI" "yes|yes" \
+  "$(in_build "If the diff touches UI")|$(in_build "\`ui-design\` skill's Look and Critique steps")"
+check "implement screenshots the base and the head at desktop and mobile widths" "yes|yes|yes" \
+  "$(in_build "at the base and at the head")|$(in_build "1280")|$(in_build "375")"
+check "implement keeps the screenshots with the commit they show" "yes|yes" \
+  "$(in_build "<scratch>/implement-<id>-screens/")|$(in_build "head.txt")"
+check "implement names the screenshots as pr-media does" "yes" "$(in_build "stay-card-after-1280.png")"
+check "implement has a fresh subagent critique them, except a small change inside an existing look" "yes|yes" \
+  "$(in_build "fresh subagent critique")|$(in_build "unless it is a small change inside an existing look")"
+check "implement fixes the critique's serious findings and screenshots again" "yes" \
+  "$(in_build "Fix the serious findings under the same test rules and take the screenshots again")"
+check "implement reuses the screenshots only while they show the head" "yes" "$(in_build "while \`head.txt\` is still the head")"
+check "implement gives pr-media the screenshots" "yes" \
+  "$(section "$implement" "Phase 4" | grep -qiF "give it Phase 2's screenshots" && echo yes || echo no)"
+check "implement gives review-pr the screenshots" "yes" \
+  "$(section "$implement" "Phase 5" | grep -qiF "Phase 2's screenshots" && echo yes || echo no)"
+check "the pre-PR lens inputs carry the screenshots of the commit reviewed" "yes" "$(has "$inputs" "\"\$in/screenshots\"")"
+check "the lens brief points the UX lens at the screenshots" "yes" "$(has "$lenses" "\`screenshots/\`: the changed screens at the base and at this commit, for the UX lens")"
+check "review-pr copies a caller's screenshots of the reviewed commit for the UX lens" "yes" \
+  "$(has "$review" "whose \`head.txt\` is \`sha\`, copy them to \`\$in/screenshots/\`")"
+check "pr-media attaches a caller's screenshots of the PR's head instead of capturing them again" "yes|yes" \
+  "$(has "$media" "whose \`head.txt\` is the PR's head")|$(has "$media" "instead of capturing them again")"
+check "the README says implement runs ui-design on a UI change" "yes" \
+  "$(grep -F "| \`implement\` |" "$root/README.md" | grep -qF "\`ui-design\`" && echo yes || echo no)"
+
 check "the README lists the skill" "yes" "$(has "$root/README.md" "| \`ui-design\` |")"
 
 echo "$passes passed, $failures failed"
