@@ -122,7 +122,7 @@ Check the validator's output covers every label. If any is missing, run a new va
 
 The result:
 
-- **MERGE:** every owner said MERGE, in a round with owners; or every label has a validator verdict, and each one is REFUTED or lowered to P3. Findings lowered to P3 become follow-ups.
+- **MERGE:** every owner said MERGE, in a round with owners; or every label has a validator verdict, and each one is REFUTED or lowered to P3 or ELSEWHERE. Findings lowered to P3 become follow-ups; findings lowered to ELSEWHERE are kept as Part 4 says.
 - **NOT YET:** anything else. The blocking list is every label that is CONFIRMED or UNCLEAR at P1, P2, UNTRUE or UNVERIFIED.
 
 A result covers `sha` and nothing pushed after it. Before reporting MERGE, read CI for `sha` as `references/ci-status.md` says. If the head is no longer `sha`, the newer commits are unreviewed: the result is NOT YET (head moved), and the next round starts at Part 0. Red: the result is NOT YET (CI red). Pending: hold MERGE until CI is green, and tell the user it is held.
@@ -141,6 +141,6 @@ Whatever the verdict, keep this round's ELSEWHERE findings (the owners' ELSEWHER
 - **NOT YET with the owner output malformed:** there is no finding to fix. Tell the user the owner's output was malformed twice, show it, and stop; do not hand off to `address-review`.
 - **You think a confirmed finding is wrong:** do not drop it. Show the user the finding and your reason, and let them decide.
 
-**Exit:** stop at MERGE. After 3 rounds without one, ask the user: keep going, merge with the open findings listed on the PR, or stop. If the user already told you to keep going until it passes, keep going, and still stop to ask if a round confirms the same finding a previous round did, since the fix is not working.
+**Exit:** stop at MERGE. However the loop ends, offer the ELSEWHERE findings it kept as issues (or return them, when `ship-pr` called you). After 3 rounds without MERGE, ask the user: keep going, merge with the open findings listed on the PR, or stop. If the user already told you to keep going until it passes, keep going, and still stop to ask if a round confirms the same finding a previous round did, since the fix is not working.
 
 Posting the review to GitHub (`gh pr review --comment`) is visible to others: ask first. Never approve or merge the PR yourself unless the user explicitly asks, for that PR. If they do, merge only the reviewed commit: `gh pr merge <pr> --match-head-commit <sha>`.
