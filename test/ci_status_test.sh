@@ -76,12 +76,12 @@ lenses="$root/skills/review-pr/references/lenses.md"
 check "an owner does not report pending CI as a finding" "yes" "$(has "$owner" "A check still pending in \`checks.txt\` is not a finding")"
 check "a lens does not report pending CI as a finding" "yes" "$(has "$lenses" "a check still pending in \`checks.txt\`")"
 check "the rule says what to do when the second read is still pending" "yes" "$(has "$rule" "still pending after that second watch")"
-check "review-pr step 3 hands red CI to Part 4's NOT YET (CI red)" "yes" "$(has "$review" "Red: the result is NOT YET (CI red), at the head that read showed; act on it as Part 4 says")"
+check "review-pr step 3 hands red CI to Part 4's NOT YET (CI red)" "yes" "$(has "$review" "Red: the result is NOT YET (CI red); act on it as Part 4 says")"
 check "review-pr no longer has a bare red stop in step 3" "no" "$(has "$review" "Red: report it and stop")"
 check "the README no longer says implement runs a CI loop" "no" "$(has "$root/README.md" "three independent reviewers, CI loop")"
 
 # #86: follow-ups from the review of #87.
-check "red CI at step 3 is reported at the head that read showed" "yes" "$(has "$review" "Tell the user which check failed and at which commit")"
+check "red CI at step 3 is reported at the head that read showed" "yes" "$(has "$review" "Tell the user which check failed and at which commit (\`sha\`, or in step 3 the head that read showed)")"
 check "review-pr step 5's red CI goes the way of step 3" "yes" "$(has "$review" "the result is NOT YET (CI red), as in step 3")"
 check "the README's implement row says it loops only on red CI" "yes" "$(has "$root/README.md" "loops only on red CI")"
 
