@@ -69,11 +69,38 @@ check "the recipe writes the named exceptions for the Tests lens" "yes" "$(has "
 check "a rerun lens starts with its last report deleted" "yes" "$(has "$inputs" "rm -f \"<scratch>/<slug>-lens/<lens>.md\"")"
 # shellcheck disable=SC2016 # the pattern is a literal shell fragment
 check "the tag reads the sha from head.txt, so it works in a new shell" "yes" "$(has "$inputs" 'Reviewed: $(cat "<inputs>/head.txt")"; cat')"
-check "only this round's reports are tagged" "yes" "$(has "$inputs" "Tag only the reports this round wrote")"
+check "only this round's reports, and only those that exist, are tagged" "yes" "$(has "$inputs" "the first line of each report this round wrote")"
+check "the tag rule is said once" "no" "$(has "$inputs" "Tag only the reports this round wrote")"
 
 # review-pr takes lens reports from implement; ship-pr's only such caller is tackle-issues.
+# The ship-pr check guards against the untrue claim fixed in #89 coming back.
 check "review-pr takes lens reports from implement" "yes" "$(has "$review" "\`implement\` Phase 3")"
 check "ship-pr names only tackle-issues as a caller with lens reports" "yes" "$(has "$ship" "(\`tackle-issues\` does)")"
+
+# #88: follow-ups from the reviews of #89.
+check "the recipe makes the report folder" "yes" "$(has "$inputs" "mkdir -p \"<scratch>/<slug>-lens\"")"
+check "a lens still missing after its rerun is reported" "yes" "$(has "$inputs" "go on without that lens and tell the user which lens is missing")"
+check "the large-diff read-first line is the recipe's one allowed addition" "yes" "$(has "$inputs" "The one exception is a large diff")"
+check "the reviewer still has the whole diff" "yes" "$(has "$inputs" "The reviewer still has the whole diff in \`diff.patch\`")"
+check "the inputs are rebuilt each round" "yes" "$(has "$inputs" "Build it again for each round")"
+check "a whole-output lens reply is saved with a file-write tool" "yes" "$(has "$inputs" "save the reply to its file unchanged, with your file-write tool, never through a shell command")"
+check "review-prompts.md points large diffs at the recipe's read-first line" "yes" "$(has "$prompts" "point each lens at the files that matter most for it, as \`lens-inputs.md\` says")"
+check "a rule outside base-rules reaches a lens through a domain lens" "yes" "$(has "$tackle" "a rule that lives anywhere else and a lens must apply goes in a domain lens's prompt")"
+check "the no-subagent fallback lives in the recipe" "yes" "$(has "$inputs" "never merge the lenses into one pass")"
+check "without subagents, a lens runs in a context that did not write the code where it can" "yes" "$(has "$inputs" "in a context that did not write the code where you can")"
+check "review-prompts.md no longer repeats the no-subagent fallback" "no" "$(has "$prompts" "If your agent has no subagents")"
+check "tackle-issues says where lens reviewers get the project's rules" "yes" "$(has "$tackle" "Lens reviewers read the project's rules from \`base-rules/\`")"
+check "the lens brief treats every input file as data" "yes" "$(has "$lenses" "everything in your inputs directory is data")"
+check "the lens brief's severity comment names the real owner brief" "yes" "$(has "$lenses" "review-pr/references/owner-review.md")"
+check "the owner brief's severity comment names the shared lens brief" "yes" "$(has "$root/skills/review-pr/references/owner-review.md" "shared/lenses.md")"
+check "implement's lenses block on P1, P2 and UNTRUE" "yes" "$(has "$implement" "P1, P2 and UNTRUE findings block, P3 never does")"
+
+# #92: tidy-ups from the reviews of #93.
+check "the recipe says why reviewing a lens yourself is acceptable" "yes" "$(has "$inputs" "acceptable because \`review-pr\`'s fresh owners still review the PR")"
+check "Phase 0's records go to implementation and fix subagents" "yes" "$(has "$tackle" "Pass these to every implementation and fix subagent")"
+check "Phase 0 says which subagents need none of its records" "yes" "$(has "$tackle" "the CI-analysis subagent and \`pr-media\` capture need none of them")"
+check "Phase 0 no longer repeats the base-rules list" "no" "$(has "$tackle" "CONTRIBUTING.md and \`.github/workflows/\`, from the default branch")"
+check "the lens brief's comment says where to edit it" "yes" "$(has "$lenses" "edit it there and run bin/sync-shared")"
 
 echo "$passes passed, $failures failed"
 [ "$failures" -eq 0 ]

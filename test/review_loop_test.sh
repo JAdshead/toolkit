@@ -81,6 +81,8 @@ check "tackle-issues files an issue only for an ELSEWHERE finding" "yes" \
 check "review-pr never offers P3s as an issue" "yes" "$(has "$review" "Never offer them as an issue.")"
 check "ship-pr fixes a MERGE's P3s once before merging" "yes" "$(has "$ship" "**P3s first.** If the MERGE lists follow-ups (P3)")"
 check "ship-pr leaves P3s it doesn't fix for one follow-up PR" "yes" "$(has "$ship" "are left for one follow-up PR")"
+check "ship-pr commits the P3 follow-up before opening its PR" "yes" \
+  "$(grep -F "Left P3s" "$ship" | grep -qF "and push. Then \`gh pr create --draft --body-file" && echo yes || echo no)"
 check "ship-pr's follow-up PR never spawns another" "yes" "$(has "$ship" "A P3 follow-up PR gets no P3 round of its own and makes no Left P3s offer")"
 check "ship-pr's report lines carry ELSEWHERE findings" "yes" "$(has "$ship" "stopped after 3 reviews: <open findings>; ELSEWHERE: <list>, or none")"
 check "the validator refutes an old problem that is neither P3 nor ELSEWHERE" "yes" "$(has "$root/skills/review-pr/references/validate-findings.md" "Anything else that was already there is REFUTED")"

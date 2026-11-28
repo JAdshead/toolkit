@@ -67,7 +67,7 @@ If verification fails, show the output and ask the user whether to keep fixing o
 
 ## Phase 3: Review
 
-Review the branch through the lenses in `references/lenses.md`, the same brief `review-pr` uses: Correctness, Security, Tests and Simplicity, plus UX when UI files changed. Build the reviewers' inputs, prompt them and tag their reports as `references/lens-inputs.md` says, with `<slug>` `implement-<id>`; the subagent's EXCEPTIONS go in `exceptions.md`. Each lens returns `VERDICT: CLEAN|BLOCKING`; P1, P2 and UNTRUE findings block; P3 and ELSEWHERE never do.
+Review the branch through the lenses in `references/lenses.md`, the same brief `review-pr` uses: Correctness, Security, Tests and Simplicity, plus UX when UI files changed. Build the reviewers' inputs, prompt them and tag their reports as `references/lens-inputs.md` says, with `<slug>` `implement-<id>`; the subagent's EXCEPTIONS go in `exceptions.md`. Each lens returns `VERDICT: CLEAN|BLOCKING`; P1, P2 and UNTRUE findings block, P3 never does, and neither does ELSEWHERE.
 
 Consolidate:
 
