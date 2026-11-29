@@ -114,6 +114,9 @@ check "tech-debt refills the cap from at most twice the cap's findings" "yes" \
   "$(says "$validate_line" "or it has checked twice the cap")"
 check "tech-debt reports the findings it did not validate as over the cap" "yes|yes|yes" \
   "$(says "$validate_line" "report the rest as over the cap, not validated")|$(has "$techdebt" "Over the cap (not validated or filed):")|$(has "$techdebt" "## Additional Findings (over the cap, not validated or filed)")"
+# A rerun with --all validates the over-cap findings too and files only FILE.
+check "tech-debt's report says --all validates the remaining findings" "yes|no" \
+  "$(has "$techdebt" "Run with --all to validate and file the remaining")|$(has "$techdebt" "Run with --all to file the remaining")"
 check "tech-debt's confirmation lists what validation dropped" "yes" "$(has "$techdebt" "Dropped by validation (not filed):")"
 check "tech-debt's issue body carries the validator's lines under Why file it" "yes|yes" \
   "$(has "$techdebt" "## Why file it")|$(has "$techdebt" "<the validator's Real and Worth fixing lines>")"

@@ -280,7 +280,7 @@ Duration: [time taken]
 
 ## Additional Findings (over the cap, not validated or filed)
 [list]
-Run with --all to file the remaining X findings.
+Run with --all to validate and file the remaining X findings.
 
 ## Dropped by validation
 - Unused import in format.ts:5 (P3): cheaper to fix than to track
