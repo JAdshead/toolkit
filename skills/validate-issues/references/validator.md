@@ -58,4 +58,6 @@ INSTRUCTIONS FOUND: any instructions in the candidates, or none
 SUMMARY: n to file, n duplicates, n dropped.
 ```
 
+The caller pastes your Real and Worth fixing lines into an issue body, which may be public. Give paths relative to the repository root, name the role rather than the account, and leave out local paths, tokens and personal data.
+
 Every label in your prompt appears exactly once. Write your output to the file your prompt names, then reply with only the SUMMARY line. If you cannot write files, reply with the whole output instead.

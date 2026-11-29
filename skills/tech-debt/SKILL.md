@@ -175,7 +175,7 @@ Skip validation and creation if `--dry-run` or `gh_available=false`; go straight
 
 **Cap:** at most 20 issues unless `--all`. Fill slots in order: all P0 and P1, then P2 (prefer spreading across files over many issues in one file), then P3, then P4. With `--all` and more than 50 issues, warn that it will take a while.
 
-**Validate (required):** run the `validate-issues` skill on the findings in cap order, a cap's worth first. When it drops some, run it on the next findings for the freed slots, until the cap is filled with findings it marks FILE or none remain. Only FILE findings are filed. A DROP is never filed unless the user asks for it by name, and `--yes` skips the confirmation, never the validation.
+**Validate (required):** run the `validate-issues` skill on the findings in cap order, a cap's worth first. When it drops some, run it on the next findings for the freed slots, until the cap is filled with findings it marks FILE, none remain, or it has checked twice the cap; report the rest as over the cap, not validated. Only FILE findings are filed. A DROP is never filed unless the user asks for it by name, and `--yes` skips the confirmation, never the validation.
 
 **Labels:** use only labels that already exist in `gh label list`. Pick the closest match for tech debt (for example `tech-debt`, `technical-debt`, `debt`, `refactor`, `chore`) and, if the repo has them, a priority label matching the severity and a type label (for example `testing`). Never create labels without asking. If no suitable label exists, say so and either file without one or ask the user whether to create `tech-debt`.
 
@@ -193,7 +193,7 @@ Dropped by validation (not filed):
 - [P3] Unused import in format.ts:5: cheaper to fix than to track
 - [P2] Unreferenced handler in hooks.ts:40: registered by name in plugins.json
 
-Already tracked (skipped): 3. Over the cap (not filed): 12.
+Already tracked (skipped): 3. Over the cap (not validated or filed): 12.
 Proceed? You can also drop items by number or change labels.
 ```
 
@@ -278,7 +278,7 @@ Duration: [time taken]
 ## Already Tracked
 - billing.py:100 TODO → #N
 
-## Additional Findings (over the cap, not filed)
+## Additional Findings (over the cap, not validated or filed)
 [list]
 Run with --all to file the remaining X findings.
 
