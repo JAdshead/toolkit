@@ -18,7 +18,6 @@ Parse these from the user's request or command arguments:
 - **--full**: scan the whole repository, excluding dependency, build and VCS directories (`node_modules`, `vendor`, `.git`, `dist`, `build`, `target`, `tmp`, `log`, virtualenvs, generated code).
 - **--dry-run**: report findings without validating them or creating issues.
 - **--all**: lift the 20 issue cap.
-- **--force**: create issues even when a similar open issue exists (validation still runs; only its duplicate check is overridden).
 - **--yes**: skip the confirmation prompt (only when the user passes it explicitly). It never skips validation.
 - **--categories=X,Y**: run only these categories: `dead-code`, `duplication`, `architecture`, `deferred-work`, `patterns`, `tests`.
 
@@ -163,7 +162,7 @@ For duplication, put every location in `location`, separated by `, `. For archit
 
 ## Step 6: Check for existing issues
 
-Skip this step only if `--force` is set. For each finding, look for an open issue that:
+For each finding, look for an open issue that:
 
 - mentions the same file path in its title or body, AND
 - covers the same type of problem, or a line within 20 lines of this one.
@@ -176,7 +175,7 @@ Skip validation and creation if `--dry-run` or `gh_available=false`; go straight
 
 **Cap:** at most 20 issues unless `--all`. Fill slots in order: all P0 and P1, then P2 (prefer spreading across files over many issues in one file), then P3, then P4. With `--all` and more than 50 issues, warn that it will take a while.
 
-**Validate (required):** run the `validate-issues` skill on the findings in cap order, a cap's worth first. When it drops some, run it on the next findings for the freed slots, until the cap is filled with findings it marks FILE or none remain. Only FILE findings are filed; with `--force`, DUPLICATE ones too. A DROP is never filed unless the user asks for it by name, and `--yes` skips the confirmation, never the validation.
+**Validate (required):** run the `validate-issues` skill on the findings in cap order, a cap's worth first. When it drops some, run it on the next findings for the freed slots, until the cap is filled with findings it marks FILE or none remain. Only FILE findings are filed. A DROP is never filed unless the user asks for it by name, and `--yes` skips the confirmation, never the validation.
 
 **Labels:** use only labels that already exist in `gh label list`. Pick the closest match for tech debt (for example `tech-debt`, `technical-debt`, `debt`, `refactor`, `chore`) and, if the repo has them, a priority label matching the severity and a type label (for example `testing`). Never create labels without asking. If no suitable label exists, say so and either file without one or ask the user whether to create `tech-debt`.
 
