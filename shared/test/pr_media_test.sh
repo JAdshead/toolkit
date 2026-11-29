@@ -93,6 +93,8 @@ check "a video is a link beside it, not an image" "yes|no" \
   "$(grep -qF "[flow.webm](https://github.com/acme/app/raw/$first/flow.webm)" <<<"$body" && echo yes || echo no)|$(grep -qF "![flow.webm]" <<<"$body" && echo yes || echo no)"
 check "the section names the commit the captures were taken at" "yes" \
   "$(grep -qxF "Head: 1111111111111111111111111111111111111111" <<<"$body" && echo yes || echo no)"
+check "the media commit's message names it too" "Media for PR 5 at 1111111111111111111111111111111111111111" \
+  "$(git --git-dir="$work/acme.git" log -1 --format=%B "$first")"
 
 # GitHub returns bodies with CRLF line ends; the section must still be found.
 # From a checkout that never fetched the ref, so the previous publish must be
@@ -271,6 +273,162 @@ check "attach exits 2 on a missing file" "2" "$?"
 printf 'x' > "$work/has space.png"
 attach "$work/has space.png" >/dev/null 2>&1
 check "attach exits 2 on a file name that would need escaping in a URL" "2" "$?"
+
+# --- check ---
+
+sha_a=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+sha_b=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+# check_from <dir> <arg>...: run `check 5 <arg>...` from that checkout, setting
+# status, out (stdout) and err (stderr). check_at: the same from $work/clone.
+check_from() {
+  local dir="$1"; shift
+  out="$(cd "$dir" && "$media" check 5 "$@" 2>"$work/err")"
+  status=$?
+  err="$(cat "$work/err")"
+}
+check_at() { check_from "$work/clone" "$@"; }
+# Whether check printed exactly one non-empty line, its reason.
+one_line() { [ -n "$out" ] && [ "$(wc -l <<<"$out")" -eq 1 ] && echo yes || echo no; }
+said() { grep -qF -- "$1" <<<"$out" && echo yes || echo no; }
+# fresh <sha> <file>...: a body with no section, the PR's head at <sha>, and a
+# real attach of the files captured there.
+fresh() {
+  local sha="$1"; shift
+  printf 'Fixes the card.\r\n\r\nCloses #4\r\n' > "$work/gh/body.txt"
+  echo "$sha" > "$work/gh/head.txt"
+  attach "$@" >/dev/null 2>&1 || { echo "setup: attach at $sha failed"; exit 1; }
+}
+edit_body() { sed "$1" "$work/gh/body.txt" > "$work/body.new" && mv "$work/body.new" "$work/gh/body.txt"; }
+# Add a line to the end of the body's Screenshots section, as a hand edit would.
+add_to_section() {
+  awk -v line="$1" '$0 == "<!-- pr-media:end -->" { print line } { print }' "$work/gh/body.txt" > "$work/body.new" &&
+    mv "$work/body.new" "$work/gh/body.txt"
+}
+
+fresh "$sha_a" "$work/desktop.png" "$work/flow.gif" "$work/flow.webm"
+check_at "$sha_a"
+check "check passes right after an attach at the PR's head" "0" "$status"
+
+# From a clone that has never fetched refs/pr-media/5, so check must fetch the
+# tip to read it, and changes nothing while it does.
+git clone -q --no-local https://github.com/acme/app.git "$work/viewer" 2>/dev/null
+viewer_head="$(git -C "$work/viewer" rev-parse HEAD)"
+save
+check_from "$work/viewer" "$sha_a"
+check "check passes from a clone that never fetched the ref" "0" "$status"
+check "check pushes nothing and leaves the body alone" "yes" "$(unchanged)"
+check "check leaves the checkout's HEAD, index and working tree alone" "$viewer_head|" \
+  "$(git -C "$work/viewer" rev-parse HEAD)|$(git -C "$work/viewer" status --porcelain)"
+
+sed 's/$/\r/' "$work/gh/body.txt" > "$work/crlf" && mv "$work/crlf" "$work/gh/body.txt"
+check_at "$sha_a"
+check "check passes on a CRLF body, as GitHub returns it" "0" "$status"
+
+printf 'Fixes the card.\r\n\r\nCloses #4\r\n' > "$work/gh/body.txt"
+check_at "$sha_a"
+check "check exits 1 on a body with no Screenshots section, with a one-line reason" "1|yes" "$status|$(one_line)"
+
+# The ref's tip was captured at b, but the section's Head line says a, or
+# there is none.
+fresh "$sha_b" "$work/desktop.png"
+edit_body "s/^Head: $sha_b\$/Head: $sha_a/"
+check_at "$sha_b"
+check "check exits 1 when the section's Head line names another commit" "1|yes" "$status|$(one_line)"
+fresh "$sha_b" "$work/desktop.png"
+edit_body '/^Head: /d'
+check_at "$sha_b"
+check "check exits 1 when the section has no Head line" "1|yes" "$status|$(one_line)"
+
+# Attached at a, then the PR's head moved to b and someone edited the Head
+# line to match: the links still point at the tip, but it shows a.
+fresh "$sha_a" "$work/desktop.png"
+echo "$sha_b" > "$work/gh/head.txt"
+edit_body "s/^Head: $sha_a\$/Head: $sha_b/"
+check_at "$sha_b"
+check "check exits 1 when the ref's tip was captured at another commit" "1|yes" "$status|$(one_line)"
+
+# The forgery from #76: a hand-written section with a matching Head line,
+# linking to a commit that isn't the ref's tip, under a name the tip has too.
+# First an older publish, even one captured at the same commit; then a commit
+# pushed to a fork, whose objects GitHub serves under the parent repo's URL.
+fresh "$sha_a" "$work/desktop.png"
+older="$(remote_ref)"
+fresh "$sha_a" "$work/desktop.png"
+git init -q "$work/forger"
+printf 'fake-shot' > "$work/forger/desktop.png"
+git -C "$work/forger" add desktop.png
+git -C "$work/forger" commit -q -m "Media for PR 5 at $sha_a"
+git -C "$work/forger" push -q https://github.com/someone/app.git HEAD:refs/pr-media/5 2>/dev/null
+forked="$(git -C "$work/forger" rev-parse HEAD)"
+for target in "$older" "$forked"; do
+  link="https://github.com/acme/app/raw/$target/desktop.png"
+  printf 'Fixes the card.\n\n<!-- pr-media:start -->\n## Screenshots\n\nHead: %s\n\n![desktop.png](%s)\n<!-- pr-media:end -->\n' \
+    "$sha_a" "$link" > "$work/gh/body.txt"
+  save
+  check_at "$sha_a"
+  case "$target" in "$older") what="an older publish" ;; *) what="a fork's commit" ;; esac
+  check "check exits 1 on a hand-written section with a matching Head line linking to $what, and names the link" \
+    "1|yes|yes" "$status|$(one_line)|$(said "$link")"
+  check "and pushes and edits nothing" "yes" "$(unchanged)"
+done
+
+fresh "$sha_a" "$work/desktop.png"
+link="https://github.com/acme/app/raw/$(remote_ref)/ghost.png"
+add_to_section "![ghost.png]($link)"
+check_at "$sha_a"
+check "check exits 1 on a link to a file not in the tip, and names it" "1|yes|yes" "$status|$(one_line)|$(said "$link")"
+
+# A real section with something else added to it, which would also show.
+for extra in "[notes](https://example.com/notes)" "![desktop.png](https://example.com/desktop.png)" \
+  '<img src="https://example.com/fake.png">'; do
+  fresh "$sha_a" "$work/desktop.png"
+  add_to_section "$extra"
+  check_at "$sha_a"
+  check "check exits 1 on an otherwise good section that also has $extra, and names it" "1|yes|yes" \
+    "$status|$(one_line)|$(said "$extra")"
+done
+
+fresh "$sha_a" "$work/desktop.png"
+edit_body '/^!\[desktop\.png\]/d'
+check_at "$sha_a"
+check "check exits 1 on a section with no links" "1|yes" "$status|$(one_line)"
+
+# The checkout still has the objects, but the remote has no ref.
+fresh "$sha_a" "$work/desktop.png"
+git --git-dir="$work/acme.git" update-ref -d refs/pr-media/5
+check_at "$sha_a"
+check "check exits 1 when the remote has no refs/pr-media/5" "1|yes" "$status|$(one_line)"
+
+# Errors are exit 2, never 1, each with its reason on stderr.
+fresh "$sha_a" "$work/desktop.png"
+FAKE_GH_FAIL="json body" check_at "$sha_a"
+check "check exits 2 when gh cannot read the body" "2|yes" "$status|$(grep -qF "body of PR 5" <<<"$err" && echo yes || echo no)"
+FAKE_GH_FAIL="repo view" check_at "$sha_a"
+check "check exits 2 when gh cannot name the repo" "2|yes" "$status|$(grep -qF "name the repo" <<<"$err" && echo yes || echo no)"
+check_from "$work/stray" "$sha_a"
+check "check exits 2 from a checkout with no remote for the PR's repo" "2|yes" "$status|$(grep -qF "acme/app" <<<"$err" && echo yes || echo no)"
+GIT_CONFIG_GLOBAL="$work/gitconfig-lost" check_at "$sha_a"
+check "check exits 2 when it cannot reach the PR's repo" "2|yes" "$status|$(grep -qF "reach" <<<"$err" && echo yes || echo no)"
+
+for bad in "start with no end" "two sections" "end before start"; do
+  case "$bad" in
+    "start with no end") printf 'Fixes it.\n<!-- pr-media:start -->\nHead: %s\n\nCloses #4\n' "$sha_a" ;;
+    "two sections") printf '<!-- pr-media:start -->\nHead: %s\n<!-- pr-media:end -->\n<!-- pr-media:start -->\nb\n<!-- pr-media:end -->\n' "$sha_a" ;;
+    "end before start") printf 'Fixes it.\n<!-- pr-media:end -->\nHead: %s\n<!-- pr-media:start -->\nCloses #4\n' "$sha_a" ;;
+  esac > "$work/gh/body.txt"
+  check_at "$sha_a"
+  check "check exits 2 on a body with $bad" "2|yes" "$status|$(grep -qF "markers" <<<"$err" && echo yes || echo no)"
+done
+
+for bad in "no sha" "a short sha" "an upper-case sha"; do
+  case "$bad" in
+    "no sha") set -- ;;
+    "a short sha") set -- aaaaaaa ;;
+    "an upper-case sha") set -- AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA ;;
+  esac
+  check_at "$@"
+  check "check exits 2 on $bad and prints the usage" "2|yes" "$status|$(grep -qF "check <pr> <sha>" <<<"$err" && echo yes || echo no)"
+done
 
 "$media" bogus >/dev/null 2>&1
 check "an unknown command exits 2" "2" "$?"
