@@ -54,15 +54,17 @@ Keep the captures outside the repo's working tree (your scratch directory), so t
 
 ## 3. Attach
 
-From a checkout of the PR's repo:
+From a checkout with a git remote for the PR's repo:
 
 ```bash
-scripts/pr-media attach <pr> <file>...
+scripts/pr-media attach <pr> <sha> <file>...
 ```
 
-It publishes the files to `refs/pr-media/<pr>` and writes them, in the order given, into the PR body's Screenshots section, replacing the one an earlier attach wrote. Images and GIFs render inline; a video is a link, so pass each GIF before its video. The section opens with a `Head: <sha>` line naming the PR's head at the time of the attach, and `ship-pr` asks for sign-off only when that is the reviewed `<sha>`, so after any new commit, capture and attach again. Any error exits 2 and leaves the body as it was; report it.
+`<sha>` is the full 40-character sha of the commit the "after" captures were taken at: the one you ran the app at (`git rev-parse HEAD` in that checkout), or, for screenshots a caller handed over, their `head.txt`. If the PR's head has moved since, attach exits 2 and changes nothing: capture again at the new head.
 
-The ref stays after merge, so the merged PR keeps its pictures. Deleting it with `git push origin --delete refs/pr-media/<pr>` frees the ref, but the files may stay reachable by commit SHA until GitHub garbage-collects them (GitHub Support can purge them sooner), so captures must never show real secrets or personal data.
+It pushes the files to `refs/pr-media/<pr>` on the remote whose URL names the PR's repo (the one `gh` names, preferring `origin` when several do), so a fork-style clone works when it has a remote for that repo. It writes them, in the order given, into the PR body's Screenshots section, replacing the one an earlier attach wrote. Images and GIFs render inline; a video is a link, so pass each GIF before its video. The section opens with a `Head: <sha>` line, and `ship-pr` asks for sign-off only when that is the reviewed `<sha>`, so after any new commit, capture and attach again. Any error exits 2 and leaves the body as it was; report it.
+
+The ref stays after merge, so the merged PR keeps its pictures. Deleting it with `git push <remote> --delete refs/pr-media/<pr>`, using the remote attach pushed to, frees the ref, but the files may stay reachable by commit SHA until GitHub garbage-collects them (GitHub Support can purge them sooner), so captures must never show real secrets or personal data.
 
 ## 4. Visual sign-off
 

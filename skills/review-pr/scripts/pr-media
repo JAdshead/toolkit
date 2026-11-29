@@ -1,20 +1,23 @@
 #!/usr/bin/env bash
 # Screenshots and video for a pull request, kept on the hidden ref
-# refs/pr-media/<pr> of origin (not a branch or tag, so clones and fetches
-# skip it). Run from a checkout of the PR's repo. See ../SKILL.md.
+# refs/pr-media/<pr> of the PR's repo (not a branch or tag, so clones and
+# fetches skip it). Run from a checkout with a git remote for the repo `gh`
+# names. See ../SKILL.md.
 #
-#   pr-media ui <pr>                 0: the PR changes UI (prints those files), 1: it doesn't
-#   pr-media attach <pr> <file>...   publish the files and show them in the PR body's Screenshots
-#                                    section, with a "Head: <sha>" line naming the PR's head
-#   pr-media capture <spec.json>     screenshot the running app with Playwright and print each
-#                                    file's path; run it where node_modules has playwright
+#   pr-media ui <pr>                       0: the PR changes UI (prints those files), 1: it doesn't
+#   pr-media attach <pr> <sha> <file>...   publish the files and show them in the PR body's
+#                                          Screenshots section under "Head: <sha>", where <sha> is
+#                                          the full commit they were captured at; refuses if the
+#                                          PR's head is no longer <sha>
+#   pr-media capture <spec.json>           screenshot the running app with Playwright and print each
+#                                          file's path; run it where node_modules has playwright
 #
 # Exit codes: 2 on any error (gh, git or the capture failed, bad arguments),
 # so a caller never reads an error as "not a UI PR".
 set -euo pipefail
 
 die() { echo "pr-media: $*" >&2; exit 2; }
-usage() { sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
+usage() { sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
 
 ui_files='(^|/)(views|components|templates|layouts|pages|styles|locales|i18n)/|\.(css|scss|sass|less|html|erb|haml|slim|jsx|tsx|vue|svelte|astro|hbs|liquid|twig|njk|svg)$'
 start_marker='<!-- pr-media:start -->'
@@ -28,10 +31,28 @@ cmd_ui() {
   echo "$matched"
 }
 
+# The git remote of this checkout whose configured URL names repo $1
+# (owner/repo), in any case, with or without .git, over https or ssh; origin
+# first when several do. It reads the URL as configured, not with
+# `git remote get-url`, which applies insteadOf.
+remote_for() {
+  local want url name
+  want="$(tr '[:upper:]' '[:lower:]' <<<"$1")"
+  for name in origin $(git remote); do
+    url="$(git config --get "remote.$name.url")" || continue
+    url="$(tr '[:upper:]' '[:lower:]' <<<"$url")"
+    case "${url%.git}" in
+      */"$want" | *:"$want") echo "$name"; return 0 ;;
+    esac
+  done
+  return 1
+}
+
 cmd_attach() {
-  local pr="$1" repo head body parent="" commit index name blob tree f section
-  shift
+  local pr="$1" sha="$2" repo remote head body tmp parent="" commit index name blob tree f section
+  shift 2
   [ $# -gt 0 ] || usage
+  [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || usage
   for f in "$@"; do
     [ -f "$f" ] || die "no such file: $f"
     [[ "$(basename "$f")" =~ ^[A-Za-z0-9._-]+$ ]] || die "rename $f to letters, digits, '.', '_' and '-' only"
@@ -40,19 +61,27 @@ cmd_attach() {
 
   repo="$(gh repo view --json nameWithOwner --jq .nameWithOwner)" || die "could not name the repo"
   [ -n "$repo" ] || die "could not name the repo"
+  remote="$(remote_for "$repo")" || die "no remote of this checkout points at $repo"
   head="$(gh pr view "$pr" --json headRefOid --jq .headRefOid)" || die "could not read the head of PR $pr"
+  [ "$head" = "$sha" ] || die "PR $pr's head is now $head, not $sha, so capture again at it"
   body="$(gh pr view "$pr" --json body --jq .body)" || die "could not read the body of PR $pr"
   body="$(tr -d '\r' <<<"$body")"
-  [ "$(grep -cxF "$start_marker" <<<"$body")" = "$(grep -cxF "$end_marker" <<<"$body")" ] &&
-    [ "$(grep -cxF "$start_marker" <<<"$body")" -le 1 ] || die "PR $pr's body has unmatched pr-media markers; fix them by hand"
+  # Neither marker, or one of each with the start above the end.
+  awk -v start="$start_marker" -v end="$end_marker" '
+    $0 == start { starts++; s = NR }
+    $0 == end { ends++; e = NR }
+    END { exit !(starts == ends && starts <= 1 && s <= e) }' <<<"$body" ||
+    die "PR $pr's body has unmatched pr-media markers; fix them by hand"
 
   tmp="$(mktemp -d)"
-  trap 'rm -rf "$tmp"' EXIT
+  # Expand the path now: tmp is local, so it is gone by the time the trap runs.
+  # shellcheck disable=SC2064
+  trap "rm -rf $(printf %q "$tmp")" EXIT
   index="$tmp/index"
-  parent="$(git ls-remote origin "refs/pr-media/$pr")" || die "could not reach origin"
+  parent="$(git ls-remote "$remote" "refs/pr-media/$pr")" || die "could not reach $remote"
   parent="${parent%%[[:space:]]*}"
   if [ -n "$parent" ]; then
-    git fetch -q origin "refs/pr-media/$pr" || die "could not fetch refs/pr-media/$pr"
+    git fetch -q "$remote" "refs/pr-media/$pr" || die "could not fetch refs/pr-media/$pr"
   fi
   for f in "$@"; do
     name="$(basename "$f")"
@@ -66,9 +95,9 @@ cmd_attach() {
     commit="$(git commit-tree "$tree" -m "Media for PR $pr")" || die "could not commit the media"
   fi
   [ -n "$commit" ] || die "could not commit the media"
-  git push -q origin "$commit:refs/pr-media/$pr" || die "could not push refs/pr-media/$pr"
+  git push -q "$remote" "$commit:refs/pr-media/$pr" || die "could not push refs/pr-media/$pr to $remote"
 
-  section="$start_marker"$'\n'"## Screenshots"$'\n\n'"Head: $head"$'\n'
+  section="$start_marker"$'\n'"## Screenshots"$'\n\n'"Head: $sha"$'\n'
   for f in "$@"; do
     name="$(basename "$f")"
     case "$name" in
@@ -217,6 +246,6 @@ JS
 case "${1:-}" in
   capture) [ $# -eq 2 ] || usage; cmd_capture "$2" ;;
   ui) [ $# -eq 2 ] || usage; cmd_ui "$2" ;;
-  attach) [ $# -ge 3 ] || usage; shift; cmd_attach "$@" ;;
+  attach) [ $# -ge 4 ] || usage; shift; cmd_attach "$@" ;;
   *) usage ;;
 esac
