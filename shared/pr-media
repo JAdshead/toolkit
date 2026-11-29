@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Screenshots and video for a pull request, kept on the hidden ref
 # refs/pr-media/<pr> of the PR's repo (not a branch or tag, so clones and
-# fetches skip it). Run from a checkout with a git remote for the repo `gh`
-# names. See ../SKILL.md.
+# fetches skip it). Run from a checkout with a github.com remote for the repo
+# `gh` names. See ../SKILL.md.
 #
 #   pr-media ui <pr>                       0: the PR changes UI (prints those files), 1: it doesn't
 #   pr-media attach <pr> <sha> <file>...   publish the files and show them in the PR body's
@@ -11,7 +11,8 @@
 #                                          PR's head is no longer <sha>
 #   pr-media check <pr> <sha>              0: the PR body's Screenshots section is attach's work at
 #                                          <sha>: it links only to files in the tip of
-#                                          refs/pr-media/<pr>, and that tip was captured at <sha>;
+#                                          refs/pr-media/<pr>, and that tip was captured at <sha>
+#                                          (prints the URL of each file in the tip, to sign off on);
 #                                          1: it isn't (prints why); pushes and edits nothing
 #   pr-media capture <spec.json>           screenshot the running app with Playwright and print each
 #                                          file's path; run it where node_modules has playwright
@@ -21,7 +22,7 @@
 set -euo pipefail
 
 die() { echo "pr-media: $*" >&2; exit 2; }
-usage() { sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
+usage() { sed -n '2,21p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
 
 ui_files='(^|/)(views|components|templates|layouts|pages|styles|locales|i18n)/|\.(css|scss|sass|less|html|erb|haml|slim|jsx|tsx|vue|svelte|astro|hbs|liquid|twig|njk|svg)$'
 start_marker='<!-- pr-media:start -->'
@@ -35,9 +36,10 @@ cmd_ui() {
   echo "$matched"
 }
 
-# The git remote of this checkout whose configured URL names repo $1
-# (owner/repo), in any case, with or without .git, over https or ssh; origin
-# first when several do. It reads the URL as configured, not with
+# The git remote of this checkout whose configured URL is repo $1
+# (owner/repo) on github.com, where attach's links point: over https or ssh,
+# in any case, with or without .git; origin first when several are. A mirror
+# on another host never counts. It reads the URL as configured, not with
 # `git remote get-url`, which applies insteadOf.
 remote_for() {
   local want url name
@@ -46,7 +48,7 @@ remote_for() {
     url="$(git config --get "remote.$name.url")" || continue
     url="$(tr '[:upper:]' '[:lower:]' <<<"$url")"
     case "${url%.git}" in
-      */"$want" | *:"$want") echo "$name"; return 0 ;;
+      "https://github.com/$want" | "git@github.com:$want" | "ssh://git@github.com/$want") echo "$name"; return 0 ;;
     esac
   done
   return 1
@@ -135,8 +137,10 @@ cmd_attach() {
 # anyone who can edit the body can write a section, so the ref is what is
 # trusted: its tip must say it was captured at $2, and every line of the
 # section must be the heading, the Head line, a blank, or a link to a file
-# in that tip. Prints why not and returns 1. It pushes and edits nothing and
-# leaves the checkout alone; it only fetches the tip's objects.
+# in that tip. If so, prints the URL of each file in the tip, read from the
+# tip and never from the body, for the user to sign off on. If not, prints
+# only why and returns 1. It pushes and edits nothing and leaves the checkout
+# alone; it only fetches the tip's objects.
 cmd_check() {
   local pr="$1" sha="$2" repo remote body section refs tip message names line name url links=0
   local link_re='^!?\[([A-Za-z0-9._-]+)\]\(([^)]*)\)$'
@@ -197,6 +201,9 @@ cmd_check() {
     echo "PR $pr's Screenshots section has no links"
     return 1
   fi
+  while IFS= read -r name; do
+    echo "https://github.com/$repo/raw/$tip/$name"
+  done <<<"$names"
 }
 
 cmd_capture() {

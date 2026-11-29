@@ -52,7 +52,7 @@ check "ui exits 2, not 1, when gh cannot list the files" "2" "$?"
 # bare repo: acme.git is acme/app, the repo the fake gh names, and
 # someone.git is a fork of it.
 export GIT_CONFIG_GLOBAL="$work/gitconfig" GIT_CONFIG_NOSYSTEM=1
-for repo in acme someone mirror; do git init -q --bare "$work/$repo.git"; done
+for repo in acme someone mirror gitlab; do git init -q --bare "$work/$repo.git"; done
 git config --file "$work/gitconfig" url."$work/acme.git".insteadOf https://github.com/acme/app.git
 git config --file "$work/gitconfig" url."$work/someone.git".insteadOf https://github.com/someone/app.git
 git clone -q https://github.com/acme/app.git "$work/clone" 2>/dev/null
@@ -134,8 +134,10 @@ FAKE_GH_FAIL="repo view" attach "$work/desktop.png" >/dev/null 2>&1
 check "attach exits 2 when gh cannot name the repo" "2" "$?"
 check "and pushes and edits nothing" "yes" "$(unchanged)"
 
-FAKE_GH_EMPTY_REPO=1 attach "$work/desktop.png" >/dev/null 2>&1
-check "attach exits 2 when gh names no repo" "2" "$?"
+err="$(FAKE_GH_EMPTY_REPO=1 attach "$work/desktop.png" 2>&1 >/dev/null)"
+status=$?
+check "attach exits 2 when gh names no repo, and says so" "2|yes" \
+  "$status|$(grep -qF "could not name the repo" <<<"$err" && echo yes || echo no)"
 check "and pushes and edits nothing" "yes" "$(unchanged)"
 
 FAKE_GH_FAIL="json body" attach "$work/desktop.png" >/dev/null 2>&1
@@ -268,6 +270,19 @@ status=$?
 check "with two remotes for the PR's repo, attach pushes to origin" "0|yes|" \
   "$status|$([ "$(remote_ref)" != "$saved" ] && echo yes || echo no)|$(remote_ref mirror)"
 
+# origin is a mirror on another host with the same owner/repo path. The links
+# name github.com, so attach pushes to the github.com remote, not origin.
+git config --file "$work/gitconfig" url."$work/gitlab.git".insteadOf git@gitlab.com:acme/app.git
+git config --file "$work/gitconfig" --add url."$work/acme.git".insteadOf git@github.com:acme/app.git
+git init -q "$work/mirrored"
+git -C "$work/mirrored" remote add origin git@gitlab.com:acme/app.git
+git -C "$work/mirrored" remote add github git@github.com:acme/app.git
+save
+attach_from "$work/mirrored" "$work/desktop.png" >/dev/null 2>&1
+status=$?
+check "with origin on another host, attach pushes to the github.com remote" "0|yes|" \
+  "$status|$([ "$(remote_ref)" != "$saved" ] && echo yes || echo no)|$(remote_ref gitlab)"
+
 attach "$work/missing.png" >/dev/null 2>&1
 check "attach exits 2 on a missing file" "2" "$?"
 printf 'x' > "$work/has space.png"
@@ -304,10 +319,19 @@ add_to_section() {
   awk -v line="$1" '$0 == "<!-- pr-media:end -->" { print line } { print }' "$work/gh/body.txt" > "$work/body.new" &&
     mv "$work/body.new" "$work/gh/body.txt"
 }
+# Replace the body's line $1 with $2, as a hand edit would.
+replace_line() {
+  awk -v old="$1" -v new="$2" '$0 == old { $0 = new } { print }' "$work/gh/body.txt" > "$work/body.new" &&
+    mv "$work/body.new" "$work/gh/body.txt"
+}
+# urls <file>...: the URL of each file in the tip of acme's refs/pr-media/5,
+# one per line.
+urls() { local f; for f in "$@"; do echo "https://github.com/acme/app/raw/$(remote_ref)/$f"; done; }
 
 fresh "$sha_a" "$work/desktop.png" "$work/flow.gif" "$work/flow.webm"
 check_at "$sha_a"
 check "check passes right after an attach at the PR's head" "0" "$status"
+check "and prints the URL of each file in the ref's tip, one per line" "$(urls desktop.png flow.gif flow.webm)" "$out"
 
 # From a clone that has never fetched refs/pr-media/5, so check must fetch the
 # tip to read it, and changes nothing while it does.
@@ -387,11 +411,58 @@ for extra in "[notes](https://example.com/notes)" "![desktop.png](https://exampl
   check "check exits 1 on an otherwise good section that also has $extra, and names it" "1|yes|yes" \
     "$status|$(one_line)|$(said "$extra")"
 done
+# The same on the real link's own line, after it and before it.
+for where in after before; do
+  fresh "$sha_a" "$work/desktop.png"
+  real="![desktop.png]($(urls desktop.png))"
+  case "$where" in
+    after) line="$real ![fake.png](https://example.com/fake.png)" ;;
+    before) line="<img src=\"https://example.com/fake.png\"> $real" ;;
+  esac
+  replace_line "$real" "$line"
+  check_at "$sha_a"
+  check "check exits 1 on a real link with more markup $where it on its line, and names the line" "1|yes|yes" \
+    "$status|$(one_line)|$(said "$line")"
+done
 
 fresh "$sha_a" "$work/desktop.png"
 edit_body '/^!\[desktop\.png\]/d'
 check_at "$sha_a"
-check "check exits 1 on a section with no links" "1|yes" "$status|$(one_line)"
+check "check exits 1 on a section with no links, and prints only its reason" \
+  "1|PR 5's Screenshots section has no links" "$status|$out"
+
+# What the user signs off is the list check prints on exit 0: every file in
+# the tip, in the tip's order, read from the tip and never from the body,
+# which anyone who can edit it controls.
+fresh "$sha_a" "$work/mobile.png" "$work/desktop.png"
+check_at "$sha_a"
+check "check lists the tip's files in the tip's order, not the section's" "0|$(urls desktop.png mobile.png)" "$status|$out"
+edit_body '/^!\[mobile\.png\]/d'
+check_at "$sha_a"
+check "check passes a section that leaves out a file in the tip, and still lists it" \
+  "0|$(urls desktop.png mobile.png)" "$status|$out"
+# A fork's author writes their own heading with a fake image above an empty
+# section folded into <details>, and another fake just after it. attach fills
+# the section and keeps the rest.
+printf 'Fixes the card.\n\n## Screenshots\n\n![desktop.png](https://example.com/fake.png)\n\n<details>\n<!-- pr-media:start -->\n<!-- pr-media:end -->\n</details>\n\n![mobile.png](https://example.com/fake-mobile.png)\n' \
+  > "$work/gh/body.txt"
+echo "$sha_a" > "$work/gh/head.txt"
+attach "$work/desktop.png" >/dev/null 2>&1 || { echo "setup: attach into the folded section failed"; exit 1; }
+check_at "$sha_a"
+check "check lists only the tip's files when the body shows fakes outside the section" "0|$(urls desktop.png)" "$status|$out"
+
+# From a checkout whose origin is a mirror on another host, check reads the
+# tip from the github.com remote, and a section linking to the mirror's tip
+# fails.
+fresh "$sha_a" "$work/desktop.png"
+check_from "$work/mirrored" "$sha_a"
+check "with origin on another host, check reads the github.com remote's tip" "0|$(urls desktop.png)" "$status|$out"
+git -C "$work/forger" push -q git@gitlab.com:acme/app.git +HEAD:refs/pr-media/5 2>/dev/null
+link="https://github.com/acme/app/raw/$forked/desktop.png"
+printf 'Fixes the card.\n\n<!-- pr-media:start -->\n## Screenshots\n\nHead: %s\n\n![desktop.png](%s)\n<!-- pr-media:end -->\n' \
+  "$sha_a" "$link" > "$work/gh/body.txt"
+check_from "$work/mirrored" "$sha_a"
+check "and exits 1 on a section linking to the mirror's tip" "1|yes" "$status|$(said "$link")"
 
 # The checkout still has the objects, but the remote has no ref.
 fresh "$sha_a" "$work/desktop.png"
@@ -405,6 +476,9 @@ FAKE_GH_FAIL="json body" check_at "$sha_a"
 check "check exits 2 when gh cannot read the body" "2|yes" "$status|$(grep -qF "body of PR 5" <<<"$err" && echo yes || echo no)"
 FAKE_GH_FAIL="repo view" check_at "$sha_a"
 check "check exits 2 when gh cannot name the repo" "2|yes" "$status|$(grep -qF "name the repo" <<<"$err" && echo yes || echo no)"
+FAKE_GH_EMPTY_REPO=1 check_at "$sha_a"
+check "check exits 2 when gh names no repo, and says so" "2|yes" \
+  "$status|$(grep -qF "could not name the repo" <<<"$err" && echo yes || echo no)"
 check_from "$work/stray" "$sha_a"
 check "check exits 2 from a checkout with no remote for the PR's repo" "2|yes" "$status|$(grep -qF "acme/app" <<<"$err" && echo yes || echo no)"
 GIT_CONFIG_GLOBAL="$work/gitconfig-lost" check_at "$sha_a"
