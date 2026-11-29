@@ -49,6 +49,9 @@ check "review-pr no longer says to stop when pr-media ui errors" "yes|no" \
   "$(says "$ui_step" "scripts/pr-media ui <pr>")|$(grep -qiE '\bstop' <<<"$ui_step" && echo yes || echo no)"
 check "review-pr's MERGE line covers an unknown UI status" "yes|yes|yes|yes" \
   "$(says "$merge_line" "UI status is unknown")|$(says "$merge_line" "check whether it changes UI")|$(says "$merge_line" "\`ship-pr\` stops on it")|$(says "$merge_line" "\`pr-media ui\` works")"
+lens_line="$(awk '/^## Part 1/{on=1; next} /^## /{on=0} on && /one fresh reviewer per lens/' "$review")"
+check "review-pr runs the UX lens when the UI status is unknown, not only on a UI PR" "yes" \
+  "$(says "$lens_line" "UX only when UI files changed or the UI status is unknown")"
 
 check "ship-pr asks pr-media whether the PR changes UI" "yes" "$(has "$ship" "scripts/pr-media ui <n>")"
 check "ship-pr stops a UI PR with no Screenshots section" "yes" "$(has "$ship" "no Screenshots section, stop")"

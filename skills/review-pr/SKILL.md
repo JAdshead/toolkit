@@ -81,7 +81,7 @@ Reviewers hand their output to each other through files, never through you: you 
 
 Skip to Part 2 when additions plus deletions are under about 200 and no file is security-sensitive (auth, payments, data migrations, secrets, user input handling), after copying any lens reports the caller supplied (below).
 
-Otherwise spawn, in parallel, one fresh reviewer per lens in `references/lenses.md` (Correctness, Security, Tests, Simplicity; UX only when UI files changed), or only the lenses step 6 chose. Prompt each with only:
+Otherwise spawn, in parallel, one fresh reviewer per lens in `references/lenses.md` (Correctness, Security, Tests, Simplicity; UX only when UI files changed or the UI status is unknown), or only the lenses step 6 chose. Prompt each with only:
 
 ```
 Review pull request <pr> through the <lens> lens. Its head is checked out at <worktree>. Its inputs are in <inputs>.
