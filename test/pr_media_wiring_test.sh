@@ -71,6 +71,11 @@ check "ship-pr stops when check errors" "yes" \
   "$(grep -qF "If \`check\` exits 2, stop and report" <<<"$merge_step" && echo yes || echo no)"
 check "ship-pr has the user sign off on the files at check's URLs, not on the PR body" "yes|yes" \
   "$(says "$merge_step" "show the user the URLs it printed and ask them to open those")|$(says "$merge_step" "not on the PR body, which others can edit")"
+# With several PRs, a subagent's check passed and it returned; the main
+# session asks, so it runs check itself to show the user what to sign off on.
+several="$(awk '/^## Several PRs/{on=1; next} /^## /{on=0} on' "$ship")"
+check "with several PRs, ship-pr runs check itself before asking for a visual sign-off, shows its URLs, and reports on exit 1 or 2" "yes|yes|yes" \
+  "$(says "$several" "first run \`scripts/pr-media check <n> <sha>\` yourself")|$(says "$several" "show the user the URLs it printed")|$(says "$several" "on exit 1 or 2, report its reason")"
 check "the pr-media skill says the section names the head it was captured at" "yes" "$(has "$media" "\`Head: <sha>\`")"
 attach_part="$(awk '/^## 3\. Attach/{on=1; next} /^## /{on=0} on' "$media")"
 signoff_part="$(awk '/^## 4\. Visual sign-off/{on=1; next} /^## /{on=0} on' "$media")"

@@ -247,8 +247,10 @@ attach_from "$work/stray" "$work/desktop.png" >/dev/null 2>&1
 check "attach exits 2 from a checkout with no remote for the PR's repo" "2" "$?"
 check "and pushes and edits nothing" "yes" "$(unchanged)"
 
-# The repo is found in ssh URLs too, and whatever their case.
-for url in git@github.com:Acme/App.git ssh://git@github.com/ACME/app; do
+# The repo is found in ssh URLs too, whatever their case, and in https URLs
+# with a user name, password or token, or a trailing slash.
+for url in git@github.com:Acme/App.git ssh://git@github.com/ACME/app https://someuser@github.com/acme/app.git \
+  https://x-access-token:secret@github.com/acme/app.git https://github.com/acme/app/; do
   git config --file "$work/gitconfig" --add url."$work/acme.git".insteadOf "$url"
   rm -rf "$work/form"
   git init -q "$work/form"
@@ -283,6 +285,17 @@ attach_from "$work/mirrored" "$work/desktop.png" >/dev/null 2>&1
 status=$?
 check "with origin on another host, attach pushes to the github.com remote" "0|yes|" \
   "$status|$([ "$(remote_ref)" != "$saved" ] && echo yes || echo no)|$(remote_ref gitlab)"
+
+# origin's first URL is the mirror and its last is github.com: git fetches
+# from the first and pushes to both, so it is no remote for the PR's repo.
+git init -q "$work/twourls"
+git -C "$work/twourls" remote add origin git@gitlab.com:acme/app.git
+git -C "$work/twourls" config --add remote.origin.url git@github.com:acme/app.git
+save
+attach_from "$work/twourls" "$work/desktop.png" >/dev/null 2>&1
+status=$?
+check "attach exits 2 when the only remote for the PR's repo has a URL on another host first" "2|yes|" \
+  "$status|$(unchanged)|$(remote_ref gitlab)"
 
 attach "$work/missing.png" >/dev/null 2>&1
 check "attach exits 2 on a missing file" "2" "$?"
@@ -464,6 +477,10 @@ printf 'Fixes the card.\n\n<!-- pr-media:start -->\n## Screenshots\n\nHead: %s\n
   "$sha_a" "$link" > "$work/gh/body.txt"
 check_from "$work/mirrored" "$sha_a"
 check "and exits 1 on a section linking to the mirror's tip" "1|yes" "$status|$(said "$link")"
+# A remote whose first URL is the mirror would read the mirror's tip.
+check_from "$work/twourls" "$sha_a"
+check "check exits 2 when the only remote for the PR's repo has a URL on another host first" "2|yes" \
+  "$status|$(grep -qF "acme/app" <<<"$err" && echo yes || echo no)"
 
 # The checkout still has the objects, but the remote has no ref.
 fresh "$sha_a" "$work/desktop.png"
