@@ -10,6 +10,7 @@ trap 'rm -rf "$work"' EXIT
 
 mkdir -p "$work/bin" "$work/gh"
 ln -s "$here/pr-media-fake-gh" "$work/bin/gh"
+ln -s "$here/pr-media-fake-ssh" "$work/bin/ssh"
 export PATH="$work/bin:$PATH" FAKE_GH_DIR="$work/gh"
 export GIT_AUTHOR_NAME=Tester GIT_AUTHOR_EMAIL=t@example.com GIT_COMMITTER_NAME=Tester GIT_COMMITTER_EMAIL=t@example.com
 
@@ -262,6 +263,29 @@ for url in git@github.com:Acme/App.git ssh://git@github.com/ACME/app https://som
     "$status|$([ "$(remote_ref)" != "$saved" ] && echo yes || echo no)"
 done
 
+# An ssh remote counts by the host ssh connects to, which ssh config can set:
+# an alias for github.com, as with several GitHub accounts, or github.com
+# over the https port, which GitHub serves as ssh.github.com.
+for case in "git@github-work:acme/app.git github-work=github.com" "ssh://git@github-work/acme/app github-work=github.com" \
+  "git@github.com:acme/app.git github.com=ssh.github.com"; do
+  url="${case% *}" hosts="${case#* }"
+  git config --file "$work/gitconfig" --add url."$work/acme.git".insteadOf "$url"
+  rm -rf "$work/form"
+  git init -q "$work/form"
+  git -C "$work/form" remote add origin "$url"
+  save
+  FAKE_SSH_HOSTS="$hosts" attach_from "$work/form" "$work/desktop.png" >/dev/null 2>&1
+  status=$?
+  check "attach pushes to a remote whose URL is $url when ssh config has $hosts" "0|yes" \
+    "$status|$([ "$(remote_ref)" != "$saved" ] && echo yes || echo no)"
+done
+# Never to another host, even for github.com: $work/form's URL is now
+# git@github.com:acme/app.git.
+save
+err="$(FAKE_SSH_HOSTS=github.com=gitlab.com attach_from "$work/form" "$work/desktop.png" 2>&1 >/dev/null)"
+check "attach exits 2 when ssh config sends github.com to another host" "2|yes|yes" \
+  "$?|$(unchanged)|$(grep -qF "no remote of this checkout points at acme/app" <<<"$err" && echo yes || echo no)"
+
 # Two remotes name acme/app; mirror sorts first, but origin wins.
 git config --file "$work/gitconfig" url."$work/mirror.git".insteadOf ssh://git@github.com/acme/app.git
 git init -q "$work/both"
@@ -481,6 +505,12 @@ check "and exits 1 on a section linking to the mirror's tip" "1|yes" "$status|$(
 check_from "$work/twourls" "$sha_a"
 check "check exits 2 when the only remote for the PR's repo has a URL on another host first" "2|yes" \
   "$status|$(grep -qF "acme/app" <<<"$err" && echo yes || echo no)"
+# From a checkout whose remote's host is an ssh alias for github.com.
+git init -q "$work/alias"
+git -C "$work/alias" remote add origin git@github-work:acme/app.git
+fresh "$sha_a" "$work/desktop.png"
+FAKE_SSH_HOSTS=github-work=github.com check_from "$work/alias" "$sha_a"
+check "check passes from a checkout whose remote's host is an ssh alias for github.com" "0|$(urls desktop.png)" "$status|$out"
 
 # The checkout still has the objects, but the remote has no ref.
 fresh "$sha_a" "$work/desktop.png"

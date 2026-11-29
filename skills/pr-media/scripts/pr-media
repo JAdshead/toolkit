@@ -39,15 +39,21 @@ cmd_ui() {
 # The git remote of this checkout whose configured URL is repo $1
 # (owner/repo) on github.com, where attach's links point: over https or ssh,
 # in any case, with or without .git, a trailing slash, or an https user name,
-# password or token; origin first when several are. A mirror on another host
-# never counts, nor does a remote with more than one URL, since git fetches
-# from its first. It reads the URL as configured, not with
+# password or token; origin first when several are. An ssh URL's host counts
+# as the host name `ssh -G` gives it, so an alias in ssh config for github.com
+# or ssh.github.com (GitHub's ssh over the https port) counts too. A mirror on
+# another host never counts, nor does a remote with more than one URL, since
+# git fetches from its first. It reads the URL as configured, not with
 # `git remote get-url`, which applies insteadOf.
 remote_for() {
-  local want url name
+  local want url name host
   want="$(tr '[:upper:]' '[:lower:]' <<<"$1")"
   for name in origin $(git remote); do
     url="$(git config --get-all "remote.$name.url" | tr '[:upper:]' '[:lower:]' | sed -E 's#^https://[^/@]*@#https://#; s#/$##')" || continue
+    if [[ "$url" =~ ^(ssh://)?git@([^:/]+)(.*)$ ]]; then
+      host="$(ssh -G "${BASH_REMATCH[2]}" | awk '$1 == "hostname" { print $2 == "ssh.github.com" ? "github.com" : $2 }')"
+      url="${BASH_REMATCH[1]}git@$host${BASH_REMATCH[3]}"
+    fi
     case "${url%.git}" in
       "https://github.com/$want" | "git@github.com:$want" | "ssh://git@github.com/$want") echo "$name"; return 0 ;;
     esac
