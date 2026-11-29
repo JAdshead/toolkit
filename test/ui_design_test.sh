@@ -89,21 +89,22 @@ build="$(section "$implement" "Phase 2")"
 in_build() { printf '%s' "$build" | grep -qiF -- "$1" && echo yes || echo no; }
 check "implement runs ui-design's Look and Critique steps when the diff touches UI" "yes|yes" \
   "$(in_build "If the diff touches UI")|$(in_build "\`ui-design\` skill's Look and Critique steps")"
-check "implement screenshots the base and the head at desktop and mobile widths" "yes|yes|yes" \
-  "$(in_build "at the base and at the head")|$(in_build "1280")|$(in_build "375")"
+check "implement screenshots the base as well as the head" "yes" "$(in_build "at the base and at the head")"
 check "implement keeps the screenshots with the commit they show" "yes|yes" \
   "$(in_build "<scratch>/implement-<id>-screens/")|$(in_build "head.txt")"
 check "implement names the screenshots as pr-media does" "yes" "$(in_build "stay-card-after-1280.png")"
-check "implement has a fresh subagent critique them, except a small change inside an existing look" "yes|yes" \
-  "$(in_build "fresh subagent critique")|$(in_build "unless it is a small change inside an existing look")"
-check "implement fixes the critique's serious findings and screenshots again" "yes" \
-  "$(in_build "Fix the serious findings under the same test rules and take the screenshots again")"
+# ui-design owns the widths, when to skip the critique and its fix-and-retake
+# loop; implement defers to it rather than keeping a second copy (#96).
+check "implement leaves the widths, the critique's exemption and its loop to ui-design" "yes|no|no|no|no" \
+  "$(in_build "following that skill for the widths, when to skip the critique and when to stop")|$(in_build "375")|$(in_build "small change inside an existing look")|$(in_build "fresh subagent")|$(in_build "take the screenshots again")"
+check "implement makes ui-design's fixes under its own test rules" "yes" "$(in_build "making its fixes under the same test rules")"
 check "implement reuses the screenshots only while they show the head" "yes" "$(in_build "while \`head.txt\` is still the head")"
 check "implement gives pr-media the screenshots" "yes" \
   "$(section "$implement" "Phase 4" | grep -qiF "give it Phase 2's screenshots" && echo yes || echo no)"
 check "implement gives review-pr the screenshots" "yes" \
   "$(section "$implement" "Phase 5" | grep -qiF "Phase 2's screenshots" && echo yes || echo no)"
-check "the pre-PR lens inputs carry the screenshots of the commit reviewed" "yes" "$(has "$inputs" "\"\$in/screenshots\"")"
+check "the pre-PR lens inputs carry the screenshots only when they show the commit reviewed" "yes" \
+  "$(has "$inputs" "= \"\$sha\" ] && cp -R \"\$screens\" \"\$in/screenshots\"")"
 check "the lens brief points the UX lens at the screenshots" "yes" "$(has "$lenses" "\`screenshots/\`: the changed screens at the base and at this commit, for the UX lens")"
 check "review-pr copies a caller's screenshots of the reviewed commit for the UX lens" "yes" \
   "$(has "$review" "whose \`head.txt\` is \`sha\`, copy them to \`\$in/screenshots/\`")"
