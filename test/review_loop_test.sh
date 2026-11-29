@@ -85,7 +85,12 @@ check "ship-pr offers a follow-up PR for left P3s without starting it" "yes" "$(
 check "ship-pr no longer opens a P3 follow-up PR itself" "" "$(grep -nF "gh pr create" "$ship" || true)"
 check "review-pr reaches MERGE when findings are lowered to ELSEWHERE" "yes" "$(has "$review" "REFUTED or lowered to P3 or ELSEWHERE")"
 check "review-pr offers kept ELSEWHERE findings however the loop ends" "yes" "$(has "$review" "However the loop ends, offer the ELSEWHERE findings it kept as issues")"
-check "ship-pr's report lines carry ELSEWHERE findings" "yes" "$(has "$ship" "stopped after 3 reviews: <open findings>; ELSEWHERE: <list>, or none")"
+check "ship-pr's stopped and waiting lines carry both lists" "yes" \
+  "$(grep -F "stopped after 3 reviews" "$ship" | grep -qF "left: <list>, or none; ELSEWHERE: <list>, or none" && grep -F "waiting for visual sign-off at <sha>;" "$ship" | grep -qF "left: <list>, or none; ELSEWHERE: <list>, or none" && echo yes || echo no)"
+check "a Several PRs subagent returns both lists however it stops" "yes" "$(has "$ship" "with its left P3s and ELSEWHERE findings in whatever it returns, however it stops")"
+check "ship-pr's follow-up route needs no issue" "" "$(grep -nF "with the \`implement\` skill" "$ship" || true)"
+check "review-pr keeps a NOT YET round's follow-ups" "yes" "$(has "$review" "in a NOT YET round its follow-ups too")"
+check "review-pr sizes a full round with no Round heading" "yes" "$(has "$review" "or it has no \`## Round <n> at <sha>\` heading")"
 check "the validator refutes an old problem that is neither P3 nor ELSEWHERE" "yes" "$(has "$root/skills/review-pr/references/validate-findings.md" "Anything else that was already there is REFUTED")"
 check "ship-pr records its P3 round in the findings file" "yes" "$(has "$ship" "## P3 round <n> at <sha>")"
 check "ship-pr runs a P3 round only while the review cap has room" "yes" "$(has "$ship" "the review cap in step 1 leaves room for one more review")"

@@ -24,15 +24,15 @@ You orchestrate. You do not review or fix: `review-pr` reviews and `address-revi
 5. **Report** one line per PR, then offer to archive the session if your agent can:
    ```
    #<n> merged at <sha>; branch and worktree removed; default branch updated; P3s fixed: <n>, or none; left: <list>, or none; ELSEWHERE: <list>, or none
-   #<n> stopped after 3 reviews: <open findings>; ELSEWHERE: <list>, or none
-   #<n> waiting for visual sign-off at <sha>
+   #<n> stopped after 3 reviews: <open findings>; left: <list>, or none; ELSEWHERE: <list>, or none
+   #<n> waiting for visual sign-off at <sha>; left: <list>, or none; ELSEWHERE: <list>, or none
    ```
    After the lines, make two offers:
-   - **Left P3s:** offer a follow-up PR for them, for the user to start (for example with the `implement` skill, the P3s verbatim as its task). Don't start it yourself. If the user doesn't want one, they are dropped.
+   - **Left P3s:** offer a follow-up PR for them, for the user to start: a branch from the updated default branch, the P3s fixed test-first, then a PR and `review-pr`. Don't start it yourself. If the user doesn't want one, they are dropped.
    - **ELSEWHERE findings**, from every review: offer to file each as an issue (what goes wrong, how to trigger it, and where), and file only on the user's yes. Nothing else becomes an issue.
 
 ## Several PRs
 
-Spawn one fresh subagent per PR, in parallel, each told to run `ship-pr` on that PR alone, to skip updating the main checkout and leave that out of its report line, and to return instead of asking when it would stop for the user. If a subagent can't start subagents of its own, which `review-pr` and `address-review` need, ship the PRs one at a time in this session instead.
+Spawn one fresh subagent per PR, in parallel, each told to run `ship-pr` on that PR alone, to skip updating the main checkout and leave that out of its report line, and to return instead of asking when it would stop for the user, with its left P3s and ELSEWHERE findings in whatever it returns, however it stops. If a subagent can't start subagents of its own, which `review-pr` and `address-review` need, ship the PRs one at a time in this session instead.
 
 Do not trust the reports. For each PR, check `gh pr view <n> --json state,mergeCommit,headRefOid` and that its branch and worktree are gone, or were left with the reason stated. Where a report and GitHub disagree, GitHub wins. Ask the user about every PR that stopped (one waiting for visual sign-off merges as in step 3 on their yes), update the main checkout once as in step 4, then report one line per PR as above, and make step 5's two offers (Left P3s, ELSEWHERE findings) for every PR.
