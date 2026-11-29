@@ -17,7 +17,7 @@ Take one issue or change from requirement to a reviewed, green pull request:
 
 A project's own instructions (AGENTS.md, CLAUDE.md, GEMINI.md, CONTRIBUTING) win wherever they differ from this skill.
 
-Put each decision with real options to the user through the `visual-plan` skill: which issue or sub-issue to implement, whether to keep fixing or stop, whether to keep or change a closing issue reference, or whether to close an issue that still has open steps. A plain yes or no, such as whether to push, can stay a button.
+Put each decision with real options to the user through the `visual-plan` skill: which issue or sub-issue to implement, whether to keep fixing or stop, and, in Phase 4, whether to keep or change the closing issue reference or close an issue that still has open steps. A plain yes or no, such as whether to push, can stay a button.
 
 ## Input
 
@@ -67,7 +67,7 @@ Delegate this to one implementation subagent if your tool supports them (for exa
 
 If verification fails, show the output and ask the user whether to keep fixing or stop.
 
-If the diff touches UI (views, components, templates, styles or copy, email templates included), run the `ui-design` skill's Look and Critique steps on each changed screen before Phase 3. Screenshot every changed state at the base and at the head, 1280 and 375 px wide, into `<scratch>/implement-<id>-screens/`, named as `pr-media` names them (`stay-card-after-1280.png`), and write the head's sha to `head.txt` there. Then have a fresh subagent critique them as `ui-design` says, unless it is a small change inside an existing look. Fix the serious findings under the same test rules and take the screenshots again. Phase 3's UX lens, `review-pr` and `pr-media` use these screenshots while `head.txt` is still the head, so they aren't captured twice.
+If the diff touches UI (views, components, templates, styles or copy, email templates included), run the `ui-design` skill's Look and Critique steps on each changed screen before Phase 3, following that skill for the widths, when to skip the critique and when to stop, and making its fixes under the same test rules. Take the screenshots at the base and at the head, into `<scratch>/implement-<id>-screens/`, named as `pr-media` names them (`stay-card-after-1280.png`), and write the head's sha to `head.txt` there. Phase 3's UX lens, `review-pr` and `pr-media` use these screenshots while `head.txt` is still the head, so they aren't captured twice.
 
 ## Phase 3: Review
 

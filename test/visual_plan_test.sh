@@ -54,6 +54,10 @@ implement="$root/skills/implement/SKILL.md"
 review="$root/skills/review-pr/SKILL.md"
 check "implement names its own decisions with real options" "yes|yes|yes|yes" \
   "$(in_decision "$implement" "which issue or sub-issue")|$(in_decision "$implement" "keep fixing or stop")|$(in_decision "$implement" "closing issue reference")|$(in_decision "$implement" "still has open steps")"
+# implement has no step of its own for the closing reference; Phase 4 writes
+# it, so the decision points there (#96).
+check "implement points its closing-reference decisions at Phase 4, where the reference is written" "yes" \
+  "$(in_decision "$implement" "in Phase 4, whether to keep or change the closing issue reference or close an issue that still has open steps")"
 check "review-pr names its own decisions with real options" "yes|yes|yes" \
   "$(in_decision "$review" "no-run round")|$(in_decision "$review" "a confirmed finding you think is wrong")|$(in_decision "$review" "3 rounds without MERGE")"
 
