@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Stand-in for `ssh` in pr_media_test.sh, so no test reads the user's own
+# ~/.ssh/config. pr-media runs only `ssh -G <host>`, for the host name ssh
+# connects to, which this prints on a `hostname` line among others, as ssh
+# does: the name $FAKE_SSH_HOSTS gives <host>, as space-separated
+# <host>=<name> pairs (Host and HostName in ssh config), or else <host>.
+set -euo pipefail
+
+if [ $# -ne 2 ] || [ "$1" != -G ]; then
+  echo "fake-ssh: unexpected call: $*" >&2
+  exit 64
+fi
+name="$2"
+for pair in ${FAKE_SSH_HOSTS:-}; do
+  [ "${pair%%=*}" != "$2" ] || name="${pair#*=}"
+done
+printf 'host %s\nuser git\nhostname %s\nport 22\n' "$2" "$name"
