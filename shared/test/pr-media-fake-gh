@@ -5,6 +5,8 @@
 #   head.txt          the PR's head commit
 #   body.txt          the PR body, returned as is (the test stores it with CRLF, as GitHub does)
 # Any call whose arguments contain $FAKE_GH_FAIL fails, as a network error would.
+# With FAKE_GH_EMPTY_REPO=1, `repo view` prints an empty line instead of acme/app;
+# with FAKE_GH_REPO set, it prints that name instead.
 set -euo pipefail
 
 dir="${FAKE_GH_DIR:?}"
@@ -14,7 +16,8 @@ if [ -n "${FAKE_GH_FAIL:-}" ] && [[ "$*" == *"$FAKE_GH_FAIL"* ]]; then
 fi
 
 case "$*" in
-  "repo view --json nameWithOwner --jq .nameWithOwner") echo "acme/app" ;;
+  "repo view --json nameWithOwner --jq .nameWithOwner")
+    if [ "${FAKE_GH_EMPTY_REPO:-}" = 1 ]; then echo; else echo "${FAKE_GH_REPO:-acme/app}"; fi ;;
   "api --paginate repos/{owner}/{repo}/pulls/5/files --jq .[].filename") cat "$dir/files.txt" ;;
   "pr view 5 --json body --jq .body") cat "$dir/body.txt"; echo ;;
   "pr view 5 --json headRefOid --jq .headRefOid") cat "$dir/head.txt" ;;
