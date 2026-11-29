@@ -47,7 +47,7 @@ Validate issue candidates I<a> to I<b> in <scratch>/validate-issues-<run>/candid
 Read <absolute path to this skill>/references/validator.md and follow it. Write your output to <scratch>/validate-issues-<run>/out-<n>.md.
 ```
 
-For findings in a running app (`ux-crawl`, `ux-goal`), add the base URL and the test account and role to use: the validator follows the steps in its own browser.
+For findings in a running app (`ux-crawl`, `ux-goal`), add the base URL and the test account and role to use, and run the validators one after another, never in parallel in the same browser.
 
 **No fresh validator.** If your agent has no subagents and this session did not find the candidates, validate them yourself, reading the brief as written. If this session did find them, still do it yourself, one candidate at a time, re-deriving each from the code and the app rather than from the finding's own evidence, and tell the user the check was not independent.
 
