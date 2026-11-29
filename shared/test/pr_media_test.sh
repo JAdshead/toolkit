@@ -179,8 +179,9 @@ check "and pushes and edits nothing" "yes" "$(unchanged)"
 # acme/app's URL rewritten to a path that doesn't exist, as for a remote that
 # can't be reached.
 git config --file "$work/gitconfig-lost" url."$work/lost.git".insteadOf https://github.com/acme/app.git
-GIT_CONFIG_GLOBAL="$work/gitconfig-lost" attach "$work/desktop.png" >/dev/null 2>&1
-check "attach exits 2 when it cannot reach the PR's repo" "2" "$?"
+err="$(GIT_CONFIG_GLOBAL="$work/gitconfig-lost" attach "$work/desktop.png" 2>&1 >/dev/null)"
+check "attach exits 2 when it cannot reach the PR's repo, and says so" "2|yes" \
+  "$?|$(grep -qF "could not reach" <<<"$err" && echo yes || echo no)"
 check "and pushes and edits nothing" "yes" "$(unchanged)"
 
 printf '#!/bin/sh\nexit 1\n' > "$work/acme.git/hooks/pre-receive"
@@ -469,6 +470,17 @@ fresh "$sha_a" "$work/desktop.png"
 git --git-dir="$work/acme.git" update-ref -d refs/pr-media/5
 check_at "$sha_a"
 check "check exits 1 when the remote has no refs/pr-media/5" "1|yes" "$status|$(one_line)"
+
+# gh may name the repo in another case than the remote's URL has (on GitHub,
+# gh prints owner and repo as the repo spells them). The remote still
+# matches, and the links name the repo as gh does.
+printf 'Fixes the card.\r\n\r\nCloses #4\r\n' > "$work/gh/body.txt"
+echo "$sha_a" > "$work/gh/head.txt"
+FAKE_GH_REPO=Acme/App attach "$work/desktop.png" >/dev/null 2>&1
+check "attach finds the remote when gh names the repo in another case" "0|yes" \
+  "$?|$(grep -qF "![desktop.png](https://github.com/Acme/App/raw/$(remote_ref)/desktop.png)" "$work/gh/body.txt" && echo yes || echo no)"
+FAKE_GH_REPO=Acme/App check_at "$sha_a"
+check "and check passes it, listing the files under gh's name" "0|https://github.com/Acme/App/raw/$(remote_ref)/desktop.png" "$status|$out"
 
 # Errors are exit 2, never 1, each with its reason on stderr.
 fresh "$sha_a" "$work/desktop.png"
