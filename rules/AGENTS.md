@@ -24,7 +24,11 @@ Generic defaults for every project. A project's own instructions win where they 
 ## Review loops
 
 - **Every review loop needs a finite exit.** Stop when a round finds no serious defects and nothing untrue.
-- **Review findings are done now or dropped.** A finding about the work that is worth doing goes in the same pull request, or in a follow-up pull request opened straight after it, before the work is reported done. One that isn't worth doing now is dropped. Neither becomes an issue: an issue says the work can wait, and then it waits in the backlog. The one exception is a bug the work uncovers in code unrelated to it: file that as an issue. A bug in the code the pull request changes, or in the problem it solves, is related, even if it predates the pull request.
+- **Review findings are done now or dropped.** A finding about the work that is worth doing goes in the same pull request, or in a follow-up pull request opened straight after it, before the work is reported done. One that isn't worth doing now is dropped. Neither becomes an issue: an issue says the work can wait, and then it waits in the backlog. The one exception is a bug the work uncovers in code unrelated to it: file that as an issue, once it passes the check under Issues. A bug in the code the pull request changes, or in the problem it solves, is related, even if it predates the pull request.
+
+## Issues
+
+- **File an issue only when it is real and worth fixing.** Before filing an issue you found (a review finding, an audit or crawl result, a bug noticed in passing), have a fresh-context validator that didn't find it check it on the default branch, with the `validate-issues` skill where you have it. Real: reproduced, or traced from a reachable entry point with no gap, and not intended, already fixed or already tracked. Worth fixing: it names who it hurts, in a case that happens in real use, and the owner would merge a fix for it. Offer only what passes, with that evidence in the body, and tell the user what was dropped and why. An issue the user asks for is theirs to decide: file it as asked.
 
 ## Pull request review
 

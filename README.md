@@ -144,17 +144,18 @@ This repo is public. Nothing private goes in: no customer or product names, cred
 | `ship-pr` | Takes PRs from opened to merged: loops review-pr and address-review until MERGE (three reviews, then asks), holds UI PRs for the owner's visual sign-off, merges only the reviewed commit, removes the branch and worktree, fast-forwards the default branch |
 | `show-me` | Explains the current topic visually with the smallest view that makes the point: pseudocode, call or component trees, file trees, Mermaid, diffs, or one focused HTML page. Invoked by you only (`/show-me`). From [humanlayer/skills](https://github.com/humanlayer/skills) (MIT) |
 | `tackle-issues` | Works through a batch of issues: groups them into PRs, one worktree per group, parallel specialist reviews with a finite exit |
-| `tech-debt` | Read-only audit for dead code, duplication, architecture smells and weak tests; files ranked issues after you confirm |
+| `tech-debt` | Read-only audit for dead code, duplication, architecture smells and weak tests; files ranked issues, once `validate-issues` passes them, after you confirm |
 | `ui-design` | Builds or restyles UI by looking at it: follows `DESIGN.md`, proposes distinct directions, bans AI-default styles, screenshots every state on desktop and mobile, and has a fresh subagent critique them |
 | `ux-crawl` | Exploratory crawl of a running web app with browser automation; reports UX, bugs, accessibility and console errors |
 | `ux-goal` | Judges a running app against one user goal: a fresh subagent with no source code attempts it in a browser, then the run is scored against an observable success state and the shortest path, with friction ranked by cost to the goal |
+| `validate-issues` | Checks findings before they become issues: a fresh validator that didn't find them shows each one is real and worth fixing on the default branch, and only those are offered; the rest are listed with the reason they were dropped |
 | `visual-plan` | Shows plans and decisions as visuals and clickable choices instead of walls of text: shape first, progress map, before and after, one decision at a time, and a quick quiz before approving a plan. Built for readers who can't reliably take in long text, such as people with dyslexia |
 
 In Claude Code they appear as `toolkit:<name>`.
 
 ## Issue tracking: simple or project
 
-GitHub issues are the way in. Every skill that files work (`collect-feedback`, `tech-debt`, `ux-crawl`) creates plain issues, the same way in every repo. What happens next depends on the repo:
+GitHub issues are the way in. Every skill that files work (`collect-feedback`, `tech-debt`, `ux-crawl`) creates plain issues, the same way in every repo. An issue an agent found, rather than one you dictated, is offered only after `validate-issues` shows it is real and worth fixing. What happens next depends on the repo:
 
 - **Simple:** the issue is where it finishes. Labels, assignees and a `wip` label track it. Good for small projects with a flat list of tasks.
 - **Project:** one extra step, the `place-issues` skill, puts new issues on the repo's GitHub Project board: Status, Priority/Size fields, and a parent issue with native sub-issues for larger features. The board then tracks state (Todo, In progress, In review, Done). Needs `gh auth refresh -s project`.

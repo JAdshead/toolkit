@@ -1,6 +1,6 @@
 ---
 name: ux-crawl
-description: Exploratory UX crawl of a running web app through browser automation. Acts like a thoughtful user tester, working through goals or free-form paths and checking UX friction, functional bugs, accessibility, responsive layout, console errors and failed network requests. Writes a severity-ranked report with screenshots, then offers to file deduplicated GitHub issues after confirmation. Use when the user asks for a UX crawl, exploratory or manual-style testing, a usability or accessibility sweep, or "click around the app and find problems".
+description: Exploratory UX crawl of a running web app through browser automation. Acts like a thoughtful user tester, working through goals or free-form paths and checking UX friction, functional bugs, accessibility, responsive layout, console errors and failed network requests. Writes a severity-ranked report with screenshots, then offers to file deduplicated GitHub issues, only those a fresh validator shows are real and worth fixing, after confirmation. Use when the user asks for a UX crawl, exploratory or manual-style testing, a usability or accessibility sweep, or "click around the app and find problems".
 license: MIT
 metadata:
   tags: ux testing exploratory accessibility browser playwright
@@ -230,8 +230,9 @@ Offer this at the end, and do it only when the user agrees. `--issues` means off
 1. **Check the tracker.** Confirm `gh` is installed and authenticated and that the repo has a GitHub remote. If not, stop at the report.
 2. **Read the labels.** `gh label list --limit 200`. Use only labels that exist; map Bug and Security to the repo's bug label, the rest to its enhancement or UX or accessibility label if present. Do not create labels without asking.
 3. **Dedupe.** `gh issue list --state open --limit 200 --search "<key words>"` for each finding. Mark each as new, duplicate (link it) or related (link it in the body).
-4. **Show the plan and wait.** Present a table: finding, proposed title, labels, and new / duplicate of #N. Default to HIGH and MEDIUM only. Let the user drop, merge, re-rate or add LOW findings. Create nothing until they confirm.
-5. **Create** each confirmed issue:
+4. **Validate.** Run the `validate-issues` skill on the new findings you would offer, HIGH and MEDIUM by default, with the app's base URL and the test role. Offer only those it marks FILE.
+5. **Show the plan and wait.** Present a table: finding, proposed title, labels, and new / duplicate of #N. Under it, list the findings validation dropped, one line each with its reason. Let the user drop, merge, re-rate or add LOW findings; validate any finding they add the same way before creating it, and file a dropped one only if they ask for it by name. Create nothing until they confirm.
+6. **Create** each confirmed issue:
 
 ```bash
 gh issue create --title "<Category>: <short description>" --label "<existing label>" --body "$(cat <<'EOF'
@@ -253,13 +254,16 @@ Found during an exploratory UX crawl on YYYY-MM-DD.
 
 **Evidence**
 Console or network output, if any.
+
+**Why file it**
+The validator's Real and Worth fixing lines.
 EOF
 )"
 ```
 
 Each body must stand on its own: a reader who never saw the report can reproduce it. Never include passwords, tokens, session cookies or real personal data; name the role ("a standard test user") instead of the account. Local screenshot paths are useless to others, so describe what the screenshot shows, or attach it only if the user asks and it is safe.
 
-6. **Report back** with the list of created issue URLs and any you skipped as duplicates. If the repo tracks work on a GitHub Project board (its agent instructions' `Issue tracking` section says `Mode: project`, or there is no such section and `gh repo view --json projectsV2` shows a linked board), offer to run the `place-issues` skill on the new issues.
+7. **Report back** with the list of created issue URLs, any you skipped as duplicates, and any validation dropped. If the repo tracks work on a GitHub Project board (its agent instructions' `Issue tracking` section says `Mode: project`, or there is no such section and `gh repo view --json projectsV2` shows a linked board), offer to run the `place-issues` skill on the new issues.
 
 ## Rules
 

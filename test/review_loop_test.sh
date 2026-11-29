@@ -94,7 +94,7 @@ check "review-pr sizes a full round with no Round heading" "yes" "$(has "$review
 check "the validator refutes an old problem that is neither P3 nor ELSEWHERE" "yes" "$(has "$root/skills/review-pr/references/validate-findings.md" "Anything else that was already there is REFUTED")"
 check "ship-pr records its P3 round in the findings file" "yes" "$(has "$ship" "## P3 round <n> at <sha>")"
 check "ship-pr runs a P3 round only while the review cap has room" "yes" "$(has "$ship" "the review cap in step 1 leaves room for one more review")"
-check "ship-pr offers ELSEWHERE findings as issues" "yes" "$(has "$ship" "**ELSEWHERE findings**, from every review: offer to file each as an issue")"
+check "ship-pr offers ELSEWHERE findings as issues" "yes" "$(has "$ship" "then offer to file each it marks FILE as an issue")"
 check "address-review takes a MERGE's P3s" "yes" "$(has "$address" "only the MERGE's follow-ups (P3)")"
 check "address-review never re-solves for P3s" "yes" "$(has "$address" "**A P3 round always patches.**")"
 check "review-pr keeps ELSEWHERE findings whatever the verdict" "yes" "$(has "$review" "Whatever the verdict, keep this round's ELSEWHERE findings")"

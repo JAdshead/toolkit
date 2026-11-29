@@ -1,6 +1,6 @@
 ---
 name: tech-debt
-description: Analyze a codebase for technical debt (dead code, duplication, architecture smells, deferred work, framework anti-patterns, low-value tests), rank findings by severity, and file them as GitHub issues after the user confirms the list. Use when the user asks for a tech debt audit, a code quality sweep, a list of refactoring candidates, or wants debt turned into tracked issues. Supports a scoped path, a full scan, selected categories and a dry run.
+description: Analyze a codebase for technical debt (dead code, duplication, architecture smells, deferred work, framework anti-patterns, low-value tests), rank findings by severity, have a fresh validator check each is real and worth fixing, and file the ones that pass as GitHub issues after the user confirms the list. Use when the user asks for a tech debt audit, a code quality sweep, a list of refactoring candidates, or wants debt turned into tracked issues. Supports a scoped path, a full scan, selected categories and a dry run.
 license: MIT
 metadata:
   tags: tech-debt code-quality refactoring analysis github issues
@@ -16,10 +16,10 @@ Parse these from the user's request or command arguments:
 
 - **Scope paths**: directories or files to analyze (for example `src/services lib/`).
 - **--full**: scan the whole repository, excluding dependency, build and VCS directories (`node_modules`, `vendor`, `.git`, `dist`, `build`, `target`, `tmp`, `log`, virtualenvs, generated code).
-- **--dry-run**: report findings without creating issues.
+- **--dry-run**: report findings without validating them or creating issues.
 - **--all**: lift the 20 issue cap.
-- **--force**: create issues even when a similar open issue exists.
-- **--yes**: skip the confirmation prompt (only when the user passes it explicitly).
+- **--force**: create issues even when a similar open issue exists (validation still runs; only its duplicate check is overridden).
+- **--yes**: skip the confirmation prompt (only when the user passes it explicitly). It never skips validation.
 - **--categories=X,Y**: run only these categories: `dead-code`, `duplication`, `architecture`, `deferred-work`, `patterns`, `tests`.
 
 ## Execution model
@@ -170,11 +170,13 @@ Skip this step only if `--force` is set. For each finding, look for an open issu
 
 Prefer issues titled `[TechDebt]` or carrying a tech-debt label, but match any open issue that clearly tracks the same problem. On a match, mark the finding `already tracked as #N` and do not file it. Different problem types in the same file are separate findings.
 
-## Step 7: Confirm, then create issues
+## Step 7: Validate, confirm, then create issues
 
-Skip creation if `--dry-run` or `gh_available=false`; go straight to the report.
+Skip validation and creation if `--dry-run` or `gh_available=false`; go straight to the report.
 
 **Cap:** at most 20 issues unless `--all`. Fill slots in order: all P0 and P1, then P2 (prefer spreading across files over many issues in one file), then P3, then P4. With `--all` and more than 50 issues, warn that it will take a while.
+
+**Validate (required):** run the `validate-issues` skill on the findings in cap order, a cap's worth first. When it drops some, run it on the next findings for the freed slots, until the cap is filled with findings it marks FILE or none remain. Only FILE findings are filed; with `--force`, DUPLICATE ones too. A DROP is never filed unless the user asks for it by name, and `--yes` skips the confirmation, never the validation.
 
 **Labels:** use only labels that already exist in `gh label list`. Pick the closest match for tech debt (for example `tech-debt`, `technical-debt`, `debt`, `refactor`, `chore`) and, if the repo has them, a priority label matching the severity and a type label (for example `testing`). Never create labels without asking. If no suitable label exists, say so and either file without one or ask the user whether to create `tech-debt`.
 
@@ -187,6 +189,10 @@ Will create X issues (labels: tech-debt, P2):
 2. [P1] [TechDebt] Test Quality: Fix mock-only test in payment_test.py:45
 3. [P2] [TechDebt] Duplication: Extract address validation (user.ts:40, account.ts:88)
 ...
+
+Dropped by validation (not filed):
+- [P3] Unused import in format.ts:5: cheaper to fix than to track
+- [P2] Unreferenced handler in hooks.ts:40: registered by name in plugins.json
 
 Already tracked (skipped): 3. Over the cap (not filed): 12.
 Proceed? You can also drop items by number or change labels.
@@ -213,6 +219,9 @@ gh issue create \
 
 ## Suggested fix
 <remediation>
+
+## Why file it
+<the validator's Real and Worth fixing lines>
 
 **Complexity:** <simple|moderate|complex>
 
@@ -244,7 +253,7 @@ Stack: [language / framework / test runner]
 Duration: [time taken]
 
 ## Summary
-- Total findings: X | Issues created: Y | Already tracked: Z | Over cap: W
+- Total findings: X | Issues created: Y | Already tracked: Z | Dropped by validation: V | Over cap: W
 - By severity: P0: A, P1: B, P2: C, P3: D, P4: E
 
 ## Findings by Category
@@ -274,6 +283,10 @@ Duration: [time taken]
 [list]
 Run with --all to file the remaining X findings.
 
+## Dropped by validation
+- Unused import in format.ts:5 (P3): cheaper to fix than to track
+- Unreferenced handler in hooks.ts:40 (P2): registered by name in plugins.json
+
 ## Skipped (false positive or intentional)
 - tests/fixtures/** : fixtures excluded
 - TODO(#42) in conftest.py : has a linked ticket (P4)
@@ -287,7 +300,7 @@ Run with --all to file the remaining X findings.
 [any failed gh commands]
 ```
 
-For `--dry-run`, replace issue numbers with `[would create]`.
+For `--dry-run`, replace issue numbers with `[would validate and create]`, and leave out Dropped by validation.
 
 ## Principles
 
@@ -296,4 +309,5 @@ For `--dry-run`, replace issue numbers with `[would create]`.
 3. **Respect the project.** Framework conventions (callbacks, decorators, dependency injection, convention-based routing) and choices documented in the repo are not debt.
 4. **Evidence first.** Every finding cites a file, a line and the code that proves it.
 5. **Structured output.** Category analyses return JSON so merging and deduplication are reliable.
-6. **User confirms before filing.** The list is always shown first.
+6. **Validated before it is offered.** A fresh validator shows each finding is real and worth fixing (`validate-issues`); the rest are dropped, with their reasons.
+7. **User confirms before filing.** The list is always shown first.
