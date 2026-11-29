@@ -154,7 +154,7 @@ Severities are the lens brief's: **P1**, **P2** and **UNTRUE** (a comment, doc, 
 
 **Exit rule.** The loop ends when a round returns no P1, no P2 and nothing untrue. Then:
 - take every outstanding P3 from all rounds, and drop those not worth doing now. Fix the rest in one fix round, verified as in Phase 4, with no new review round for them here (`review-pr` reviews the PR's head in Phase 7);
-- never file P3s as an issue. The only issue this loop files is for an ELSEWHERE finding: draft it now, and file it only on the Phase 6 go-ahead;
+- never file P3s as an issue. The only issue this loop files is for an ELSEWHERE finding that the `validate-issues` skill marks FILE: validate them all now, draft an issue for each that passes, and file it only on the Phase 6 go-ahead;
 - do not keep iterating on P3s.
 
 **Fix rounds.** If any P1/P2 or untrue finding remains: show the findings grouped by reviewer, spawn a **fix subagent** with only those findings, verify its commits as in Phase 4, then re-run only the reviewers that raised them. Before each fix round, check for a shared root cause: if several findings come from one mistake, fix the cause, not each symptom.
@@ -169,7 +169,7 @@ Severities are the lens brief's: **P1**, **P2** and **UNTRUE** (a comment, doc, 
    ```
    `bash -c` keeps a compound verify command (`lint && rspec`) inside the watch; without it the shell runs everything after the first command unwatched. If the verify command has a single quote of its own (`--tag '~slow'`), put it in a script file and run that instead.
    `20m` kills the run once its log has been silent that long; `<max>` is about three times the project's usual full run, or `3h` if you don't know it. Run it in the background when it is long, and before reporting a background run as still running, check its log's mtime (`find <log> -mmin +20` prints the log only if it has been silent 20 minutes or more): a silent log is a hang, not a slow run, so say so. On exit 124, run-watched killed it (a hang or an overrun, not a test failure): report that with the log's last lines and ask. On any other failure, report the failing tests and ask.
-2. **One combined go-ahead per group.** Ask about each group as soon as it is ready; never hold a finished PR for its sibling. Show the user: branch, commits, diff stat, test result, review summary, the drafted PR title and body (template in `references/subagent-templates.md`), the P3s fixed and dropped, and any ELSEWHERE finding drafted as an issue. Then ask one combined go-ahead for everything this PR still needs: push the branch, open the PR, file any ELSEWHERE issue, run `review-pr`, attach `pr-media` screenshots if it touches UI, and ship it with `ship-pr` on the owner's visual sign-off (a PR with no UI change ships on MERGE and green CI). Offer: all of it; all but shipping (stop at MERGE); or change something first. The answer covers this PR only, and only the steps it names.
+2. **One combined go-ahead per group.** Ask about each group as soon as it is ready; never hold a finished PR for its sibling. Show the user: branch, commits, diff stat, test result, review summary, the drafted PR title and body (template in `references/subagent-templates.md`), the P3s fixed and dropped, any ELSEWHERE finding drafted as an issue, and those `validate-issues` dropped, one line each with its reason. Then ask one combined go-ahead for everything this PR still needs: push the branch, open the PR, file any ELSEWHERE issue, run `review-pr`, attach `pr-media` screenshots if it touches UI, and ship it with `ship-pr` on the owner's visual sign-off (a PR with no UI change ships on MERGE and green CI). Offer: all of it; all but shipping (stop at MERGE); or change something first. The answer covers this PR only, and only the steps it names.
 3. **On a yes:** `git push -u origin "$BRANCH"`, then `gh pr create` with `Closes #<n>` lines for each issue, then the mode's In review operation, then file any ELSEWHERE issue. If the group touches UI, run the `pr-media` skill as soon as the PR is open, not after review: its capture runs in a subagent that returns file paths, and you attach those. Then Phase 7.
 
 ## Phase 7: Review, CI and ship
@@ -193,7 +193,7 @@ On red CI (unless the host handles CI failures, as that file says), spawn a **CI
 | <title> | #<n>, #<n> | clean after 2 rounds | passing | <url> |
 
 P3s: <n> fixed, <n> dropped
-ELSEWHERE bugs filed: #<n>, or none
+ELSEWHERE bugs filed: #<n>, or none; dropped by validate-issues: <n>
 Skipped: #<n> (reason)
 Worktrees kept at: ~/.worktrees/<repo>/issues/...  (remove with `git worktree remove <path>` after merge)
 ```
