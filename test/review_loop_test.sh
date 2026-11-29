@@ -67,5 +67,47 @@ finishing="$(awk '/^## Finishing/{on=1; next} /^## /{on=0} on' "$rules")"
 check "the Finishing rule pulls only on the default branch" "yes" \
   "$(grep -qiF "clean and on the default branch" <<<"$finishing" && echo yes || echo no)"
 
+review_loops="$(awk '/^## Review loops/{on=1; next} /^## /{on=0} on' "$rules")"
+check "the Review loops rules say findings are done now or dropped" "yes" \
+  "$(grep -qF "**Review findings are done now or dropped.**" <<<"$review_loops" && echo yes || echo no)"
+check "no skill or rule files minor findings as a follow-up issue" "" \
+  "$(grep -rniE "follow-up issue|follow-up note or issue" "$root/skills" "$root/rules" "$root/shared" || true)"
+check "the lens brief's P3 drops what isn't worth doing now" "yes" \
+  "$(has "$root/shared/lenses.md" "If it isn't worth doing now, don't report it.")"
+check "the owner brief's P3 drops what wouldn't be fixed soon" "yes" \
+  "$(has "$root/skills/review-pr/references/owner-review.md" "If you wouldn't fix it soon, don't report it.")"
+check "tackle-issues files an issue only for an ELSEWHERE finding" "yes" \
+  "$(has "$root/skills/tackle-issues/SKILL.md" "The only issue this loop files is for an ELSEWHERE finding")"
+check "review-pr never offers P3s as an issue" "yes" "$(has "$review" "Never offer them as an issue.")"
+check "ship-pr fixes a MERGE's P3s once before merging" "yes" "$(has "$ship" "**P3s first.** If the MERGE lists follow-ups (P3)")"
+check "ship-pr lists P3s it doesn't fix" "yes" "$(has "$ship" "are left: list them in the report (step 5).")"
+check "ship-pr offers a follow-up PR for left P3s without starting it" "yes" "$(has "$ship" "Don't start it yourself.")"
+check "ship-pr no longer opens a P3 follow-up PR itself" "" "$(grep -nF "gh pr create" "$ship" || true)"
+check "review-pr reaches MERGE when findings are lowered to ELSEWHERE" "yes" "$(has "$review" "REFUTED or lowered to P3 or ELSEWHERE")"
+check "review-pr offers kept ELSEWHERE findings however the loop ends" "yes" "$(has "$review" "However the loop ends, offer the ELSEWHERE findings it kept as issues")"
+check "ship-pr's stopped and waiting lines carry both lists" "yes" \
+  "$(grep -F "stopped after 3 reviews" "$ship" | grep -qF "left: <list>, or none; ELSEWHERE: <list>, or none" && grep -F "waiting for visual sign-off at <sha>;" "$ship" | grep -qF "left: <list>, or none; ELSEWHERE: <list>, or none" && echo yes || echo no)"
+check "a Several PRs subagent returns both lists however it stops" "yes" "$(has "$ship" "with its left P3s and ELSEWHERE findings in whatever it returns, however it stops")"
+check "ship-pr's follow-up route needs no issue" "" "$(grep -nF "with the \`implement\` skill" "$ship" || true)"
+check "review-pr keeps a NOT YET round's follow-ups" "yes" "$(has "$review" "in a NOT YET round its follow-ups too")"
+check "review-pr sizes a full round with no Round heading" "yes" "$(has "$review" "or it has no \`## Round <n> at <sha>\` heading")"
+check "the validator refutes an old problem that is neither P3 nor ELSEWHERE" "yes" "$(has "$root/skills/review-pr/references/validate-findings.md" "Anything else that was already there is REFUTED")"
+check "ship-pr records its P3 round in the findings file" "yes" "$(has "$ship" "## P3 round <n> at <sha>")"
+check "ship-pr runs a P3 round only while the review cap has room" "yes" "$(has "$ship" "the review cap in step 1 leaves room for one more review")"
+check "ship-pr offers ELSEWHERE findings as issues" "yes" "$(has "$ship" "**ELSEWHERE findings**, from every review: offer to file each as an issue")"
+check "address-review takes a MERGE's P3s" "yes" "$(has "$address" "only the MERGE's follow-ups (P3)")"
+check "address-review never re-solves for P3s" "yes" "$(has "$address" "**A P3 round always patches.**")"
+check "review-pr keeps ELSEWHERE findings whatever the verdict" "yes" "$(has "$review" "Whatever the verdict, keep this round's ELSEWHERE findings")"
+check "the validator no longer lowers fix-later problems to P3" "" \
+  "$(grep -niF "merge and fix later" "$root/skills/review-pr/references/validate-findings.md" || true)"
+for brief in skills/review-pr/references/lenses.md skills/review-pr/references/owner-review.md \
+  skills/review-pr/references/validate-findings.md shared/lenses.md skills/implement/references/lenses.md \
+  skills/tackle-issues/references/lenses.md; do
+  check "$brief has a place for a bug in unrelated code" "yes" \
+    "$(grep -qF -- "ELSEWHERE" "$root/$brief" && echo yes || echo no)"
+done
+check "implement reruns the gate after fixing minor findings" "yes" \
+  "$(has "$root/skills/implement/SKILL.md" "fix the worthwhile ones in this change, rerun the full local gate")"
+
 echo "$passes passed, $failures failed"
 [ "$failures" -eq 0 ]
