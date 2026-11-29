@@ -17,6 +17,8 @@ Take one issue or change from requirement to a reviewed, green pull request:
 
 A project's own instructions (AGENTS.md, CLAUDE.md, GEMINI.md, CONTRIBUTING) win wherever they differ from this skill.
 
+Put each decision with real options to the user through the `visual-plan` skill: which issue or sub-issue to implement, whether to keep fixing or stop, and, in Phase 4, whether to keep or change the closing issue reference or close an issue that still has open steps. A plain yes or no, such as whether to push, can stay a button.
+
 ## Input
 
 `implement <id>`, where `<id>` is:
@@ -65,6 +67,8 @@ Delegate this to one implementation subagent if your tool supports them (for exa
 
 If verification fails, show the output and ask the user whether to keep fixing or stop.
 
+If the diff touches UI (views, components, templates, styles or copy, email templates included), run the `ui-design` skill's Look and Critique steps on each changed screen before Phase 3, following that skill for the widths, when to skip the critique and when to stop, and making its fixes under the same test rules. Take the screenshots at the base and at the head, into `<scratch>/implement-<id>-screens/`, named as `pr-media` names them (`stay-card-after-1280.png`), and write the head's sha to `head.txt` there. Phase 3's UX lens, `review-pr` and `pr-media` use these screenshots while `head.txt` is still the head, so they aren't captured twice.
+
 ## Phase 3: Review
 
 Review the branch through the lenses in `references/lenses.md`, the same brief `review-pr` uses: Correctness, Security, Tests and Simplicity, plus UX when UI files changed. Build the reviewers' inputs, prompt them and tag their reports as `references/lens-inputs.md` says, with `<slug>` `implement-<id>`; the subagent's EXCEPTIONS go in `exceptions.md`. Each lens returns `VERDICT: CLEAN|BLOCKING`; P1, P2 and UNTRUE findings block, P3 never does, and neither does ELSEWHERE.
@@ -83,11 +87,11 @@ git -C <worktree> push -u origin implement/<id>
 gh pr create --title "<concise title>" --body "<body>"
 ```
 
-The body has: a Summary (what and why), a Test plan listing the tests added, any exceptions with their checks and before-and-after output, and the real-thing check and its result, and a closing reference to the issue (for example `Closes #<n>`) or a pointer to the spec/proposal change. Follow the project's PR template if it has one. If the change touches UI, run the `pr-media` skill to capture it and attach the screenshots and GIFs to the PR. Then apply the mode's In review operation.
+The body has: a Summary (what and why), a Test plan listing the tests added, any exceptions with their checks and before-and-after output, and the real-thing check and its result, and a closing reference to the issue (for example `Closes #<n>`) or a pointer to the spec/proposal change. Follow the project's PR template if it has one. If the change touches UI, run the `pr-media` skill to capture it and attach the screenshots and GIFs to the PR; give it Phase 2's screenshots, which it attaches instead of capturing again while their `head.txt` is the PR's head. Then apply the mode's In review operation.
 
 ## Phase 5: Review and CI
 
-Once the PR is open, hand off to the `review-pr` skill now, for the merge decision, with the Phase 3 lens reports in `<scratch>/implement-<id>-lens/`: those whose `Reviewed:` line is the PR's head stand in for its lens reviews; it reads CI when it needs it, as `references/ci-status.md` says. Then report. **Never merge**; that is the user's call unless the project's instructions say otherwise.
+Once the PR is open, hand off to the `review-pr` skill now, for the merge decision, with the Phase 3 lens reports in `<scratch>/implement-<id>-lens/` (those whose `Reviewed:` line is the PR's head stand in for its lens reviews) and, for a UI change, Phase 2's screenshots; it reads CI when it needs it, as `references/ci-status.md` says. Then report. **Never merge**; that is the user's call unless the project's instructions say otherwise.
 
 - **Red CI** (unless the host handles CI failures, as that file says): read the failing job's log (`gh run view <run-id> --log-failed`), diagnose the root cause (a real failure, not something to retry away), fix test-first (a reproduction of the failure, unless the fix has no behaviour: docs, comments, formatting, plain config), push, and run `review-pr` again. Stop after 3 rounds and report.
 

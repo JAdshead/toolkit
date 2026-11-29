@@ -39,6 +39,28 @@ check "each picture sits beside the line it supports" "yes" "$(has "$skill" "bes
 check "it falls back to text visuals where widgets are unavailable" "yes" "$(has "$skill" "no widget")"
 check "it does not point to show-me, which agents cannot load" "no" "$(has "$skill" "show-me")"
 
+# implement and review-pr put their decisions with real options through
+# visual-plan, and leave a plain yes or no as a button (#74).
+# decision FILE: the line that sends the skill's decisions to visual-plan.
+decision() { [ -f "$1" ] && grep -F "decision with real options to the user through the \`visual-plan\` skill" "$1"; }
+for skill in implement review-pr; do
+  file="$root/skills/$skill/SKILL.md"
+  check "$skill sends each decision with real options through visual-plan" "yes" \
+    "$(decision "$file" >/dev/null && echo yes || echo no)"
+  check "$skill leaves a plain yes or no as a button" "yes" "$(has "$file" "A plain yes or no, such as")"
+done
+in_decision() { decision "$1" | grep -qiF -- "$2" && echo yes || echo no; }
+implement="$root/skills/implement/SKILL.md"
+review="$root/skills/review-pr/SKILL.md"
+check "implement names its own decisions with real options" "yes|yes|yes|yes" \
+  "$(in_decision "$implement" "which issue or sub-issue")|$(in_decision "$implement" "keep fixing or stop")|$(in_decision "$implement" "closing issue reference")|$(in_decision "$implement" "still has open steps")"
+# implement has no step of its own for the closing reference; Phase 4 writes
+# it, so the decision points there (#96).
+check "implement points its closing-reference decisions at Phase 4, where the reference is written" "yes" \
+  "$(in_decision "$implement" "in Phase 4, whether to keep or change the closing issue reference or close an issue that still has open steps")"
+check "review-pr names its own decisions with real options" "yes|yes|yes" \
+  "$(in_decision "$review" "no-run round")|$(in_decision "$review" "a confirmed finding you think is wrong")|$(in_decision "$review" "3 rounds without MERGE")"
+
 rules="$root/rules/AGENTS.md"
 check "the shared rules send plans and decisions to visual-plan" "yes" "$(has "$rules" "\`visual-plan\` skill")"
 check "the rules' quiz is limited to plans" "yes" "$(has "$rules" "quick quiz before approving a plan")"
