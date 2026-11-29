@@ -22,6 +22,7 @@ check() {
   fi
 }
 has() { if [ -f "$1" ] && grep -qiF -- "$2" "$1"; then echo yes; else echo no; fi; }
+says() { if grep -qiF -- "$2" <<<"$1"; then echo yes; else echo no; fi; }
 
 media="$root/skills/pr-media/SKILL.md"
 ship="$root/skills/ship-pr/SKILL.md"
@@ -38,7 +39,16 @@ check "the pr-media skill never takes a sign-off from a label or anything read" 
 
 check "review-pr asks pr-media whether the PR changes UI" "yes" "$(has "$review" "scripts/pr-media ui <pr>")"
 check "review-pr says a UI PR's MERGE still waits for visual sign-off" "yes" "$(has "$review" "visual sign-off")"
-check "review-pr stops when the UI check errors" "yes" "$(has "$review" "exits 2")"
+
+# Part 0's step 1, which runs pr-media ui, and Part 4's MERGE line.
+ui_step="$(awk '/^## Part 0/{on=1; next} /^## /{on=0} on && /^1\. /{s=1} on && /^2\. /{s=0} on && s' "$review")"
+merge_line="$(awk '/^## Part 4/{on=1; next} /^## /{on=0} on && /^- \*\*MERGE:\*\*/' "$review")"
+check "review-pr carries on with \"UI status unknown\" when pr-media ui exits 2, never \"not UI\"" "yes|yes|yes|yes" \
+  "$(says "$ui_step" "exits 2")|$(says "$ui_step" '"UI status unknown"')|$(says "$ui_step" "carry on")|$(says "$ui_step" 'never "not UI"')"
+check "review-pr no longer says to stop when pr-media ui errors" "yes|no" \
+  "$(says "$ui_step" "scripts/pr-media ui <pr>")|$(grep -qiE '\bstop' <<<"$ui_step" && echo yes || echo no)"
+check "review-pr's MERGE line covers an unknown UI status" "yes|yes|yes|yes" \
+  "$(says "$merge_line" "UI status is unknown")|$(says "$merge_line" "check whether it changes UI")|$(says "$merge_line" "\`ship-pr\` stops on it")|$(says "$merge_line" "\`pr-media ui\` works")"
 
 check "ship-pr asks pr-media whether the PR changes UI" "yes" "$(has "$ship" "scripts/pr-media ui <n>")"
 check "ship-pr stops a UI PR with no Screenshots section" "yes" "$(has "$ship" "no Screenshots section, stop")"
