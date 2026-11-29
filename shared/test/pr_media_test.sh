@@ -471,6 +471,18 @@ git --git-dir="$work/acme.git" update-ref -d refs/pr-media/5
 check_at "$sha_a"
 check "check exits 1 when the remote has no refs/pr-media/5" "1|yes" "$status|$(one_line)"
 
+# The remote lists refs/pr-media/5, but at a commit it doesn't have, so
+# ls-remote works and the fetch fails: exit 2 with the reason, never git's own
+# code, which ship-pr would not read as an error.
+printf '%s\n' cccccccccccccccccccccccccccccccccccccccc > "$work/acme.git/refs/pr-media/5"
+check_at "$sha_a"
+check "check exits 2 when it cannot fetch the ref's tip, and says so" "2|yes" \
+  "$status|$(grep -qF "could not fetch" <<<"$err" && echo yes || echo no)"
+err="$(attach "$work/desktop.png" 2>&1 >/dev/null)"
+check "attach exits 2 when it cannot fetch the ref it chains on, and says so" "2|yes" \
+  "$?|$(grep -qF "could not fetch" <<<"$err" && echo yes || echo no)"
+rm "$work/acme.git/refs/pr-media/5"
+
 # gh may name the repo in another case than the remote's URL has (on GitHub,
 # gh prints owner and repo as the repo spells them). The remote still
 # matches, and the links name the repo as gh does.
