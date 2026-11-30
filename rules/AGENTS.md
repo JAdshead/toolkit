@@ -30,6 +30,10 @@ Generic defaults for every project. A project's own instructions win where they 
 
 - **File an issue only when it is real and worth fixing.** Before filing an issue you found (a review finding, an audit or crawl result, a bug noticed in passing), have a fresh-context validator that didn't find it check it on the default branch, with the `validate-issues` skill where you have it. Real: reproduced, or traced from a reachable entry point with no gap, and not intended, already fixed or already tracked. Worth fixing: it names who it hurts, in a case that happens in real use, and the owner would merge a fix for it. Offer only what passes, with that evidence in the body, and tell the user what was dropped and why. An issue the user asks for is theirs to decide: file it as asked.
 
+## Git in worktrees
+
+- **In a worktree, run each git command on its own, as `git -C <worktree> …`.** No `cd … &&`, pipes, subshells or loops around git: isolated sessions refuse git they can't verify stays inside the worktree.
+
 ## Pull request review
 
 - **After opening or updating a pull request, and before merging it, review it with the `review-pr` skill (https://github.com/JAdshead/toolkit), or, without it, a fresh-context reviewer held to the owner's bar.** Don't report a PR as ready until it passes. It passes only if a fresh-context reviewer, acting as the repo's owner, would merge it as it stands.
