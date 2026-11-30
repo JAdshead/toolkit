@@ -9,6 +9,7 @@
 #   upperready       Backlog, READY, In progress, Done; Agent field
 #   noagent          like ready, without the Agent field
 #   malformed        field-list returns text that isn't JSON
+#   empty            field-list returns nothing
 set -euo pipefail
 
 state="${FAKE_GH_STATE:?}"
@@ -45,7 +46,11 @@ case "$1 $2" in
   "repo view") echo "acme/app" ;;
   "project view") project_is_acme_7 "$3" "$4" "$5"; echo '{"id":"PROJ"}' ;;
   "project field-list") project_is_acme_7 "$3" "$4" "$5"
-    if [ "${FAKE_GH_BOARD:-}" = malformed ]; then echo "{not json"; else echo "$fields"; fi ;;
+    case "${FAKE_GH_BOARD:-}" in
+      malformed) echo "{not json" ;;
+      empty) ;;
+      *) echo "$fields" ;;
+    esac ;;
   "project item-list") project_is_acme_7 "$3" "$4" "$5"; cat "$state" ;;
   "project item-edit")
     shift 2

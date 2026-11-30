@@ -73,6 +73,14 @@ check "a fresh subagent critiques, not a fork" "yes" \
   "$(printf '%s' "$critique" | grep -qiF "fresh subagent" && printf '%s' "$critique" | grep -qiF "no fork" && echo yes || echo no)"
 check "the critic is given the Banned defaults" "yes" \
   "$(printf '%s' "$critique" | grep -qiF "Banned defaults" && echo yes || echo no)"
+check "a headless critic gets the screenshots as file paths" "yes" \
+  "$(printf '%s' "$critique" | grep -qiF "absolute file paths" && echo yes || echo no)"
+check "the look step never screenshots real credentials or personal data" "yes" \
+  "$(printf '%s' "$look" | grep -qiF "never real credentials or personal data" && echo yes || echo no)"
+check "the small-change exemption holds with or without a DESIGN.md" "yes" \
+  "$(section "$skill" "1." | grep -qiF "with or without a \`DESIGN.md\`" && echo yes || echo no)"
+check "the description says small changes skip the critique" "yes" \
+  "$(sed -n 3p "$skill" | grep -qiF "unless the change is small and inside an existing look" && echo yes || echo no)"
 check "the critique stops after two rounds" "yes" \
   "$(printf '%s' "$critique" | grep -qiF "two rounds" && echo yes || echo no)"
 check "the critique falls back to a headless process without subagents" "yes" \

@@ -1,6 +1,6 @@
 ---
 name: ui-design
-description: Build or restyle UI by looking at it. Follows the project's DESIGN.md (or starts one from a template), proposes two or three distinct directions with screenshots before a new look, builds one screen at a time with every state, avoids banned AI-default styles, screenshots each state on desktop and mobile, and has a fresh subagent critique the screenshots. Use when building, restyling or polishing a page, screen or component, or when the user says the UI looks generic or off.
+description: Build or restyle UI by looking at it. Follows the project's DESIGN.md (or starts one from a template), proposes two or three distinct directions with screenshots before a new look, builds one screen at a time with every state, avoids banned AI-default styles, screenshots each state on desktop and mobile, and, unless the change is small and inside an existing look, has a fresh subagent critique the screenshots. Use when building, restyling or polishing a page, screen or component, or when the user says the UI looks generic or off.
 license: MIT
 metadata:
   tags: ui design frontend screenshots visual-review
@@ -14,7 +14,7 @@ Never call UI work done without seeing it. Plausible CSS read as code produces g
 
 Follow the project's `DESIGN.md`. If it has none, copy [references/DESIGN.md](references/DESIGN.md) to the repo root and fill it in with the user before building.
 
-For a small change inside an existing look (a spacing, colour or copy fix), skip this step and the critique (step 5); still screenshot it (step 4).
+For a small change inside an existing look (a spacing, colour or copy fix), with or without a `DESIGN.md`, skip this step and the critique (step 5); still screenshot it (step 4).
 
 ## 2. Directions
 
@@ -26,11 +26,11 @@ Build one screen at a time. Give it every state: empty, loading, error, long tex
 
 ## 4. Look
 
-Screenshot each state at 1280 and 375 px wide (the browser or Playwright tooling this session has). Look at every screenshot and fix what is off (alignment, spacing, overflow, contrast, a banned default) before moving on. When the work goes into a pull request, attach the final screenshots, before and after, with the `pr-media` skill.
+Screenshot each state at 1280 and 375 px wide (the browser or Playwright tooling this session has), signed in as a test account with test data: never real credentials or personal data. Look at every screenshot and fix what is off (alignment, spacing, overflow, contrast, a banned default) before moving on. When the work goes into a pull request, attach the final screenshots, before and after, with the `pr-media` skill.
 
 ## 5. Critique
 
-Spawn a fresh subagent: no fork, no code, nothing of your reasoning. If your agent has no subagents, start a new headless process with the same prompt (for example `codex exec` or `gemini -p`) in an empty directory outside the repo. Give it the screenshots, `DESIGN.md`, this skill's Banned defaults section verbatim, and who the user is and what the screen is for. Ask it to list what looks generic, broken or off-brand, and any banned default it sees, each marked serious or minor.
+Spawn a fresh subagent: no fork, no code, nothing of your reasoning. If your agent has no subagents, start a new headless process with the same prompt (for example `codex exec` or `gemini -p`) in an empty directory outside the repo. Give it the screenshots (as absolute file paths, so a headless process can open them), `DESIGN.md`, this skill's Banned defaults section verbatim, and who the user is and what the screen is for. Ask it to list what looks generic, broken or off-brand, and any banned default it sees, each marked serious or minor.
 
 Fix the serious problems and take new screenshots. Stop when a round finds nothing serious, or after two rounds; hand the remaining minor findings to the user.
 

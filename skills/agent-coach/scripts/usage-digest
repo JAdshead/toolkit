@@ -285,7 +285,8 @@ def write_private(path, text):
     os.chmod(folder, 0o700)
     if os.path.islink(path):
         sys.exit(f"error: {path} is a symlink; the digest is only written to a plain file of yours")
-    # A new 0600 file renamed into place replaces a symlink or hard link at path instead of writing through it.
+    # A new 0600 file renamed into place replaces a hard link (or a symlink that appears after the check above)
+    # instead of writing through it.
     tmp = None
     try:
         fd, tmp = tempfile.mkstemp(dir=folder, prefix=".usage-digest-")
@@ -313,6 +314,7 @@ def main():
     if args.out:
         write_private(args.out, text)
     else:
+        sys.stdout.reconfigure(errors="replace")  # a lone surrogate in a prompt becomes ?, as with --out
         sys.stdout.write(text)
 
 

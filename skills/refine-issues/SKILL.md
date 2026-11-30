@@ -15,7 +15,7 @@ This skill edits and closes issues. It never writes code (that is `implement` or
 ## Input
 
 - `refine-issues`: every open issue, oldest first.
-- `refine-issues <focus>`: a label (`--label <label> --search "sort:created-asc"`) or keyword (`--search "<keyword> sort:created-asc"`), unioned and deduplicated.
+- `refine-issues <focus>`: a label (`--label <label> --search "sort:created-asc"`) or keyword (`--search '<keyword> sort:created-asc'`, single-quoted so the shell passes the keyword as typed), unioned and deduplicated.
 - `one at a time`: batches of one instead of the default 3 to 4, so one batch fits one round of question cards. The user can switch at any point.
 
 ```bash
