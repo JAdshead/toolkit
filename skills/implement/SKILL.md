@@ -50,7 +50,7 @@ With no argument, list open issues (and pending changes, if such a workflow exis
 
 ## Phase 2: Implement test-first
 
-Delegate this to one implementation subagent if your tool supports them (for example Claude Code's Task/Agent tool); this keeps the orchestrating context small. Otherwise do it yourself. Pass: the worktree path, the full requirement text, the discovered commands, and these instructions:
+Delegate this to one implementation subagent, on the session model, if your tool supports them (for example Claude Code's Task/Agent tool); this keeps the orchestrating context small. Otherwise do it yourself. Pass: the worktree path, the full requirement text, the discovered commands, and these instructions:
 
 > Work in small cycles:
 > 1. **Red:** write a failing test for the next requirement, at the right level (unit, integration or end-to-end). Run it and confirm it fails for the reason you expect, not a typo or setup error.

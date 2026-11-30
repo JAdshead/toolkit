@@ -37,7 +37,7 @@ Before starting a lens, make the report folder and delete the lens's last report
 mkdir -p "<scratch>/<slug>-lens"; rm -f "<scratch>/<slug>-lens/<lens>.md"
 ```
 
-Then run one fresh reviewer per lens, in parallel: a new subagent that saw none of this work (in Claude Code, a new `general-purpose` agent, never a fork). If your agent has no subagents, run each lens in a context that did not write the code where you can (a new headless process, for example `codex exec` or `gemini -p`), else review it yourself, reading the brief as written (acceptable because `review-pr`'s fresh owners still review the PR before it merges); either way one lens at a time, and never merge the lenses into one pass, or the narrower checks get skipped. Prompt each with only:
+Then run one fresh reviewer per lens, in parallel: a new subagent that saw none of this work (in Claude Code, a new `general-purpose` agent, never a fork), with the Correctness, Tests, Simplicity and UX lenses on the lighter model (in Claude Code, `model: "sonnet"`) and the Security lens and any domain lens on the session model, as `references/subagent-models.md` says. If your agent has no subagents, run each lens in a context that did not write the code where you can (a new headless process, for example `codex exec` or `gemini -p`), else review it yourself, reading the brief as written (acceptable because `review-pr`'s fresh owners still review the PR before it merges); either way one lens at a time, and never merge the lenses into one pass, or the narrower checks get skipped. Prompt each with only:
 
 ```
 Review the change on branch <branch> through the <lens> lens. Its head is checked out at <worktree>. Its inputs are in <inputs>.

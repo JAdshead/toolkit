@@ -81,7 +81,7 @@ Reviewers hand their output to each other through files, never through you: you 
 
 Skip to Part 2 when additions plus deletions are under about 200 and no file is security-sensitive (auth, payments, data migrations, secrets, user input handling), after copying any lens reports the caller supplied (below).
 
-Otherwise spawn, in parallel, one fresh reviewer per lens in `references/lenses.md` (Correctness, Security, Tests, Simplicity; UX only when UI files changed or the UI status is unknown), or only the lenses step 6 chose. Prompt each with only:
+Otherwise spawn, in parallel, one fresh reviewer per lens in `references/lenses.md` (Correctness, Security, Tests, Simplicity; UX only when UI files changed or the UI status is unknown), or only the lenses step 6 chose: the Correctness, Tests, Simplicity and UX lenses on the lighter model (in Claude Code, `model: "sonnet"`) and the Security lens on the session model, as `references/subagent-models.md` says. Prompt each with only:
 
 ```
 Review pull request <pr> through the <lens> lens. Its head is checked out at <worktree>. Its inputs are in <inputs>.
@@ -94,7 +94,7 @@ Each replies with only its verdict line. Check each file exists; a lens whose fi
 
 ## Part 2: Owner reviews
 
-Spawn fresh owner reviewers in parallel, each with only:
+Spawn fresh owner reviewers in parallel, on the session model, each with only:
 
 ```
 Review pull request <pr>. Its head is checked out at <worktree>. Its inputs are in <inputs>.
@@ -111,7 +111,7 @@ Each owner replies with its verdict line and BLOCKING list; its file holds the r
 
 Skip the validator when every owner returned MERGE. A validator-only round has no owners: it always runs the validator.
 
-Otherwise spawn one fresh validator with only:
+Otherwise spawn one fresh validator, on the session model, with only:
 
 ```
 Validate review findings on pull request <pr>. Its head is checked out at <worktree>. Its inputs are in <inputs>.
