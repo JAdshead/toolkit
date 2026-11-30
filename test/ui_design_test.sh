@@ -104,7 +104,7 @@ check "implement gives pr-media the screenshots" "yes" \
 check "implement gives review-pr the screenshots" "yes" \
   "$(section "$implement" "Phase 5" | grep -qiF "Phase 2's screenshots" && echo yes || echo no)"
 check "the pre-PR lens inputs carry the screenshots only when they show the commit reviewed" "yes" \
-  "$(has "$inputs" "= \"\$sha\" ] && cp -R \"\$screens\" \"\$in/screenshots\"")"
+  "$(has "$inputs" "= \"<sha>\" ] && cp -R \"\$screens\" \"\$in/screenshots\"")"
 check "the lens brief points the UX lens at the screenshots" "yes" "$(has "$lenses" "\`screenshots/\`: the changed screens at the base and at this commit, for the UX lens")"
 check "review-pr copies a caller's screenshots of the reviewed commit for the UX lens" "yes" \
   "$(has "$review" "whose \`head.txt\` is \`sha\`, copy them to \`\$in/screenshots/\`")"

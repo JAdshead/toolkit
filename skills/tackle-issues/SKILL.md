@@ -109,15 +109,16 @@ Proceed with this grouping?
 
 Right after the user confirms, claim every issue in every selected group with the mode's Claim operation. With Agent claims, claim each group in one call under its own agent id (`issues/<group-slug>@$(hostname -s)`). If a group's claim fails, drop that group, tell the user why, and carry on with the rest.
 
-Then one worktree per group, branched from an up-to-date default branch:
+Then one worktree per group, branched from an up-to-date default branch. `<repo>` is the last part of the path `git rev-parse --show-toplevel` prints; run that on its own and type it in, since a worktree-isolated session refuses git beside `$(…)`:
 
 ```bash
 git fetch origin
-REPO=$(basename "$(git rev-parse --show-toplevel)")
-BRANCH="issues/<group-slug>"
-WT="$HOME/.worktrees/$REPO/$BRANCH"
-mkdir -p "$(dirname "$WT")"
-git worktree add "$WT" -b "$BRANCH" origin/<default-branch>
+git rev-parse --show-toplevel
+```
+
+```bash
+mkdir -p "$HOME/.worktrees/<repo>/issues"
+git worktree add "$HOME/.worktrees/<repo>/issues/<group-slug>" -b "issues/<group-slug>" origin/<default-branch>
 ```
 
 If the worktree or branch already exists, ask: resume or recreate. Use the project's branch naming if it has one. Some projects need per-worktree setup (install dependencies, build assets, a separate test database so parallel runs do not collide); follow the project's docs. Details in `references/subagent-templates.md`.

@@ -32,7 +32,7 @@ Generic defaults for every project. A project's own instructions win where they 
 
 ## Git in worktrees
 
-- **In a worktree, run each git command on its own, as `git -C <worktree> …`.** No `cd … &&`, pipes, subshells or loops around git: isolated sessions refuse git they can't verify stays inside the worktree.
+- **In a worktree, keep git apart from values computed at run time.** Isolated sessions refuse a command that runs git and that also uses `$(…)`, backticks, or a loop or `read` variable. Run `git -C <worktree> …` on its own, read what it prints, and type that value into the next command.
 
 ## Pull request review
 

@@ -29,12 +29,17 @@ If you still cannot tell, ask the user once rather than guess. Use its parallel 
 
 ## Worktree setup
 
+Run each block as its own call and type in the values earlier ones print: a worktree-isolated session refuses git in a call that also uses `$(…)` or a loop variable. `<repo>` is the last part of the path `git rev-parse --show-toplevel` prints.
+
 ```bash
 git fetch origin
-REPO=$(basename "$(git rev-parse --show-toplevel)")
+git rev-parse --show-toplevel
+```
+
+```bash
+WT="$HOME/.worktrees/<repo>/issues/<group-slug>"
 BRANCH="issues/<group-slug>"
-WT="$HOME/.worktrees/$REPO/$BRANCH"
-mkdir -p "$(dirname "$WT")"
+mkdir -p "$HOME/.worktrees/<repo>/issues"
 
 [ -d "$WT" ] && echo "worktree exists"                                  # ask: resume or recreate
 git show-ref --verify --quiet "refs/heads/$BRANCH" && echo "branch exists"  # ask: resume or recreate
@@ -179,16 +184,23 @@ Add whatever attribution footer your agent or the project requires.
 
 ## Resume detection
 
+List the worktrees and their branches; the ones under `~/.worktrees/<repo>/issues/` are this skill's:
+
 ```bash
-REPO=$(basename "$(git rev-parse --show-toplevel)")
-for wt in "$HOME/.worktrees/$REPO"/issues/*; do
-  [ -d "$wt" ] || continue
-  branch=$(git -C "$wt" branch --show-current)
-  ahead=$(git -C "$wt" rev-list --count origin/<default-branch>..HEAD)
-  pr=$(gh pr list --head "$branch" --json url --jq '.[0].url')
-  echo "$wt  branch=$branch  commits=$ahead  pr=${pr:-none}"
-done
+git worktree list
 ```
+
+Then, for each of those, one call per command, with the worktree and branch typed in:
+
+```bash
+git -C "<worktree>" rev-list --count origin/<default-branch>..HEAD
+```
+
+```bash
+gh pr list --head "<branch>" --json url --jq '.[0].url'
+```
+
+The first prints the commits it has; the second its PR, or nothing if it has none.
 
 Then run the mode's List my claims operation from `issue-tracking.md`.
 

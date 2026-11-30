@@ -4,13 +4,18 @@ How `implement` and `tackle-issues` run the lenses in `lenses.md`, beside this f
 
 ## Inputs
 
-Build the inputs directory the lens brief reads, for the commit under review. `<slug>` names the work (`implement/<id>` → `implement-<id>`, or the PR group's slug):
+Build the inputs directory the lens brief reads, for the commit under review. `<slug>` names the work (`implement/<id>` → `implement-<id>`, or the PR group's slug). Run each block as its own call and type in the values earlier ones print, such as `<sha>`: a worktree-isolated session refuses git in a call that also uses `$(…)` or a loop variable.
+
+First the commit under review; `<sha>` below is what this prints:
 
 ```bash
-sha=$(git -C "<worktree>" rev-parse HEAD)
+git -C "<worktree>" rev-parse HEAD
+```
+
+```bash
 in="<scratch>/<slug>-lens-inputs"; rm -rf "$in"; mkdir -p "$in/base-rules"
-echo "$sha" > "$in/head.txt"
-git -C "<worktree>" diff "origin/<default-branch>...$sha" > "$in/diff.patch"
+echo "<sha>" > "$in/head.txt"
+git -C "<worktree>" diff "origin/<default-branch>...<sha>" > "$in/diff.patch"
 "<this skill's folder>/scripts/base-rules" "<worktree>" "origin/<default-branch>" "$in/base-rules"
 ```
 
@@ -19,8 +24,8 @@ git -C "<worktree>" diff "origin/<default-branch>...$sha" > "$in/diff.patch"
 For a UI change, copy in `implement`'s screenshots (`<scratch>/<slug>-screens/`, from `ui-design`) when their `head.txt` is this commit, for the UX lens:
 
 ```bash
-screens="<scratch>/<slug>-screens"
-[ "$(cat "$screens/head.txt" 2>/dev/null)" = "$sha" ] && cp -R "$screens" "$in/screenshots"
+in="<scratch>/<slug>-lens-inputs"; screens="<scratch>/<slug>-screens"
+[ "$(cat "$screens/head.txt" 2>/dev/null)" = "<sha>" ] && cp -R "$screens" "$in/screenshots"
 ```
 
 Then write two files with your file-write tool:

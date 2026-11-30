@@ -32,7 +32,7 @@ Spawn one fresh subagent with the findings verbatim, `problem.md`, the PR's work
 
 ## 3. Re-solve
 
-Create a worktree on a new branch from the point the PR branched off, so the result replaces only the PR's own changes: `git worktree add -b <pr-branch>-resolve <scratch>/resolve-<pr> "$(git merge-base origin/<base> <pr-branch>)"`. Spawn one fresh subagent with `problem.md`, the confirmed findings from this and every earlier round, that worktree and the project's test rules. Never give it the old diff, the PR branch or the PR's worktree. Tell it:
+Create a worktree on a new branch from the point the PR branched off, so the result replaces only the PR's own changes: run `git merge-base origin/<base> <pr-branch>` on its own, then `git worktree add -b <pr-branch>-resolve <scratch>/resolve-<pr> <merge-base>` with the commit it printed. Spawn one fresh subagent with `problem.md`, the confirmed findings from this and every earlier round, that worktree and the project's test rules. Never give it the old diff, the PR branch or the PR's worktree. Tell it:
 
 > Solve `problem.md` from this base, test-first, with the least code that solves it. These findings were raised against an earlier attempt; your solution must not have them. Commit with a message that says what changed.
 
