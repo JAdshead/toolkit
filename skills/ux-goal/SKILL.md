@@ -28,7 +28,7 @@ Write these down and show them to the user before the attempt. Ask only for what
 - **Start:** the URL and state they begin in (signed out, signed in, empty account, account with data).
 - **Success:** an observable end state that a screenshot or the page can prove ("the teammate's email appears under Members with status Invited"). "The user feels done" is not one.
 
-Choose the output folder for screenshots and the report now, the way `ux-crawl` step 3 does, so the attempter can save into it.
+Choose the output folder for screenshots and the report now, so the attempter can save into it: `ux-goal/<goal-slug>/` at the repo root (the goal in a few lowercase hyphenated words, such as `invite-teammate`), unless the project already has a place for these, as in `ux-crawl` step 3. Do not commit it.
 
 Several goals: frame each one and run them one after another, never in parallel in the same browser.
 
@@ -44,7 +44,7 @@ A real user doesn't search forever. The attempter stops and records Failed when 
 
 Spawn a fresh subagent (not a fork). Give it the goal, persona, start, success state, the test account, the output folder, and the give-up rule, and never the source code, routes, your shortest path, or your guesses about where things are. Tell it:
 
-> You are this persona, using this app for the first time. Using only the browser, try to reach the goal. Before each action, write what you expect to happen; after it, write what happened. Note every moment you hesitate, guess, backtrack or misread something, and screenshot it into the output folder. Stop at success or under the give-up rule. Do not change any code. Return the log as a table: `| Step | Action | Expected | Happened |`, then the outcome, the screenshots, and any console errors or failed requests you saw.
+> You are this persona, using this app for the first time. Using only the browser, try to reach the goal. Before each action, write what you expect to happen; after it, write what happened. Note every moment you hesitate, guess, backtrack or misread something, and screenshot it into the output folder. Stop at success or under the give-up rule. Do not change any code. Use only the test account you were given, and keep real credentials and personal data out of screenshots and the log. Return the log as a table: `| Step | Action | Expected | Happened |`, then the outcome, the screenshots, and any console errors or failed requests you saw.
 
 If you cannot start a fresh subagent, do the attempt yourself before you read anything for this app but the start URL and test accounts, and say so in the report.
 
