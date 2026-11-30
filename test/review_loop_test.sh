@@ -41,8 +41,8 @@ check "address-review stops on a patch that still fails" "yes" \
 check "address-review never rewrites history for an untrue commit message" "yes" \
   "$(has "$address" "A finding about a commit message goes to the user")"
 
-check "ship-pr keeps the local branch of a dirty worktree it leaves" "yes" \
-  "$(has "$ship" "leave it and its local branch")"
+check "finish-session keeps a dirty worktree and its branch" "yes|yes" \
+  "$(has "$root/skills/finish-session/SKILL.md" "A worktree with uncommitted or untracked changes")|$(has "$root/skills/finish-session/SKILL.md" "any branch checked out in a worktree that stays")"
 check "ship-pr detects a PR from a fork" "yes" "$(has "$ship" "isCrossRepository")"
 check "ship-pr checks a fork PR allows maintainer edits" "yes" "$(has "$ship" "maintainerCanModify")"
 check "ship-pr names a fork PR's local branch itself" "yes" "$(has "$ship" "gh pr checkout <n> --branch pr-<n>")"
@@ -63,9 +63,8 @@ check "the Fixes rules say to attack the premise" "yes" \
 check "the Fixes rules say to fix the root cause" "yes" \
   "$(grep -qF "**Fix the root cause.**" <<<"$fixes" && echo yes || echo no)"
 
-finishing="$(awk '/^## Finishing/{on=1; next} /^## /{on=0} on' "$rules")"
-check "the Finishing rule pulls only on the default branch" "yes" \
-  "$(grep -qiF "clean and on the default branch" <<<"$finishing" && echo yes || echo no)"
+check "finish-session pulls only on a clean default branch" "yes" \
+  "$(has "$root/skills/finish-session/SKILL.md" "prints nothing and \`git -C <repo> branch --show-current\` is the default branch, run \`git -C <repo> pull --ff-only\`")"
 
 review_loops="$(awk '/^## Review loops/{on=1; next} /^## /{on=0} on' "$rules")"
 check "the Review loops rules say findings are done now or dropped" "yes" \

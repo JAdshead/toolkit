@@ -134,6 +134,7 @@ This repo is public. Nothing private goes in: no customer or product names, cred
 | `agent-coach` | Weekly, schedulable audit of your Claude Code and Codex sessions; recommends features, new skills and AGENTS.md additions, grounded in your usage |
 | `board-setup` | Creates and links a GitHub Project board, offers the Agent field, Backlog/Ready, In review and Area, and records it in the repo's agent instructions |
 | `collect-feedback` | Rapid-fire capture of bugs, ideas and tasks; organizes them and files GitHub issues after you confirm |
+| `finish-session` | Cleans up after a session's last merge: removes every merged or remote-deleted branch and its worktree, subagent worktrees included, proving squash merges first; keeps the current worktree, uncommitted work and live sessions; fast-forwards the main checkout and offers to archive |
 | `glossary` | Builds and refines `GLOSSARY.md`: challenges vague or conflicting terms as they come up, settles one word per concept, audits for drift and bloat |
 | `implement` | Takes one issue or spec change to a reviewed pull request: worktree, test-first, `ui-design`'s screenshots and critique for a UI change, review through the same lenses `review-pr` uses, then hands the PR and those lens reports to `review-pr` and loops only on red CI |
 | `place-issues` | Project mode: puts issues on the GitHub Project board with Status, fields and parent issues after you confirm; offers to close finished parents |
@@ -141,7 +142,7 @@ This repo is public. Nothing private goes in: no customer or product names, cred
 | `refine-issues` | Goes through open issues a few at a time: a subagent proposes keep, close, retitle, rewrite or split, a validator confirms or refutes it, and only what you approve is applied |
 | `review-pr` | Fresh-context PR review: lens reviewers on larger PRs, one or two independent owners who each decide MERGE or NOT YET, and a validator that confirms every blocking finding |
 | `address-review` | Turns a `review-pr` NOT YET into a fix: a fresh subagent patches the findings or re-solves the problem from the base, and a re-solve is kept only if it passes and is smaller or simpler |
-| `ship-pr` | Takes PRs from opened to merged: loops review-pr and address-review until MERGE (three reviews, then asks), holds UI PRs for the owner's visual sign-off, merges only the reviewed commit, removes the branch and worktree, fast-forwards the default branch |
+| `ship-pr` | Takes PRs from opened to merged: loops review-pr and address-review until MERGE (three reviews, then asks), holds UI PRs for the owner's visual sign-off, merges only the reviewed commit, then runs `finish-session` to remove the branch and worktree and fast-forward the default branch |
 | `show-me` | Explains the current topic visually with the smallest view that makes the point: pseudocode, call or component trees, file trees, Mermaid, diffs, or one focused HTML page. Invoked by you only (`/show-me`). From [humanlayer/skills](https://github.com/humanlayer/skills) (MIT) |
 | `tackle-issues` | Works through a batch of issues: groups them into PRs, one worktree per group, parallel specialist reviews with a finite exit |
 | `tech-debt` | Read-only audit for dead code, duplication, architecture smells and weak tests; files ranked issues, once `validate-issues` passes them, after you confirm |

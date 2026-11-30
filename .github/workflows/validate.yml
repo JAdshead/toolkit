@@ -62,6 +62,7 @@ jobs:
           test/pr_media_wiring_test.sh
           test/batch_flow_test.sh
           test/shared_lenses_test.sh
+          test/finish_session_test.sh
 
       - name: Test bin/validate-skills
         run: test/validate_skills_test.sh

@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+# The finish-session skill cleans up after a session's last merge: it removes
+# every merged branch and its worktree, subagent worktrees included, and keeps
+# anything that may still hold work. ship-pr and the Finishing rule hand off
+# to it.
+# Usage: test/finish_session_test.sh
+set -uo pipefail
+
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+root="$here/.."
+
+failures=0
+passes=0
+
+check() {
+  local name="$1" expected="$2" actual="$3"
+  if [ "$expected" = "$actual" ]; then
+    passes=$((passes + 1))
+  else
+    failures=$((failures + 1))
+    printf 'FAIL %s\n  expected: %s\n  actual:   %s\n' "$name" "$expected" "$actual"
+  fi
+}
+has() { if [ -f "$1" ] && grep -qiF -- "$2" "$1"; then echo yes; else echo no; fi; }
+says() { if grep -qiF -- "$2" <<<"$1"; then echo yes; else echo no; fi; }
+
+skill="$root/skills/finish-session/SKILL.md"
+ship="$root/skills/ship-pr/SKILL.md"
+rules="$root/rules/AGENTS.md"
+
+check "the finish-session skill exists" "yes" "$([ -f "$skill" ] && echo yes || echo no)"
+
+# Finding candidates: prune first, and prove a squash merge rather than
+# trusting git branch --merged or a gone upstream.
+check "it fetches with prune first" "yes" "$(has "$skill" "fetch --prune")"
+check "it finds branches whose upstream is gone" "yes" "$(has "$skill" "[gone]")"
+check "it confirms a squash merge with gh" "yes" "$(has "$skill" "gh pr list --head <branch> --state merged")"
+check "a merged PR counts only if it covers the branch tip" "yes" "$(has "$skill" "headRefOid")"
+check "without a merged PR, it checks the branch adds nothing to the default branch" "yes" "$(has "$skill" "merge-tree --write-tree origin/<default> <branch>")"
+check "an unproven gone branch needs a decision, not deletion" "yes" "$(has "$skill" "needs a decision")"
+check "it looks at every worktree, subagent ones included" "yes|yes" \
+  "$(has "$skill" "worktree list --porcelain")|$(has "$skill" "subagent")"
+
+# What it never removes.
+check "it keeps the worktree it runs in and its branch" "yes" "$(has "$skill" "The worktree this session is running in, and its branch")"
+check "it keeps worktrees with uncommitted or untracked changes" "yes" "$(has "$skill" "uncommitted or untracked")"
+check "it never forces a worktree removal" "yes" "$(has "$skill" "never \`--force\`")"
+check "it keeps worktrees a live session is using" "yes" "$(has "$skill" "live session")"
+check "it lists sessions when it can" "yes" "$(has "$skill" "list sessions")"
+check "otherwise it keeps worktrees changed in the last hour" "yes" "$(has "$skill" "-mmin -60")"
+check "a lock held by a running process keeps the worktree" "yes" "$(has "$skill" "locked")"
+check "it keeps branches with commits on no remote" "yes" "$(has "$skill" "on no remote")"
+check "it keeps a branch an open PR is based on" "yes" "$(has "$skill" "gh pr list --base <branch> --state open")"
+check "only worktrees this session made skip the live-session checks" "yes" "$(has "$skill" "worktrees this session made, itself or through subagents that have finished")"
+check "a subagent leaves it to its parent" "yes" "$(has "$skill" "a subagent leaves it to its parent")"
+check "it never deletes the default branch" "yes" "$(has "$skill" "the default branch itself")"
+
+# Confirmation, then the cleanup and the main checkout.
+check "it shows what goes and what stays, then asks once" "yes" "$(has "$skill" "one confirmation")"
+check "unattended, it removes only what it proved merged" "yes" "$(has "$skill" "Unattended")"
+check "it prunes worktree records" "yes" "$(has "$skill" "worktree prune")"
+check "it fast-forwards a clean main checkout on the default branch" "yes" "$(has "$skill" "pull --ff-only")"
+check "it offers to archive the session" "yes" "$(has "$skill" "archive")"
+check "git runs as plain single commands" "yes" "$(has "$skill" "git -C <path>")"
+
+# Wiring.
+step4="$(awk '/^4\. \*\*Clean up\.\*\*/{on=1} /^5\. /{on=0} on' "$ship")"
+check "ship-pr hands cleanup to finish-session" "yes" "$(says "$step4" "run the \`finish-session\` skill")"
+check "ship-pr no longer deletes branches itself" "no" "$(says "$step4" "git push origin --delete")"
+check "ship-pr's several-PR subagents leave cleanup to one finish-session run" "yes" \
+  "$(says "$(awk '/^## Several PRs/{on=1; next} /^## /{on=0} on' "$ship")" "finish-session")"
+
+finishing="$(awk '/^## Finishing/{on=1; next} /^## /{on=0} on' "$rules")"
+check "the Finishing rule names finish-session" "yes" "$(says "$finishing" "run the \`finish-session\` skill before reporting done")"
+check "the rule says it removes subagent worktrees and keeps the current one" "yes" \
+  "$(says "$finishing" "removes worktrees your subagents made, and keeps the one you are running in")"
+
+check "the README lists finish-session" "yes" "$(has "$root/README.md" "| \`finish-session\` |")"
+
+echo "$passes passed, $failures failed"
+[ "$failures" -eq 0 ]
