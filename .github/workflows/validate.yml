@@ -30,7 +30,7 @@ jobs:
           claude plugin validate .
 
       - name: Check shell scripts
-        run: shellcheck install.sh bin/toolkit bin/validate-skills bin/sync-shared shared/base-rules shared/boardshared/pr-media shared/run-watched shared/test/* hooks/session-start test/*.sh
+        run: shellcheck install.sh bin/toolkit bin/validate-skills bin/sync-shared shared/base-rules shared/board shared/pr-media shared/run-watched shared/test/* hooks/session-start test/*.sh
 
       - name: Test shared scripts
         run: |
