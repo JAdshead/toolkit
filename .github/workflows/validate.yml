@@ -63,6 +63,9 @@ jobs:
           test/batch_flow_test.sh
           test/shared_lenses_test.sh
 
+      - name: Test bin/validate-skills
+        run: test/validate_skills_test.sh
+
       - name: Test bin/sync-shared
         run: test/sync_shared_test.sh
 
