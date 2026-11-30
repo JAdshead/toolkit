@@ -137,6 +137,11 @@ FAKE_GH_BOARD=malformed run ready >/dev/null 2>&1
 check "fields gh returns as malformed JSON fail with 1, not jq's code" "1" "$?"
 
 reset_board
+err="$(FAKE_GH_BOARD=empty run ready 2>&1 >/dev/null)"
+check "an empty field list fails with the read error, not a missing Agent field" "1 yes" \
+  "$? $(printf '%s' "$err" | grep -qF "could not read the fields" && echo yes || echo no)"
+
+reset_board
 "$board" ready >/dev/null 2>&1
 check "a missing owner/number is refused" "1" "$?"
 

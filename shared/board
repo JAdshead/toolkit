@@ -37,7 +37,7 @@ esac
 
 repo="$(gh repo view --json nameWithOwner --jq .nameWithOwner)"
 fields="$(gh project field-list "$number" --owner "$owner" --format json --limit 100)"
-jq empty <<<"$fields" 2>/dev/null || die "could not read the fields of $owner/$number"
+jq -e .fields <<<"$fields" >/dev/null 2>&1 || die "could not read the fields of $owner/$number"
 project_id=""
 
 agent_field="$(jq -r 'first(.fields[] | select(.name == "Agent")) | .id' <<<"$fields")"
