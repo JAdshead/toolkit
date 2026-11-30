@@ -54,8 +54,7 @@ Reviewers hand their output to each other through files, never through you: you 
    gh pr view <pr> --json title,body,commits,files,closingIssuesReferences > "$in/pr.json"
    gh pr checks <pr> > "$in/checks.txt" 2>&1 || true
    [ "$(gh pr view <pr> --json headRefOid -q .headRefOid)" = "$sha" ] || echo "head moved"
-   git -C "<scratch>/pr-<pr>" ls-tree -r --name-only "origin/$base" -- AGENTS.md CLAUDE.md GEMINI.md CONTRIBUTING.md .github/workflows |
-     while read -r f; do mkdir -p "$in/base-rules/$(dirname "$f")"; git -C "<scratch>/pr-<pr>" show "origin/$base:$f" > "$in/base-rules/$f"; done
+   "<this skill's folder>/scripts/base-rules" "<scratch>/pr-<pr>" "origin/$base" "$in/base-rules"
    problem="<scratch>/pr-<pr>-problem.md"
    if [ ! -s "$problem" ]; then
      gh pr view <pr> --json closingIssuesReferences -q '.closingIssuesReferences[].url' |

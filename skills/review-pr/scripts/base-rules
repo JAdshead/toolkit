@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Copy a project's rules files, as they stand on a ref, into a folder, so
+# reviewers read the rules from the base branch and never from the change.
+# Usage: base-rules <checkout> <ref> <dest>
+# The rules files are AGENTS.md, CLAUDE.md, GEMINI.md and CONTRIBUTING.md at
+# the top of the repo, and everything under .github/workflows. Those missing
+# on the ref are skipped. One command, so a worktree-isolated session can run
+# it where it would refuse git inside a loop.
+set -euo pipefail
+
+if [ $# -ne 3 ]; then
+  echo "usage: $(basename "$0") <checkout> <ref> <dest>" >&2
+  exit 2
+fi
+checkout="$1" ref="$2" dest="$3"
+
+mkdir -p "$dest"
+git -C "$checkout" ls-tree -r -z --name-only "$ref" -- AGENTS.md CLAUDE.md GEMINI.md CONTRIBUTING.md .github/workflows |
+  while IFS= read -r -d '' f; do
+    mkdir -p "$dest/$(dirname "$f")"
+    git -C "$checkout" show "$ref:$f" > "$dest/$f"
+  done

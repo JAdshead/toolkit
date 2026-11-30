@@ -220,4 +220,5 @@ Worktrees kept at: ~/.worktrees/<repo>/issues/...  (remove with `git worktree re
 - `scripts/run-watched`: runs the full verify command and kills it if its log goes silent or it runs too long.
 - `references/lenses.md`: the lens brief every reviewer follows, shared with `implement` and `review-pr`.
 - `references/lens-inputs.md`: building a lens reviewer's inputs, its prompt, and tagging its report with the commit it reviewed.
+- `scripts/base-rules`: copies the project's rules files from the default branch into a lens reviewer's inputs.
 - `references/review-prompts.md`: which lenses run, domain reviewers, consolidation and large-diff handling.

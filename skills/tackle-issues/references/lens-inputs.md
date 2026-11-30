@@ -11,9 +11,10 @@ sha=$(git -C "<worktree>" rev-parse HEAD)
 in="<scratch>/<slug>-lens-inputs"; rm -rf "$in"; mkdir -p "$in/base-rules"
 echo "$sha" > "$in/head.txt"
 git -C "<worktree>" diff "origin/<default-branch>...$sha" > "$in/diff.patch"
-git -C "<worktree>" ls-tree -r --name-only "origin/<default-branch>" -- AGENTS.md CLAUDE.md GEMINI.md CONTRIBUTING.md .github/workflows |
-  while read -r f; do mkdir -p "$in/base-rules/$(dirname "$f")"; git -C "<worktree>" show "origin/<default-branch>:$f" > "$in/base-rules/$f"; done
+"<this skill's folder>/scripts/base-rules" "<worktree>" "origin/<default-branch>" "$in/base-rules"
 ```
+
+`scripts/base-rules` copies the project's rules files (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `CONTRIBUTING.md` and `.github/workflows`) as they stand on the default branch.
 
 For a UI change, copy in `implement`'s screenshots (`<scratch>/<slug>-screens/`, from `ui-design`) when their `head.txt` is this commit, for the UX lens:
 
