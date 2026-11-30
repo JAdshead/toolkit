@@ -54,7 +54,7 @@ echo "readme" > "$work/bare-rules/README.md"
 git -C "$work/bare-rules" add -A
 git -C "$work/bare-rules" commit -q -m only
 "$base_rules" "$work/bare-rules" main "$work/none"
-check "a repo with no rules files gives an empty folder" "0|" "$?|$(listing "$work/none")"
+check "a repo with no rules files gives an empty folder" "0|yes|" "$?|$([ -d "$work/none" ] && echo yes || echo no)|$(listing "$work/none")"
 
 if "$base_rules" "$repo" no-such-ref "$work/bad" 2>/dev/null; then failed=no; else failed=yes; fi
 check "fails on a ref that doesn't exist" "yes" "$failed"
