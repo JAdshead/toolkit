@@ -43,10 +43,22 @@ captures="$(grep -rnoF --include='*.md' '$(git' "$root/skills" "$root/shared" |
 check "no skill or shared markdown captures git output with \$(git" "" "$captures"
 check "ship-pr's fork push is its only \$(git" "1|1" \
   "$(grep -oF '$(git' "$root/skills/ship-pr/SKILL.md" | wc -l | tr -d ' ')|$(grep -cF "$fork_push" "$root/skills/ship-pr/SKILL.md")"
-backticks="$(find "$root/skills" "$root/shared" -name '*.md' -exec awk '
-  /^ *```/ { if (!on) { on = 1; shell = ($0 ~ /```(bash|sh|shell|zsh)$/) } else on = 0; next }
-  on && shell && /`git[ `]/ { print FILENAME ":" FNR ": " $0 }' {} +)"
-check "no skill or shared shell snippet captures git output with backticks" "" "$backticks"
+# Nor does any fenced shell snippet put a git command in the same block as
+# a value computed at run time: $(…), backticks, or a while-read or for-in
+# loop. Each such block is one hit, named by its file and opening line.
+mixed="$(find "$root/skills" "$root/shared" -name '*.md' -exec awk '
+  function report() { if (git && runtime) print FILENAME ":" start }
+  FNR == 1 { on = 0 }
+  /^ *```/ {
+    if (!on) { on = 1; shell = ($0 ~ /```(bash|sh|shell|zsh)$/); start = FNR; git = runtime = 0 }
+    else { if (shell) report(); on = 0 }
+    next
+  }
+  on && shell {
+    if ($0 ~ /(^|[^A-Za-z0-9_.\/-])git[ `]/) git = 1
+    if ($0 ~ /\$\(|`/ || /while .*read / || /for [A-Za-z_]+ in /) runtime = 1
+  }' {} + | sed "s|^$root/||")"
+check "no skill or shared shell snippet mixes git with \$(…), backticks or a loop" "" "$mixed"
 
 check "lens inputs copy the base rules with the base-rules script" "yes" \
   "$(grep -qF 'scripts/base-rules" "<worktree>" "origin/<default-branch>" "$in/base-rules"' "$root/shared/lens-inputs.md" && echo yes || echo no)"
