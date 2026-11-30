@@ -9,13 +9,48 @@ count=0
 
 fail() { echo "FAIL $1: $2"; status=1; ok=0; }
 
+# Print a frontmatter field's value. A value can carry on over indented lines,
+# either as a block scalar (`key: >` or `key: |`, with optional chomping or
+# indent indicators) or as a plain scalar wrapped onto further lines, so read
+# every indented line after the key until the next unindented one. Folded and
+# plain lines are joined with spaces, literal (`|`) lines with newlines.
 field() {
   awk -v key="$2" '
+    function flush() {
+      sub(/[ \t\n]+$/, "", value)
+      if (style == "plain") { gsub(/^["'\'']|["'\'']$/, "", value) }
+      print value
+      done = 1
+    }
     NR == 1 && $0 != "---" { exit }
     NR > 1 && $0 == "---" { exit }
-    NR > 1 && index($0, key ":") == 1 {
-      sub("^" key ":[ \t]*", ""); gsub(/^["'\'']|["'\'']$/, ""); print; exit
+    reading && /^[ \t]/ || reading && /^$/ {
+      line = $0
+      if (line ~ /^[ \t]*$/) {
+        if (style == "literal") { pending = pending "\n" } else if (value != "") { pending = "\n" }
+        next
+      }
+      sub(/^[ \t]+/, "", line)
+      if (value == "") { value = line }
+      else if (pending != "") { value = value (style == "literal" ? "\n" : "") pending line }
+      else { value = value (style == "literal" ? "\n" : " ") line }
+      pending = ""
+      next
     }
+    reading { flush(); exit }
+    NR > 1 && index($0, key ":") == 1 {
+      value = $0
+      sub("^" key ":[ \t]*", "", value)
+      if (value ~ /^[>|][-+0-9]*([ \t]+#.*)?$/) {
+        style = (substr(value, 1, 1) == "|") ? "literal" : "folded"
+        value = ""
+      } else {
+        style = "plain"
+      }
+      reading = 1
+      next
+    }
+    END { if (reading && !done) flush() }
   ' "$1"
 }
 
