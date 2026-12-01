@@ -40,7 +40,7 @@ git worktree add --detach "<scratch>/validate-issues-<run>/repo" "origin/$defaul
 
 ## 3. Validate
 
-Spawn a fresh validator, one that has not seen the work that produced the findings: in Claude Code, a new `general-purpose` agent through the Agent tool, never a fork. Elsewhere, a fresh subagent, or a new headless process (for example `codex exec` or `gemini -p`) started in an empty directory outside the worktree. With more than 10 candidates, run one per 10, in parallel. Prompt each with only:
+Spawn a fresh validator, on the session model, one that has not seen the work that produced the findings: in Claude Code, a new `general-purpose` agent through the Agent tool, never a fork. Elsewhere, a fresh subagent, or a new headless process (for example `codex exec` or `gemini -p`) started in an empty directory outside the worktree. With more than 10 candidates, run one per 10, in parallel. Prompt each with only:
 
 ```
 Validate issue candidates I<a> to I<b> in <scratch>/validate-issues-<run>/candidates.md before they are filed. The default branch is checked out at <scratch>/validate-issues-<run>/repo.

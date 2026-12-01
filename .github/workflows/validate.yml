@@ -46,7 +46,7 @@ jobs:
       - name: Test pr-media capture
         run: PLAYWRIGHT_PROJECT="$RUNNER_TEMP/pw" shared/test/pr_media_capture_test.sh
 
-      - name: Test toolkit init, the TDD and UI rules, ux-goal, refine-issues, validate-issues, the shared lenses and the SessionStart hook
+      - name: Test toolkit init, the TDD and UI rules, ux-goal, refine-issues, validate-issues, the shared lenses, subagent models and the SessionStart hook
         run: |
           test/init_test.sh
           test/tdd_test.sh
@@ -63,6 +63,7 @@ jobs:
           test/batch_flow_test.sh
           test/shared_lenses_test.sh
           test/finish_session_test.sh
+          test/subagent_models_test.sh
 
       - name: Test bin/validate-skills
         run: test/validate_skills_test.sh

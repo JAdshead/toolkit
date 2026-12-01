@@ -15,7 +15,7 @@ This skill edits and closes issues. It never writes code (that is `implement` or
 ## Input
 
 - `refine-issues`: every open issue, oldest first.
-- `refine-issues <focus>`: a label (`--label <label> --search "sort:created-asc"`) or keyword (`--search "<keyword> sort:created-asc"`), unioned and deduplicated.
+- `refine-issues <focus>`: a label (`--label <label> --search "sort:created-asc"`) or keyword (`--search '<keyword> sort:created-asc'`, single-quoted so the shell passes the keyword as typed), unioned and deduplicated.
 - `one at a time`: batches of one instead of the default 3 to 4, so one batch fits one round of question cards. The user can switch at any point.
 
 ```bash
@@ -28,7 +28,7 @@ Skip parents with open sub-issues (`subIssuesSummary` has `total > completed`); 
 
 ## 1. Propose
 
-For each issue in the batch, spawn a fresh subagent (in parallel where your agent allows; otherwise do the same work yourself, one issue at a time). Give it only the issue number and this brief:
+For each issue in the batch, spawn a fresh subagent on the lighter model (in Claude Code, `model: "sonnet"`; see `references/subagent-models.md`), in parallel where your agent allows; otherwise do the same work yourself, one issue at a time. Give it only the issue number and this brief:
 
 ```
 Read GitHub issue <n> with its comments (gh issue view <n> --comments) and check it against the current code in this repo.
@@ -46,7 +46,7 @@ Then the decision, a one-line reason, and any new title, body or split. Change n
 
 ## 2. Validate
 
-Spawn one fresh validator per batch that did not write the proposals. Give it the issue numbers and each proposal verbatim, and ask it to check every one against the issue and the code, and check that each summary describes the issue accurately, since the user decides from it. It answers CONFIRMED or REFUTED with a one-line reason, and refutes a proposal whose summary misleads. It changes nothing.
+Spawn one fresh validator per batch that did not write the proposals, on the session model. Give it the issue numbers and each proposal verbatim, and ask it to check every one against the issue and the code, and check that each summary describes the issue accurately, since the user decides from it. It answers CONFIRMED or REFUTED with a one-line reason, and refutes a proposal whose summary misleads. It changes nothing.
 
 ## 3. Decide
 

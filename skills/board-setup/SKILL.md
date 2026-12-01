@@ -33,7 +33,7 @@ Read the board's fields: `gh project field-list <number> --owner <owner> --forma
    ```bash
    gh project field-create <number> --owner <owner> --name Agent --data-type TEXT
    ```
-2. **Backlog and Ready.** Without them, every placed issue can be picked up at once. With them, new issues land in Backlog and only the user moves them to Ready. Rename Todo to Ready and add Backlog before it. Renaming keeps Todo's option id, so every item now in Todo becomes Ready and claimable at once: say so in the offer, and ask whether to move those items to Backlog afterwards (`gh project item-list <number> --owner <owner> --format json --limit 500 --query 'status:Ready'`, then `gh project item-edit <number> --owner <owner> --url <issue-url> --field Status --value Backlog` for each).
+2. **Backlog and Ready.** Without them, every placed issue can be picked up at once. With them, new issues land in Backlog and only the user moves them to Ready. Rename Todo to Ready and add Backlog before it. Renaming keeps Todo's option id, so every item now in Todo becomes Ready and claimable at once: say so in the offer, and ask whether to move those items to Backlog afterwards (`gh project item-list <number> --owner <owner> --format json --limit 500 --query 'repo:<owner>/<repo> is:open status:Ready'`, then `gh project item-edit <number> --owner <owner> --url <issue-url> --field Status --value Backlog` for each).
 3. **In review.** An In review column between In Progress and Done, for issues with an open PR.
 4. **Area.** A single-select field naming parts of the codebase, so `tackle-issues` can flag two runs working in the same area. Propose options from the repo's top-level folders or labels; the user edits the list.
    ```bash

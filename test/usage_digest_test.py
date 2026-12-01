@@ -521,6 +521,14 @@ class UsageDigestTest(unittest.TestCase):
         with open(out, encoding="utf-8") as f:
             self.assertIn("> broken ? text", f.read())
 
+    def test_stdout_with_a_lone_surrogate_in_a_prompt_completes(self):
+        with open(os.path.join(self.claude, "projects", "-work-app", "odd.jsonl"), "w") as f:
+            f.write('{"type": "user", "timestamp": "2026-11-11T09:00:00Z", "sessionId": "odd", "cwd": "/work/app",'
+                    ' "message": {"content": "broken \\ud800 text"}}\n')
+        result = self.digest(check=False)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("> broken ? text", result.stdout)
+
     def test_out_that_cant_be_opened_reports_why_without_blaming_a_symlink(self):
         out = os.path.join(self.tmp.name, "reports", "digest.md")
         os.makedirs(out)
