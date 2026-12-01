@@ -43,9 +43,11 @@ update() {
   "$TOOLKIT_DIR/install.sh"
 }
 
+# rules/AGENTS.md names this repo's URL in plain text too; change both together.
 MARKETPLACE_REPO="JAdshead/toolkit"
 START="<!-- toolkit:start -->"
 END="<!-- toolkit:end -->"
+# hooks/session-start matches the same import line; change both together.
 IMPORT_RE='^[[:space:]]*@(\./)?AGENTS\.md[[:space:]]*$'
 
 die() { echo "toolkit init: $*" >&2; exit 1; }
