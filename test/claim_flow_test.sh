@@ -24,6 +24,7 @@ anywhere() { if grep -rqiF -- "$1" "$root/skills" "$root/shared" "$root/README.m
 
 tracking="$root/shared/issue-tracking.md"
 implement="$root/skills/implement/SKILL.md"
+setup="$root/skills/board-setup/SKILL.md"
 
 # Status names that can't be quoted safely in the commands.
 # shellcheck disable=SC2016 # the backticks are literal Markdown
@@ -42,6 +43,8 @@ check "implement leaves the hold check to the shared rule" "no" "$(has "$impleme
 
 # Words that no longer fit.
 check "the removed Claims: agent form doesn't come back" "no" "$(anywhere "Claims: agent")"
+check "claims are not called per-run (a tackle-issues claim is per PR group)" "no" "$(anywhere "per-run claims")"
+check "board-setup doesn't assert renaming keeps the option id" "no" "$(has "$setup" "keeps Todo's option id")"
 
 echo "$passes passed, $failures failed"
 [ "$failures" = 0 ]

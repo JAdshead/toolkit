@@ -217,7 +217,7 @@ Worktrees kept at: ~/.worktrees/<repo>/issues/...  (remove with `git worktree re
 - `references/subagent-templates.md`: verify-command detection, worktree setup, implementation, fix and CI-analysis prompts, PR body template.
 - `references/issue-tracking-mode.md`: which mode the repo is in, simple or project.
 - `references/issue-tracking.md`: each mode's issue operations.
-- `scripts/board`: per-run claims and status moves on a board with an Agent field.
+- `scripts/board`: Agent claims and status moves on a board with an Agent field.
 - `scripts/run-watched`: runs the full verify command and kills it if its log goes silent or it runs too long.
 - `references/lenses.md`: the lens brief every reviewer follows, shared with `implement` and `review-pr`.
 - `references/lens-inputs.md`: building a lens reviewer's inputs, its prompt, and tagging its report with the commit it reviewed.
