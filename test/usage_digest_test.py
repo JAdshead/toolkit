@@ -349,6 +349,11 @@ class UsageDigestTest(unittest.TestCase):
                               user("2026-11-11T09:01:00Z", '<x-y a="<b>">x</x-y> keep', session="names"))
         self.assertEqual(self.sessions()["names"]["prompts"], ['<a-b"c>x</a-b> keep', '<x-y a="<b>">x</x-y> keep'])
 
+    def test_harness_element_name_can_have_non_ascii_letters(self):
+        self.write_transcript("-work-tags/unicode.jsonl",
+                              user("2026-11-11T09:00:00Z", "<café-x>y</café-x> keep", session="unicode"))
+        self.assertEqual(self.sessions()["unicode"]["prompts"], ["keep"])
+
     def test_large_paste_of_unclosed_dashed_tags_is_quick(self):
         # Measured: the old filter, which rescanned the rest of the text per unclosed tag, took 173 seconds on
         # this paste, and the new one without the name-end lookahead, which backtracks through the long name,

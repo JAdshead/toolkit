@@ -24,6 +24,8 @@ check() {
   fi
 }
 has() { if grep -qiF -- "$2" "$1"; then echo yes; else echo no; fi; }
+# contains TEXT NEEDLE: like has, but for text already pulled out of a file.
+contains() { if grep -qiF -- "$2" <<<"$1"; then echo yes; else echo no; fi; }
 
 mkdir -p "$work/repo"
 "$root/bin/toolkit" init "$work/repo" >/dev/null 2>&1
@@ -76,9 +78,9 @@ check "review-pr: a twice-malformed owner gives NOT YET with the owner output ma
 check "review-pr: another owner's confirmed findings still go to address-review" "yes" \
   "$(has "$root/skills/review-pr/SKILL.md" "unless another owner has a CONFIRMED or UNCLEAR blocking finding")"
 check "review-pr: a twice-malformed owner's output is shown to the user and the review stops" "yes" \
-  "$(grep -qF 'show it, and stop' <<<"$malformed_owner" && echo yes || echo no)"
+  "$(contains "$malformed_owner" "show it, and stop")"
 check "review-pr: a twice-malformed owner is not handed to address-review" "yes" \
-  "$(grep -qF "do not hand off to \`address-review\`" <<<"$malformed_owner" && echo yes || echo no)"
+  "$(contains "$malformed_owner" "do not hand off to \`address-review\`")"
 
 implement="$root/skills/implement/SKILL.md"
 lenses="$root/shared/lenses.md"
@@ -112,17 +114,19 @@ check "tackle-issues' reviewers no longer demand a test for every bug fix" "no" 
   "$(has "$tackle/review-prompts.md" "Each bug fix has a test that fails without the fix.")"
 any_fail="$(grep -F -- "- **Any BLOCKING:**" "$implement")"
 check "implement adds a review fix's named exception to EXCEPTIONS" "yes" \
-  "$(printf '%s' "$any_fail" | grep -qiF "add it to EXCEPTIONS" && echo yes || echo no)"
+  "$(contains "$any_fail" "add it to EXCEPTIONS")"
 check "review-pr's owner blocks a bad test" "yes" \
-  "$(grep -F -- "- **P2:**" "$root/skills/review-pr/references/owner-review.md" | grep -qiF "a bad test" && echo yes || echo no)"
+  "$(contains "$(grep -F -- "- **P2:**" "$root/skills/review-pr/references/owner-review.md")" "a bad test")"
 check "implement names a behaviour exception in the PR, as the rules do" "yes" \
   "$(has "$implement" "name the exception and why in EXCEPTIONS, for the PR")"
 check "implement no longer names a behaviour exception only in the commit" "no" \
   "$(has "$implement" "name the exception and why in the commit")"
+# implement and tackle-issues open the implementation prompt with the same test-first sentence.
+opener="Write no production code until a failing test, or a named exception's failing check, needs it"
 check "implement's subagent opens test-first with the named exception allowed" "yes" \
-  "$(grep -F "Repeat until every requirement" "$implement" | grep -qiF "a failing test, or a named exception's failing check" && echo yes || echo no)"
+  "$(contains "$(grep -F "Repeat until every requirement" "$implement")" "$opener")"
 check "tackle-issues' subagent opens test-first with the named exception allowed" "yes" \
-  "$(has "$tackle/subagent-templates.md" "a failing test, or a named exception's failing check")"
+  "$(has "$tackle/subagent-templates.md" "$opener")"
 check "implement no longer opens with a bare failing-test rule" "no" \
   "$(has "$implement" "Never write production code without a failing test first;")"
 check "tackle-issues no longer opens with a bare failing-test rule" "no" \

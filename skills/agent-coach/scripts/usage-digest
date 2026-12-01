@@ -45,7 +45,7 @@ DENIAL_MARKERS = ("doesn't want to proceed", "was rejected", "permission denied 
 # <pasted_content> is the exception: it holds what the user pasted.
 # The name splits at its first - or _, must end at a space or >, and the tag can't span a <, so a match
 # never backtracks through a long name or past the next tag.
-HARNESS_OPEN = re.compile(r"<(?!pasted_content[\s>])([A-Za-z][A-Za-z0-9.]*[-_][\w.-]*)(?=[\s>])[^<>]*>")
+HARNESS_OPEN = re.compile(r"<(?!pasted_content[\s>])([^\W\d_](?:[^\W_]|\.)*[-_][\w.-]*)(?=[\s>])[^<>]*>")
 CLOSE_TAG = re.compile(r"</([\w.-]+)>")
 
 
