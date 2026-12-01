@@ -5,8 +5,7 @@ Lens reviewers run in parallel on a PR group's branch before anything is pushed.
 ## Selecting reviewers
 
 ```bash
-CHANGED=$(git -C "$WT" diff --name-only origin/<default>...HEAD)
-echo "$CHANGED" | grep -Eq '\.(tsx|jsx|vue|svelte|html|erb|haml|slim|hbs|twig|css|scss|sass|less|swift|kt|dart)$' && UI=1
+git -C "<worktree>" diff --name-only origin/<default>...HEAD | grep -Eq '\.(tsx|jsx|vue|svelte|html|erb|haml|slim|hbs|twig|css|scss|sass|less|swift|kt|dart)$' && echo "UI files changed"
 ```
 
 - Always: Correctness, Security, Tests, Simplicity.

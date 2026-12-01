@@ -37,25 +37,32 @@ Reviewers hand their output to each other through files, never through you: you 
    - Give every reviewer read-only file access and no shell, if your agent can: a subagent type without a shell tool, or a headless CLI with shell tools off. Step 5 gives them everything they need without one. Such a reviewer cannot write its output file, so it replies with its whole output instead; save it as Fresh context says.
    - If your agent can only give reviewers a shell (for example Claude Code's `general-purpose` agent), the no-run line is a prompt instruction, not a restriction. Tell the user that before starting, and let them choose: go ahead on that basis, or stop and rely on CI and their own reading.
 3. Read CI once, as `references/ci-status.md` says. Red: the result is NOT YET (CI red); act on it as Part 4 says. Pending: go on, since reviewers do not need CI's result; Part 3 reads it again before the verdict. In a no-run round, CI is the reviewers' evidence: treat pending as that file says before going on.
-4. Check out the head in a scratch worktree outside the repo (your temp or scratch directory), so reviewers read and run the PR's code and nobody's checkout changes. Fetch the base too, so reviewers can read the project's rules from it. `sha` is the commit this round reviews; everything below is tied to it:
+4. Check out the head in a scratch worktree outside the repo (your temp or scratch directory), so reviewers read and run the PR's code and nobody's checkout changes. Fetch the base too, so reviewers can read the project's rules from it. Run each block below as its own call and type in the values earlier ones print: a worktree-isolated session refuses git in a call that also uses `$(…)` or a loop variable. `<base>` is what the first command prints, and `<sha>` (the `sha` this round reviews; everything below is tied to it) is what `git rev-parse FETCH_HEAD` prints:
    ```bash
-   base=$(gh pr view <pr> --json baseRefName -q .baseRefName)
-   git fetch origin "$base"
-   git fetch origin "pull/<pr>/head"
-   sha=$(git rev-parse FETCH_HEAD)
-   git worktree add --detach "<scratch>/pr-<pr>" "$sha"
+   gh pr view <pr> --json baseRefName -q .baseRefName
    ```
-5. Fetch every reviewer input into an inputs directory beside the worktree, so no reviewer needs `gh` or `git`, and none reads rules from the PR's own copies:
+   ```bash
+   git fetch origin "<base>"
+   git fetch origin "pull/<pr>/head"
+   git rev-parse FETCH_HEAD
+   ```
+   ```bash
+   git worktree add --detach "<scratch>/pr-<pr>" "<sha>"
+   ```
+5. Fetch every reviewer input into an inputs directory beside the worktree, so no reviewer needs `gh` or `git`, and none reads rules from the PR's own copies. The git steps first:
    ```bash
    in="<scratch>/pr-<pr>-inputs"; mkdir -p "$in/base-rules"
    out="<scratch>/pr-<pr>-out"; rm -rf "$out"; mkdir -p "$out"
-   echo "$sha" > "$in/head.txt"
-   git -C "<scratch>/pr-<pr>" diff "origin/$base...$sha" > "$in/diff.patch"
+   echo "<sha>" > "$in/head.txt"
+   git -C "<scratch>/pr-<pr>" diff "origin/<base>...<sha>" > "$in/diff.patch"
+   "<this skill's folder>/scripts/base-rules" "<scratch>/pr-<pr>" "origin/<base>" "$in/base-rules"
+   ```
+   Then, in a separate call, the PR's text and checks:
+   ```bash
+   in="<scratch>/pr-<pr>-inputs"
    gh pr view <pr> --json title,body,commits,files,closingIssuesReferences > "$in/pr.json"
    gh pr checks <pr> > "$in/checks.txt" 2>&1 || true
-   [ "$(gh pr view <pr> --json headRefOid -q .headRefOid)" = "$sha" ] || echo "head moved"
-   git -C "<scratch>/pr-<pr>" ls-tree -r --name-only "origin/$base" -- AGENTS.md CLAUDE.md GEMINI.md CONTRIBUTING.md .github/workflows |
-     while read -r f; do mkdir -p "$in/base-rules/$(dirname "$f")"; git -C "<scratch>/pr-<pr>" show "origin/$base:$f" > "$in/base-rules/$f"; done
+   [ "$(gh pr view <pr> --json headRefOid -q .headRefOid)" = "<sha>" ] || echo "head moved"
    problem="<scratch>/pr-<pr>-problem.md"
    if [ ! -s "$problem" ]; then
      gh pr view <pr> --json closingIssuesReferences -q '.closingIssuesReferences[].url' |

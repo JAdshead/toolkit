@@ -30,12 +30,15 @@ Write each finding as found. Leave out how sure you are and why you think it mat
 
 ## 2. Check out the default branch
 
-Issues are filed against the default branch, so the validator reads that, not the branch a finding came from:
+Issues are filed against the default branch, so the validator reads that, not the branch a finding came from. Print its name, then type it in as `<default>`, since a worktree-isolated session refuses git beside `$(…)`:
 
 ```bash
-default=$(gh repo view --json defaultBranchRef -q .defaultBranchRef.name)
-git fetch origin "$default"
-git worktree add --detach "<scratch>/validate-issues-<run>/repo" "origin/$default"
+gh repo view --json defaultBranchRef -q .defaultBranchRef.name
+```
+
+```bash
+git fetch origin <default>
+git worktree add --detach "<scratch>/validate-issues-<run>/repo" "origin/<default>"
 ```
 
 ## 3. Validate

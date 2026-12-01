@@ -30,10 +30,11 @@ jobs:
           claude plugin validate .
 
       - name: Check shell scripts
-        run: shellcheck install.sh bin/toolkit bin/validate-skills bin/sync-shared shared/board shared/pr-media shared/run-watched shared/test/* hooks/session-start test/*.sh
+        run: shellcheck install.sh bin/toolkit bin/validate-skills bin/sync-shared shared/base-rules shared/board shared/pr-media shared/run-watched shared/test/* hooks/session-start test/*.sh
 
       - name: Test shared scripts
         run: |
+          shared/test/base_rules_test.sh
           shared/test/board_test.sh
           shared/test/pr_media_test.sh
           shared/test/run_watched_test.sh
@@ -62,6 +63,7 @@ jobs:
           test/pr_media_wiring_test.sh
           test/batch_flow_test.sh
           test/shared_lenses_test.sh
+          test/rules_test.sh
           test/subagent_models_test.sh
 
       - name: Test bin/validate-skills

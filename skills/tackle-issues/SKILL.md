@@ -109,18 +109,19 @@ Proceed with this grouping?
 
 Right after the user confirms, claim every issue in every selected group with the mode's Claim operation. With Agent claims, claim each group in one call under its own agent id (`issues/<group-slug>@$(hostname -s)`). If a group's claim fails, drop that group, tell the user why, and carry on with the rest.
 
-Then one worktree per group, branched from an up-to-date default branch:
+Then one worktree per group, branched from an up-to-date default branch. `<repo>` is the last part of the path `git rev-parse --show-toplevel` prints; run that on its own and type it in, since a worktree-isolated session refuses git beside `$(…)`:
 
 ```bash
 git fetch origin
-REPO=$(basename "$(git rev-parse --show-toplevel)")
-BRANCH="issues/<group-slug>"
-WT="$HOME/.worktrees/$REPO/$BRANCH"
-mkdir -p "$(dirname "$WT")"
-git worktree add "$WT" -b "$BRANCH" origin/<default-branch>
+git rev-parse --show-toplevel
 ```
 
-If the worktree or branch already exists, ask: resume or recreate. Use the project's branch naming if it has one. Some projects need per-worktree setup (install dependencies, build assets, a separate test database so parallel runs do not collide); follow the project's docs. Details in `references/subagent-templates.md`.
+```bash
+mkdir -p "$HOME/.worktrees/<repo>/issues"
+git worktree add "$HOME/.worktrees/<repo>/issues/<group-slug>" -b "issues/<group-slug>" origin/<default-branch>
+```
+
+Below, `<worktree>` is that group's worktree, `$HOME/.worktrees/<repo>/issues/<group-slug>`, and `<branch>` its branch, `issues/<group-slug>`. If the worktree or branch already exists, ask: resume or recreate. Use the project's branch naming if it has one. Some projects need per-worktree setup (install dependencies, build assets, a separate test database so parallel runs do not collide); follow the project's docs. Details in `references/subagent-templates.md`.
 
 ## Phase 4: Implement (per group)
 
@@ -129,9 +130,9 @@ For each issue in the group, in order, spawn an **implementation subagent** on t
 **After every subagent returns, verify its work yourself:**
 
 ```bash
-git -C "$WT" status --porcelain                 # anything left uncommitted?
-git -C "$WT" log --oneline origin/<default>..HEAD   # the commits you expect, no extras
-git -C "$WT" diff --stat origin/<default>...HEAD    # only files in scope
+git -C "<worktree>" status --porcelain                 # anything left uncommitted?
+git -C "<worktree>" log --oneline origin/<default>..HEAD   # the commits you expect, no extras
+git -C "<worktree>" diff --stat origin/<default>...HEAD    # only files in scope
 ```
 
 Watch for: files outside the issue's scope, extra migrations or config changes, unrelated refactors, a claimed "PASS" with no test run, uncommitted changes, or no commit at all. If the report and the repository disagree, the repository wins: fix it or send the subagent back with the specific problem.
@@ -140,7 +141,7 @@ On failure, ask the user whether to skip the issue (unclaim it) or stop the grou
 
 ## Phase 5: Review loop (per group, before pushing)
 
-Spawn one fresh reviewer per lens in parallel, through the lenses in `references/lenses.md`, the same brief `review-pr` uses. Build their inputs, prompt them and tag their reports as `references/lens-inputs.md` says, with `<slug>` the group's slug and `<worktree>` `$WT`. Which lenses run, and how domain reviewers and large diffs are handled, is in `references/review-prompts.md`:
+Spawn one fresh reviewer per lens in parallel, through the lenses in `references/lenses.md`, the same brief `review-pr` uses. Build their inputs, prompt them and tag their reports as `references/lens-inputs.md` says, with `<slug>` the group's slug and `<worktree>` the group's worktree. Which lenses run, and how domain reviewers and large diffs are handled, is in `references/review-prompts.md`:
 
 | Lens | When |
 |---|---|
@@ -170,7 +171,7 @@ Severities are the lens brief's: **P1**, **P2** and **UNTRUE** (a comment, doc, 
    `bash -c` keeps a compound verify command (`lint && rspec`) inside the watch; without it the shell runs everything after the first command unwatched. If the verify command has a single quote of its own (`--tag '~slow'`), put it in a script file and run that instead.
    `20m` kills the run once its log has been silent that long; `<max>` is about three times the project's usual full run, or `3h` if you don't know it. Run it in the background when it is long, and before reporting a background run as still running, check its log's mtime (`find <log> -mmin +20` prints the log only if it has been silent 20 minutes or more): a silent log is a hang, not a slow run, so say so. On exit 124, run-watched killed it (a hang or an overrun, not a test failure): report that with the log's last lines and ask. On any other failure, report the failing tests and ask.
 2. **One combined go-ahead per group.** Ask about each group as soon as it is ready; never hold a finished PR for its sibling. Show the user: branch, commits, diff stat, test result, review summary, the drafted PR title and body (template in `references/subagent-templates.md`), the P3s fixed and dropped, any ELSEWHERE finding drafted as an issue, and those `validate-issues` dropped, one line each with its reason. Then ask one combined go-ahead for everything this PR still needs: push the branch, open the PR, file any ELSEWHERE issue, run `review-pr`, attach `pr-media` screenshots if it touches UI, and ship it with `ship-pr` on the owner's visual sign-off (a PR with no UI change ships on MERGE and green CI). Offer: all of it; all but shipping (stop at MERGE); or change something first. The answer covers this PR only, and only the steps it names.
-3. **On a yes:** `git push -u origin "$BRANCH"`, then `gh pr create` with `Closes #<n>` lines for each issue, then the mode's In review operation, then file any ELSEWHERE issue. If the group touches UI, run the `pr-media` skill as soon as the PR is open, not after review: its capture runs in a subagent that returns file paths, and you attach those. Then Phase 7.
+3. **On a yes:** `git -C "<worktree>" push -u origin <branch>`, then `gh pr create` with `Closes #<n>` lines for each issue, then the mode's In review operation, then file any ELSEWHERE issue. If the group touches UI, run the `pr-media` skill as soon as the PR is open, not after review: its capture runs in a subagent that returns file paths, and you attach those. Then Phase 7.
 
 ## Phase 7: Review, CI and ship
 
@@ -220,4 +221,5 @@ Worktrees kept at: ~/.worktrees/<repo>/issues/...  (remove with `git worktree re
 - `scripts/run-watched`: runs the full verify command and kills it if its log goes silent or it runs too long.
 - `references/lenses.md`: the lens brief every reviewer follows, shared with `implement` and `review-pr`.
 - `references/lens-inputs.md`: building a lens reviewer's inputs, its prompt, and tagging its report with the commit it reviewed.
+- `scripts/base-rules`: copies the project's rules files from the default branch into a lens reviewer's inputs.
 - `references/review-prompts.md`: which lenses run, domain reviewers, consolidation and large-diff handling.
