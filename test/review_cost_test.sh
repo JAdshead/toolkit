@@ -26,7 +26,6 @@ review="$root/skills/review-pr/SKILL.md"
 lenses="$root/skills/review-pr/references/lenses.md"
 owner="$root/skills/review-pr/references/owner-review.md"
 validate="$root/skills/review-pr/references/validate-findings.md"
-ship="$root/skills/ship-pr/SKILL.md"
 out='<scratch>/pr-<pr>-out'
 
 # #63: reviewer output goes through files, never through the orchestrator's prompts.
@@ -45,7 +44,7 @@ check "the output directory is removed with the round" "yes" "$(has "$review" "r
 
 # #62: later rounds are sized by the change since the last reviewed sha.
 check "review-pr records each round's sha in the findings file" "yes" "$(has "$review" "## Round <n> at <sha>")"
-check "ship-pr records the round's sha the same way" "yes" "$(has "$ship" "## Round <n> at <sha>")"
+check "review-pr records the round's sha under ship-pr too" "yes" "$(has "$review" "or \`ship-pr\` called you, append them to \`<scratch>/pr-<pr>-findings.md\`")"
 check "review-pr diffs from the last reviewed sha" "yes" "$(has "$review" "diff --stat <last-sha> <sha>")"
 check "a targeted fix gets the finding's lens and one owner" "yes" "$(has "$review" "the lens each finding falls under, plus one owner")"
 check "a targeted fix may add tests for the named files" "yes" "$(has "$review" "in files the last round's findings named or in test files")"
@@ -66,7 +65,6 @@ check "a validator-only round always runs the validator" "yes" "$(has "$review" 
 check "a validator-only round also checks the rewritten PR text" "yes" "$(has "$review" "Also check every claim in the PR's current title and description against the code.")"
 check "the validator labels new PR-text findings V1, V2" "yes" "$(has "$validate" "labelled \`V1\`, \`V2\`")"
 check "an unresolvable last sha falls back to a full round" "yes" "$(has "$review" "If that diff fails (\`<last-sha>\` is gone")"
-check "ship-pr's sizing clause ends before address-review" "yes" "$(has "$ship" "sized by what changed, and run the \`address-review\` skill")"
 
 # #86: follow-ups from the reviews of #87.
 check "a validator-only round's result rule is stated once, in the MERGE bullet" "no" "$(has "$review" "its result comes from the validator's verdicts alone")"

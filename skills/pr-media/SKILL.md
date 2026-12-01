@@ -18,7 +18,7 @@ Every command below runs `scripts/pr-media` in this skill's folder, never a `scr
 scripts/pr-media ui <pr>
 ```
 
-Exit 0: it changes views, components, templates, styles or copy (it prints those files). Exit 1: it doesn't, so there is nothing to capture. Exit 2: `gh` failed; stop and report, never treat that as "not UI".
+Exit 0: it changes views, components, templates, styles, copy or front-end scripts (it prints those files). Exit 1: it doesn't, so there is nothing to capture. Exit 2: `gh` failed; stop and report, never treat that as "not UI".
 
 ## 2. Capture
 
