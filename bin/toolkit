@@ -213,9 +213,12 @@ init_repo() {
     marketplace: (.extraKnownMarketplaces.toolkit | if type == "object" then .source else . end)
   }' "$dir/.claude/settings.json")"
   # A toolkit marketplace the repo pointed elsewhere was kept, and the plugin
-  # init enables comes from it.
+  # init enables comes from it. Anything beyond source and repo (a ref, say)
+  # counts as elsewhere; GitHub repo names ignore case.
   jq -e --arg repo "$MARKETPLACE_REPO" \
-    '(.extraKnownMarketplaces.toolkit | objects | .source | objects | .source == "github" and .repo == $repo) // false' \
+    '(.extraKnownMarketplaces.toolkit | objects | .source | objects
+      | .source == "github" and (keys - ["repo", "source"]) == []
+        and (.repo | strings | ascii_downcase) == ($repo | ascii_downcase)) // false' \
     "$dir/.claude/settings.json" >/dev/null ||
     echo "warning: the toolkit marketplace in .claude/settings.json is not github $MARKETPLACE_REPO (shown above); check you trust it" >&2
   echo "Review and commit the changes in $dir."

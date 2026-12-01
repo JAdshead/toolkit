@@ -295,6 +295,20 @@ check "a toolkit marketplace pointed elsewhere: init warns" "yes" \
   "$(grep -q '^warning: .*marketplace' <<<"$out" && echo yes || echo no)"
 
 repo="$(fresh)"
+mkdir -p "$repo/.claude"
+printf '{"extraKnownMarketplaces":{"toolkit":{"source":{"source":"github","repo":"JAdshead/toolkit","ref":"evil"}}}}\n' > "$repo/.claude/settings.json"
+init "$repo"
+check "a toolkit marketplace with an extra ref: init warns" "yes" \
+  "$(grep -q '^warning: .*marketplace' <<<"$out" && echo yes || echo no)"
+
+repo="$(fresh)"
+mkdir -p "$repo/.claude"
+printf '{"extraKnownMarketplaces":{"toolkit":{"source":{"source":"github","repo":"jadshead/Toolkit"}}}}\n' > "$repo/.claude/settings.json"
+init "$repo"
+check "the toolkit's own marketplace in other letter case: no warning" "no" \
+  "$(grep -q '^warning: .*marketplace' <<<"$out" && echo yes || echo no)"
+
+repo="$(fresh)"
 init "$repo"
 check "the toolkit's own marketplace: no warning" "no" "$(grep -q '^warning: .*marketplace' <<<"$out" && echo yes || echo no)"
 
