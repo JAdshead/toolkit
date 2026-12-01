@@ -49,7 +49,12 @@ check "it keeps worktrees a live session is using" "yes" "$(has "$skill" "live s
 check "it lists sessions when it can" "yes" "$(has "$skill" "list sessions")"
 check "otherwise it keeps worktrees changed in the last hour" "yes" "$(has "$skill" "-mmin -60")"
 check "a lock held by a running process keeps the worktree" "yes" "$(has "$skill" "locked")"
-check "it keeps branches with commits on no remote" "yes" "$(has "$skill" "on no remote")"
+# Step 3 deletes nothing step 2 did not prove merged, and a squash-merged
+# branch always has commits on no remote, so that check only informs.
+step3fs="$(awk '/^## 3\. Keep/{on=1; next} /^## /{on=0} on' "$skill")"
+step4fs="$(awk '/^## 4\. Confirm/{on=1; next} /^## /{on=0} on' "$skill")"
+check "commits on no remote are reported, not a keep rule that keeps nothing" "no|yes" \
+  "$(says "$step3fs" "on no remote")|$(says "$step4fs" "commits on no remote")"
 check "it keeps a branch an open PR is based on" "yes" "$(has "$skill" "gh pr list --base <branch> --state open")"
 check "only worktrees this session made skip the live-session checks" "yes" "$(has "$skill" "worktrees this session made, itself or through subagents that have finished")"
 check "a subagent leaves it to its parent" "yes" "$(has "$skill" "a subagent leaves it to its parent")"
@@ -65,8 +70,8 @@ check "unattended, it removes only what it proved merged" "yes" "$(has "$skill" 
 step5fs="$(awk '/^## 5\. Remove/{on=1; next} /^## /{on=0} on' "$skill")"
 check "it deletes a remote branch only when a merged PR's head covers it" "yes|no" \
   "$(says "$step5fs" "a merged PR's \`headRefOid\` is the tip of \`origin/<branch>\` or has it as an ancestor")|$(says "$step5fs" "passes a step 2 check")"
-check "it deletes the remote of the session's own merged branch, though the local one stays" "yes" \
-  "$(says "$step5fs" "including the one it runs on, whose local branch stays")"
+check "it deletes the remote of every merged branch it created or pushed, its own included" "yes|no" \
+  "$(says "$step5fs" "For each branch this session created or pushed (the one it runs on included, though its local branch stays)")|$(says "$step5fs" "whose local branch stays:")"
 # A merge proves the commits are safe, not that the shared branch is done
 # with: a git-flow develop merged through a release PR passes step 2 too.
 check "it deletes only the remotes of branches this session created or pushed" "yes|yes" \
@@ -106,6 +111,10 @@ finishing="$(awk '/^## Finishing/{on=1; next} /^## /{on=0} on' "$rules")"
 check "the Finishing rule names finish-session" "yes" "$(says "$finishing" "run the \`finish-session\` skill before reporting done")"
 check "the rule says it removes subagent worktrees and keeps the current one" "yes" \
   "$(says "$finishing" "removes worktrees your subagents made, and keeps the one you are running in")"
+
+# toolkit init copies the rules into projects that may not have the skills.
+check "the Finishing rule says what cleanup means without the skill" "yes" \
+  "$(says "$finishing" "or, without it, delete the session's merged branches (local and remote) and their worktrees, except the one you are running in, and fast-forward the main checkout if it is clean and on the default branch")"
 
 check "the README lists finish-session" "yes" "$(has "$root/README.md" "| \`finish-session\` |")"
 
