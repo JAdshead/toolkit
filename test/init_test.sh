@@ -182,6 +182,7 @@ ln -s AGENTS.md "$repo/CLAUDE.md"
 init "$repo"
 check "CLAUDE.md linked to AGENTS.md stays a link" "AGENTS.md" "$(readlink "$repo/CLAUDE.md")"
 check "linked CLAUDE.md gets no import line" "no" "$(has "$repo/AGENTS.md" "@AGENTS.md")"
+check "linked CLAUDE.md: no warning about AGENTS.md" "no" "$(grep -q '^warning:' <<<"$out" && echo yes || echo no)"
 
 repo="$(fresh)"
 printf '# Gemini\n' > "$repo/GEMINI.md"
