@@ -37,6 +37,7 @@ check "a Stimulus controller is UI" "UI" "$(ui app/javascript/controllers/x.js)"
 check "a .tsx component is UI" "UI" "$(ui src/widgets/Button.tsx)"
 check "server TypeScript is not UI" "not UI" "$(ui src/server/api.ts)"
 check "a Rails controller is not UI" "not UI" "$(ui app/controllers/u_controller.rb)"
+check "a Node server controller is not UI" "not UI" "$(ui server/controllers/auth.ts)"
 
 echo "$passes passed, $failures failed"
 [ "$failures" -eq 0 ]

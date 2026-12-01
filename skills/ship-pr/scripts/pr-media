@@ -24,7 +24,7 @@ set -euo pipefail
 die() { echo "pr-media: $*" >&2; exit 2; }
 usage() { sed -n '2,21p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
 
-ui_files='(^|/)(views|components|templates|layouts|pages|styles|locales|i18n)/|\.(css|scss|sass|less|html|erb|haml|slim|jsx|tsx|vue|svelte|astro|hbs|liquid|twig|njk|svg)$|(^|/)(javascript|frontend|client|controllers)/.*\.(js|ts|mjs|cjs)$'
+ui_files='(^|/)(views|components|templates|layouts|pages|styles|locales|i18n)/|\.(css|scss|sass|less|html|erb|haml|slim|jsx|tsx|vue|svelte|astro|hbs|liquid|twig|njk|svg)$|(^|/)(javascript|frontend|client)/.*\.(js|ts|mjs|cjs)$'
 start_marker='<!-- pr-media:start -->'
 end_marker='<!-- pr-media:end -->'
 

@@ -43,13 +43,13 @@ for f in app/components/card.tsx web/src/Button.vue assets/site.scss config/loca
   check "$f makes a UI PR" "0" "$?"
 done
 
-for f in app/javascript/controllers/menu_controller.js frontend/src/menu.ts client/lib/menu.mjs app/controllers/menu.cjs; do
+for f in app/javascript/controllers/menu_controller.js frontend/src/menu.ts client/lib/menu.mjs; do
   echo "$f" > "$work/gh/files.txt"
   "$media" ui 5 >/dev/null 2>&1
   check "$f, a script under a front-end folder, makes a UI PR" "0" "$?"
 done
 
-for f in src/server/api.ts app/controllers/users_controller.rb lib/javascript_helper.js; do
+for f in src/server/api.ts server/controllers/auth.ts app/controllers/users_controller.rb lib/javascript_helper.js; do
   echo "$f" > "$work/gh/files.txt"
   "$media" ui 5 >/dev/null 2>&1
   check "$f is not a UI PR" "1" "$?"
