@@ -59,6 +59,8 @@ check "ship-pr cleans up a fork PR before the general case" "yes" \
   "$(awk '{t = t $0 "\n"} END{f = index(t, "delete only `pr-<n>`"); g = index(t, "git push origin --delete"); print (f && g && f < g) ? "yes" : "no"}' "$ship")"
 check "address-review re-solves a fork PR from pr-<n>" "yes" "$(has "$address" "\`pr-<n>\` for a PR from a fork")"
 check "address-review says a commit message stays unless squash-merged" "yes" "$(has "$address" "unless the PR is squash-merged")"
+check "ship-pr asks about a fork PR before the first review" "yes|yes" \
+  "$(awk '{t = t $0 "\n"} END{r = index(t, "1. **Review.**"); m = index(t, "maintainerCanModify"); a = index(t, "Ask once per PR"); print (m && r && m < r) ? "yes" : "no", (a && r && a < r) ? "yes" : "no"}' OFS='|' "$ship")"
 check "ship-pr stops on a malformed-owner result" "yes" "$(has "$ship" "NOT YET with the owner output malformed")"
 check "review-pr owns the findings file's lifecycle" "yes" "$(has "$review" "or \`ship-pr\` called you, append them to \`<scratch>/pr-<pr>-findings.md\`, beside")"
 check "ship-pr points to review-pr for the findings file" "yes" "$(has "$ship" "\`review-pr\` keeps them in \`<scratch>/pr-<pr>-findings.md\`")"
