@@ -134,6 +134,7 @@ This repo is public. Nothing private goes in: no customer or product names, cred
 | `agent-coach` | Weekly, schedulable audit of your Claude Code and Codex sessions; recommends features, new skills and AGENTS.md additions, grounded in your usage |
 | `board-setup` | Creates and links a GitHub Project board, offers the Agent field, Backlog/Ready, In review and Area, and records it in the repo's agent instructions |
 | `collect-feedback` | Rapid-fire capture of bugs, ideas and tasks; organizes them and files GitHub issues after you confirm |
+| `finish-session` | Cleans up after a session's last merge: removes every branch proven merged (squash merges included) and its worktree, subagent worktrees included, and only those; keeps the current worktree, uncommitted work and live sessions; fast-forwards the main checkout and offers to archive |
 | `glossary` | Builds and refines `GLOSSARY.md`: challenges vague or conflicting terms as they come up, settles one word per concept, audits for drift and bloat |
 | `implement` | Takes one issue or spec change to a reviewed pull request: worktree, test-first, `ui-design`'s screenshots and critique for a UI change, review through the same lenses `review-pr` uses, then hands the PR and those lens reports to `review-pr` and loops only on red CI |
 | `place-issues` | Project mode: puts issues on the GitHub Project board with Status, fields and parent issues after you confirm; offers to close finished parents |

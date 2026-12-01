@@ -63,6 +63,7 @@ jobs:
           test/pr_media_wiring_test.sh
           test/batch_flow_test.sh
           test/shared_lenses_test.sh
+          test/finish_session_test.sh
           test/rules_test.sh
           test/subagent_models_test.sh
 
