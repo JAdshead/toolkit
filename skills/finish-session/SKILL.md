@@ -1,6 +1,6 @@
 ---
 name: finish-session
-description: Clean up at the end of a session, after its last pull request merges. Removes every local branch that is merged or whose remote was deleted after a merge, with its worktree, including worktrees subagents made; keeps the worktree the session runs in, anything with uncommitted work, and anything a live session is using. Proves squash merges through the merged PR or the tree before deleting. Then fast-forwards the main checkout and offers to archive the session. Run by ship-pr once after several PRs merge, and by the Finishing rule. Use when the user says clean up, finish the session, prune branches or worktrees, or after a session's last merge.
+description: Clean up at the end of a session, after its last pull request merges. Removes every local branch that is merged or whose remote was deleted after a merge, with its worktree, including worktrees subagents made; keeps the worktree the session runs in, anything with uncommitted work, and anything a live session is using. Proves squash merges through the merged PR or the tree before deleting. Then fast-forwards the main checkout and offers to archive the session. Run by ship-pr once after the session's last merge, and by the Finishing rule. Use when the user says clean up, finish the session, prune branches or worktrees, or after a session's last merge.
 license: MIT
 metadata:
   tags: git worktree branch cleanup
@@ -10,7 +10,7 @@ metadata:
 
 Remove every branch and worktree that is merged, and nothing that may still hold work.
 
-A squash merge leaves the branch's commits off the default branch, so `git branch --merged` misses most merged branches, and a branch whose remote was deleted is not proof of a merge. Delete only what step 2 proves merged. Run git as plain single commands (`git -C <path> …`), with no `cd &&` chains or pipes around git. `<repo>` is the main checkout: the first entry of `git worktree list`. Run it once, from the session that started the work; a subagent leaves it to its parent.
+A squash merge leaves the branch's commits off the default branch, so `git branch --merged` misses most merged branches, and a branch whose remote was deleted is not proof of a merge. Delete only what step 2 proves merged. Run git as plain single commands (`git -C <path> …`), with no `cd &&` chains or pipes around git. `<repo>` is the main checkout: the first entry of `git worktree list`. Run it once, from the session that started the work, when no other PR or worktree in this session is still in progress; a subagent leaves it to its parent.
 
 ## 1. Fetch
 

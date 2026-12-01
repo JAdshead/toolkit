@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # The finish-session skill cleans up after a session's last merge: it removes
 # every merged branch and its worktree, subagent worktrees included, and keeps
-# anything that may still hold work. The Finishing rule and ship-pr's
-# several-PR run hand off to it.
+# anything that may still hold work. The Finishing rule and ship-pr hand off
+# to it.
 # Usage: test/finish_session_test.sh
 set -uo pipefail
 
@@ -53,6 +53,10 @@ check "it keeps branches with commits on no remote" "yes" "$(has "$skill" "on no
 check "it keeps a branch an open PR is based on" "yes" "$(has "$skill" "gh pr list --base <branch> --state open")"
 check "only worktrees this session made skip the live-session checks" "yes" "$(has "$skill" "worktrees this session made, itself or through subagents that have finished")"
 check "a subagent leaves it to its parent" "yes" "$(has "$skill" "a subagent leaves it to its parent")"
+check "it waits while another PR or worktree of the session is in progress" "yes" \
+  "$(has "$skill" "when no other PR or worktree in this session is still in progress")"
+check "its description says ship-pr runs it after the session's last merge" "yes|no" \
+  "$(has "$skill" "Run by ship-pr once after the session's last merge")|$(has "$skill" "Run by ship-pr once after several PRs merge")"
 check "it never deletes the default branch" "yes" "$(has "$skill" "the default branch itself")"
 
 # Confirmation, then the cleanup and the main checkout.
@@ -80,7 +84,10 @@ check "git runs as plain single commands" "yes" "$(has "$skill" "git -C <path>")
 # once, after the session's last merge, so it never removes a worktree that
 # another group of the session still needs.
 step4="$(awk '/^4\. \*\*Clean up\.\*\*/{on=1} /^5\. /{on=0} on' "$ship")"
-check "ship-pr's step 4 does not run finish-session after each merge" "no" "$(says "$step4" "run the \`finish-session\` skill")"
+check "ship-pr's step 4 runs finish-session once, only outside a subagent with nothing else in progress" "yes|yes|yes" \
+  "$(says "$step4" "if you are not running as a subagent and this session has no other PR or worktree still in progress, run the \`finish-session\` skill once, without its archive offer")|$(says "$step4" "not running as a subagent")|$(says "$step4" "no other PR or worktree still in progress")"
+check "ship-pr's step 4 updates the main checkout itself only when finish-session does not" "yes" \
+  "$(says "$step4" "which also updates the main checkout. Otherwise, unless the caller says to skip it, update the main checkout")"
 check "ship-pr's step 4 deletes its own PR's branch, local and remote" "yes|yes" \
   "$(says "$step4" "git branch -D <branch>")|$(says "$step4" "git push origin --delete <branch>")"
 check "ship-pr's step 4 keeps a dirty worktree and the one this session runs in" "yes|yes" \
