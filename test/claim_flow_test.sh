@@ -32,6 +32,7 @@ for c in "\`'\`" '`"`' '`$`' 'a backtick' '`\`'; do
   check "a status name containing $c means stop and ask" "yes" "$(has "$tracking" "$c")"
 done
 check "an unsafe status name means stop and ask the user to rename it" "yes" "$(has "$tracking" "stop and ask the user to rename that option")"
+check "the Ready role falls back to Todo on a board without Ready" "yes" "$(has "$tracking" "Ready if the board has it, else Todo")"
 
 # Before claiming.
 check "an issue someone else holds is not claimed" "yes" "$(has "$tracking" "If someone else holds it")"
