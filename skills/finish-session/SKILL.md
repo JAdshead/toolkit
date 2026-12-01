@@ -45,7 +45,7 @@ Show one list: what goes (each branch and worktree, with the check that proved i
 
 ## 5. Remove
 
-For each worktree that goes: `git -C <repo> worktree unlock <path>` if it is locked (its lock is stale or its subagent finished), then `git -C <repo> worktree remove <path>`, never `--force`; if git refuses, keep it and say why. Then for each branch that goes: `git -C <repo> branch -D <branch>`, and if `origin/<branch>` still exists and passes a step 2 check itself, `git -C <repo> push origin --delete <branch>` (already gone is fine). Finish with `git -C <repo> worktree prune`.
+For each worktree that goes: `git -C <repo> worktree unlock <path>` if it is locked (its lock is stale or its subagent finished), then `git -C <repo> worktree remove <path>`, never `--force`; if git refuses, keep it and say why. Then for each branch that goes: `git -C <repo> branch -D <branch>`, and if `origin/<branch>` still exists and a merged PR's `headRefOid` is the tip of `origin/<branch>` or has it as an ancestor, `git -C <repo> push origin --delete <branch>` (already gone is fine). Finish with `git -C <repo> worktree prune`.
 
 ## 6. Update the main checkout
 

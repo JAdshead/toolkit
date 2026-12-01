@@ -58,6 +58,9 @@ check "it never deletes the default branch" "yes" "$(has "$skill" "the default b
 # Confirmation, then the cleanup and the main checkout.
 check "it shows what goes and what stays, then asks once" "yes" "$(has "$skill" "one confirmation")"
 check "unattended, it removes only what it proved merged" "yes" "$(has "$skill" "Unattended")"
+step5fs="$(awk '/^## 5\. Remove/{on=1; next} /^## /{on=0} on' "$skill")"
+check "it deletes a remote branch only when a merged PR's head covers it" "yes|no" \
+  "$(says "$step5fs" "a merged PR's \`headRefOid\` is the tip of \`origin/<branch>\` or has it as an ancestor")|$(says "$step5fs" "passes a step 2 check")"
 check "it prunes worktree records" "yes" "$(has "$skill" "worktree prune")"
 check "it fast-forwards a clean main checkout on the default branch" "yes" "$(has "$skill" "pull --ff-only")"
 check "it offers to archive the session" "yes" "$(has "$skill" "archive")"
@@ -67,6 +70,13 @@ check "git runs as plain single commands" "yes" "$(has "$skill" "git -C <path>")
 step4="$(awk '/^4\. \*\*Clean up\.\*\*/{on=1} /^5\. /{on=0} on' "$ship")"
 check "ship-pr hands cleanup to finish-session" "yes" "$(says "$step4" "run the \`finish-session\` skill")"
 check "ship-pr no longer deletes branches itself" "no" "$(says "$step4" "git push origin --delete")"
+check "ship-pr's finish-session run skips its archive offer" "yes" "$(says "$step4" "without its archive offer")"
+step5="$(awk '/^5\. \*\*Report\*\*/{on=1} /^## /{on=0} on' "$ship")"
+check "ship-pr offers to archive only once, after its other offers" "1|archive" \
+  "$(grep -ci "archive" <<<"$step5")|$(grep -io "archive\|ELSEWHERE findings" <<<"$step5" | tail -n 1)"
+several="$(awk '/^## Several PRs/{on=1; next} /^## /{on=0} on' "$ship")"
+check "the several-PR run skips finish-session's archive offer and offers it last" "yes|archive" \
+  "$(says "$several" "without its archive offer")|$(grep -io "archive\|validate-issues" <<<"$several" | tail -n 1)"
 check "ship-pr's several-PR subagents leave cleanup to one finish-session run" "yes" \
   "$(says "$(awk '/^## Several PRs/{on=1; next} /^## /{on=0} on' "$ship")" "finish-session")"
 
