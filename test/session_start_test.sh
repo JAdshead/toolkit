@@ -51,6 +51,11 @@ check "project AGENTS.md has the block and CLAUDE.md imports it: silent" "" "$(r
 
 fresh
 printf 'x\n%s\n' "$current_block" > "$work/project/AGENTS.md"
+printf '# Notes\n@./AGENTS.md\n' > "$work/project/CLAUDE.md"
+check "project AGENTS.md has the block and CLAUDE.md imports it as @./AGENTS.md: silent" "" "$(run)"
+
+fresh
+printf 'x\n%s\n' "$current_block" > "$work/project/AGENTS.md"
 ln -s AGENTS.md "$work/project/CLAUDE.md"
 check "project AGENTS.md has the block and CLAUDE.md links to it: silent" "" "$(run)"
 

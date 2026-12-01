@@ -96,6 +96,29 @@ check "the warning skips headings inside the toolkit block" "no" "$(lists "## St
 init "$repo"
 check "re-running: no warning once CLAUDE.md imports AGENTS.md" "no" "$(grep -q '^warning:' <<<"$out" && echo yes || echo no)"
 
+# A ~~~ fence closes only on ~~~, a ``` fence only on ```.
+repo="$(fresh)"
+printf '~~~\n%s\n# inside tilde fence\n~~~\n# After tilde\n' "$fence" > "$repo/AGENTS.md"
+init "$repo"
+check "a ~~~ fence is not closed by a backtick line" "no" "$(lists "# inside tilde fence")"
+check "a heading after a closed ~~~ fence is listed" "yes" "$(lists "# After tilde")"
+repo="$(fresh)"
+printf '%s\n~~~\n# inside backtick fence\n%s\n# After backtick\n' "$fence" "$fence" > "$repo/AGENTS.md"
+init "$repo"
+check "a backtick fence is not closed by a ~~~ line" "no" "$(lists "# inside backtick fence")"
+check "a heading after a closed backtick fence is listed" "yes" "$(lists "# After backtick")"
+
+repo="$(fresh)"
+printf '# CRLF rules\r\n%s\r\n# fenced\r\n%s\r\n## After fence\r\n' "$fence" "$fence" > "$repo/AGENTS.md"
+init "$repo"
+check "a CRLF AGENTS.md: the warning lists the heading without the CR" "yes" "$(lists "# CRLF rules")"
+check "a CRLF AGENTS.md: a heading inside a fence is skipped" "no" "$(lists "# fenced")"
+check "a CRLF AGENTS.md: a heading after the fence is listed" "yes" "$(lists "## After fence")"
+repo="$(fresh)"
+printf '\r\n<!-- toolkit:start -->\r\nold rules\r\n<!-- toolkit:end -->\r\n\r\n' > "$repo/AGENTS.md"
+init "$repo"
+check "a CRLF AGENTS.md with only the block and blank lines: no warning" "no" "$(grep -q '^warning:' <<<"$out" && echo yes || echo no)"
+
 repo="$(fresh)"
 printf '# Old rules\n' > "$repo/AGENTS.md"
 printf '# Notes\n@AGENTS.md\n' > "$repo/CLAUDE.md"
@@ -130,6 +153,14 @@ LC_ALL=en_US.UTF-8 init "$repo"
 check "a heading that is not valid UTF-8: the raw byte is dropped" "no" "$(LC_ALL=C grep -qF "$(printf '\x9b')" <<<"$out" && echo yes || echo no)"
 check "a heading that is not valid UTF-8: the warning still lists it" "yes" "$(LC_ALL=C grep -q '^  # raw.*byte$' <<<"$out" && echo yes || echo no)"
 
+# Under a UTF-8 locale some awks read a file with an invalid byte as having no
+# markers, so a re-run appended a second block.
+repo="$(fresh)"
+printf '# Caf\xe9\n' > "$repo/AGENTS.md"
+LC_ALL=en_US.UTF-8 init "$repo"
+LC_ALL=en_US.UTF-8 init "$repo"
+check "AGENTS.md with an invalid UTF-8 byte: a re-run keeps one block" "1" "$(grep -c '<!-- toolkit:start -->' "$repo/AGENTS.md")"
+
 repo="$(fresh)"
 printf 'Before.\n\n<!-- toolkit:start -->\nold rules\n<!-- toolkit:end -->\n\nAfter.\n' > "$repo/AGENTS.md"
 init "$repo"
@@ -151,6 +182,7 @@ ln -s AGENTS.md "$repo/CLAUDE.md"
 init "$repo"
 check "CLAUDE.md linked to AGENTS.md stays a link" "AGENTS.md" "$(readlink "$repo/CLAUDE.md")"
 check "linked CLAUDE.md gets no import line" "no" "$(has "$repo/AGENTS.md" "@AGENTS.md")"
+check "linked CLAUDE.md: no warning about AGENTS.md" "no" "$(grep -q '^warning:' <<<"$out" && echo yes || echo no)"
 
 repo="$(fresh)"
 printf '# Gemini\n' > "$repo/GEMINI.md"
@@ -261,6 +293,20 @@ init "$repo"
 check "settings keep a toolkit marketplace the repo points elsewhere" "someone/fork" \
   "$(jq -r '.extraKnownMarketplaces.toolkit.source.repo' "$repo/.claude/settings.json")"
 check "a toolkit marketplace pointed elsewhere: init warns" "yes" \
+  "$(grep -q '^warning: .*marketplace' <<<"$out" && echo yes || echo no)"
+
+repo="$(fresh)"
+mkdir -p "$repo/.claude"
+printf '{"extraKnownMarketplaces":{"toolkit":{"source":{"source":"github","repo":"JAdshead/toolkit","ref":"evil"}}}}\n' > "$repo/.claude/settings.json"
+init "$repo"
+check "a toolkit marketplace with an extra ref: init warns" "yes" \
+  "$(grep -q '^warning: .*marketplace' <<<"$out" && echo yes || echo no)"
+
+repo="$(fresh)"
+mkdir -p "$repo/.claude"
+printf '{"extraKnownMarketplaces":{"toolkit":{"source":{"source":"github","repo":"jadshead/Toolkit"}}}}\n' > "$repo/.claude/settings.json"
+init "$repo"
+check "the toolkit's own marketplace in other letter case: no warning" "no" \
   "$(grep -q '^warning: .*marketplace' <<<"$out" && echo yes || echo no)"
 
 repo="$(fresh)"

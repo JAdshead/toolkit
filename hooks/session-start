@@ -13,15 +13,17 @@ project="${CLAUDE_PROJECT_DIR:-$PWD}"
 [ -f "$rules" ] || exit 0
 
 # A toolkit init block: the start marker on a line of its own. One in AGENTS.md
-# counts only if CLAUDE.md imports AGENTS.md or links to it, since that is how
-# it reaches Claude Code.
+# counts only if CLAUDE.md imports AGENTS.md, since that is how it reaches
+# Claude Code. A CLAUDE.md that links to AGENTS.md needs no check here: the
+# first test reads the block through the link. The import pattern matches
+# IMPORT_RE in bin/toolkit; change both together.
 has_block() { [ -f "$1" ] && grep -qE '^[[:space:]]*<!-- toolkit:start -->[[:space:]]*$' "$1"; }
 claude="$project/CLAUDE.md"
 block_file=""
 if has_block "$claude"; then
   block_file="$claude"
 elif has_block "$project/AGENTS.md" && [ -f "$claude" ] &&
-  { [ "$claude" -ef "$project/AGENTS.md" ] || grep -qE '^[[:space:]]*@(\./)?AGENTS\.md[[:space:]]*$' "$claude"; }; then
+  grep -qE '^[[:space:]]*@(\./)?AGENTS\.md[[:space:]]*$' "$claude"; then
   block_file="$project/AGENTS.md"
 fi
 
