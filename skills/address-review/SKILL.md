@@ -22,7 +22,7 @@ From `review-pr` Part 4 or `ship-pr`: the PR number, your worktree on the PR bra
 - **Patch** when the findings are few, isolated, and in code the problem needs.
 - **Re-solve** when this is round 2 or later, the findings cluster in one area, or they sit in code that earlier fixes added (`git log` on those lines) or that the problem doesn't need.
 
-A finding that can only be fixed by going beyond `problem.md` goes to the user, not to a subagent; a P3 in the code the PR changes is within it. A finding about the PR's title or description is yours: fix it with `gh pr edit` when you push. A finding about a commit message goes to the user: fixing it would rewrite history, and a squash merge would replace it.
+A finding that can only be fixed by going beyond `problem.md` goes to the user, not to a subagent; a P3 in the code the PR changes is within it. A finding about the PR's title or description is yours: fix it with `gh pr edit` when you push. A finding about a commit message goes to the user: fixing it would rewrite history, and the message stays unless the PR is squash-merged.
 
 ## 2. Patch
 
@@ -32,7 +32,7 @@ Spawn one fresh subagent, on the session model, with the findings verbatim, `pro
 
 ## 3. Re-solve
 
-Create a worktree on a new branch from the point the PR branched off, so the result replaces only the PR's own changes: run `git merge-base origin/<base> <pr-branch>` on its own, then `git worktree add -b <pr-branch>-resolve <scratch>/resolve-<pr> <merge-base>` with the commit it printed. Spawn one fresh subagent, on the session model, with `problem.md`, the confirmed findings from this and every earlier round, that worktree and the project's test rules. Never give it the old diff, the PR branch or the PR's worktree. Tell it:
+Create a worktree on a new branch from the point the PR branched off, so the result replaces only the PR's own changes: run `git merge-base origin/<base> <pr-branch>` on its own (`<pr-branch>` is `pr-<n>` for a PR from a fork; never type the fork's branch name), then `git worktree add -b <pr-branch>-resolve <scratch>/resolve-<pr> <merge-base>` with the commit it printed. Spawn one fresh subagent, on the session model, with `problem.md`, the confirmed findings from this and every earlier round, that worktree and the project's test rules. Never give it the old diff, the PR branch or the PR's worktree. Tell it:
 
 > Solve `problem.md` from this base, test-first, with the least code that solves it. These findings were raised against an earlier attempt; your solution must not have them. Commit with a message that says what changed.
 

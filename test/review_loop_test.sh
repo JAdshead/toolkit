@@ -50,11 +50,29 @@ check "ship-pr checks a fork PR allows maintainer edits" "yes" "$(has "$ship" "m
 check "ship-pr names a fork PR's local branch itself" "yes" "$(has "$ship" "gh pr checkout <n> --branch pr-<n>")"
 check "ship-pr cleans up only its own fork branch" "yes" "$(has "$ship" "delete only \`pr-<n>\`")"
 check "ship-pr asks before running a fork's code" "yes" "$(has "$ship" "runs the contributor's code")"
-check "ship-pr never types a refspec for the fork's ref into a command" "no" "$(has "$ship" "HEAD:")"
+check "ship-pr checks a fork PR out in a detached worktree" "yes" "$(has "$ship" "git worktree add --detach <path>")"
+check "ship-pr fetches a fork's new head fast-forward only" "yes" "$(has "$ship" "\`git pull --ff-only\`")"
+check "ship-pr stops when a fork's pull can't fast-forward" "yes" "$(has "$ship" "If it fails, stop and report: never rebase, reset or force-push")"
+check "ship-pr asks once per fork PR" "yes" "$(has "$ship" "Ask once per PR")"
+check "review-pr doesn't ask again after a yes for this PR" "yes" "$(has "$review" "unless the user already said yes for this PR")"
+check "ship-pr cleans up a fork PR before the general case" "yes" \
+  "$(awk '{t = t $0 "\n"} END{f = index(t, "delete only `pr-<n>`"); g = index(t, "git push origin --delete"); print (f && g && f < g) ? "yes" : "no"}' "$ship")"
+check "address-review re-solves a fork PR from pr-<n>" "yes" "$(has "$address" "\`pr-<n>\` for a PR from a fork")"
+check "address-review says a commit message stays unless squash-merged" "yes" "$(has "$address" "unless the PR is squash-merged")"
+check "ship-pr stops on a malformed-owner result" "yes" "$(has "$ship" "NOT YET with the owner output malformed")"
+check "review-pr owns the findings file's lifecycle" "yes" "$(has "$review" "or \`ship-pr\` called you, append them to \`<scratch>/pr-<pr>-findings.md\`, beside")"
+check "ship-pr points to review-pr for the findings file" "yes" "$(has "$ship" "\`review-pr\` keeps them in \`<scratch>/pr-<pr>-findings.md\`")"
+check "ship-pr no longer appends a round's findings itself" "no" "$(has "$ship" "under a \`## Round <n> at <sha>\` heading")"
 check "ship-pr stops when the user declines running fork code" "yes" "$(has "$ship" "on a no, stop and report")"
 check "ship-pr treats a repo with no checks as green" "yes" "$(has "$ship" "no checks reported")"
-check "ship-pr says what keep going does to the review cap" "yes" "$(has "$ship" "three more reviews")"
-check "ship-pr maps squash to its repo setting" "yes" "$(has "$ship" "allow_squash_merge\` → \`--squash")"
+check "ship-pr and review-pr say keep going the same way" "yes|yes" \
+  "$(has "$ship" "Keep going allows three more reviews")|$(has "$review" "Keep going allows three more rounds")"
+check "review-pr no longer says keep going until it passes" "no" "$(has "$review" "until it passes")"
+check "ship-pr's merge template takes the flag whole" "yes" "$(has "$ship" "gh pr merge <n> --<method>")"
+check "ship-pr maps each repo setting to a method" "yes|yes|yes" \
+  "$(has "$ship" "allow_squash_merge\` → \`squash\`")|$(has "$ship" "allow_merge_commit\` → \`merge\`")|$(has "$ship" "allow_rebase_merge\` → \`rebase\`")"
+check "ship-pr's parallel run checks reports against GitHub" "yes|yes" \
+  "$(has "$ship" "Do not trust the reports.")|$(has "$ship" "Where a report and GitHub disagree, GitHub wins.")"
 check "ship-pr no longer says it updates main" "" "$(grep -niE "main updated|local main" "$ship" "$root/README.md" || true)"
 
 fixes="$(awk '/^## Fixes/{on=1; next} /^## /{on=0} on' "$rules")"

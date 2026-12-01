@@ -174,3 +174,7 @@ Prefer more, smaller skills: when a workflow gains a distinct step, give it its 
 ## License
 
 MIT
+
+## Credits
+
+The "Attack the premise" and "Fix the root cause" rules come from [pstack](https://github.com/cursor/plugins/tree/main/pstack) (MIT).
