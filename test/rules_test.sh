@@ -65,5 +65,10 @@ check "lens inputs copy the base rules with the base-rules script" "yes" \
 check "review-pr copies the base rules with the base-rules script" "yes" \
   "$(grep -qF 'scripts/base-rules" "<scratch>/pr-<pr>" "origin/<base>" "$in/base-rules"' "$root/skills/review-pr/SKILL.md" && echo yes || echo no)"
 
+# tackle-issues names the group's worktree and branch <worktree> and
+# <branch>; it no longer sets WT or BRANCH.
+old_names="$(grep -rnE '\$WT|\$BRANCH|(^|[^A-Za-z_])(WT|BRANCH)=|<WT>' "$root/skills/tackle-issues" | sed "s|^$root/||" || true)"
+check "tackle-issues says <worktree> and <branch>, not WT or BRANCH" "" "$old_names"
+
 echo "$passes passed, $failures failed"
 [ "$failures" -eq 0 ]
