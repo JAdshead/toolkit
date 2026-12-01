@@ -171,5 +171,28 @@ check "plain sync refuses to write through a copy that is a symlink" \
   "1 outside" "$rc $(cat "$work/outside/notes.md")"
 rm -rf "$work/outside"
 
+fresh
+printf 'Run scripts/tool.\nSee references/own.md.\n' > "$t/skills/alpha/SKILL.md"
+rm "$t/skills/alpha/references/notes.md"
+ln -s "$work/nowhere" "$t/skills/alpha/references/notes.md"
+sync
+check "plain sync refuses a dangling symlink at a copy path the skill doesn't use" \
+  "1 yes" "$rc $(says "FAIL alpha/references/notes.md")"
+
+fresh
+printf 'Run scripts/tool.\nSee references/own.md.\n' > "$t/skills/alpha/SKILL.md"
+rm "$t/skills/alpha/references/notes.md"
+mkdir "$t/skills/alpha/references/notes.md"
+sync
+check "plain sync reports a folder at a stale copy path and goes on to the rest" \
+  "1 yes yes" "$rc $(says "FAIL alpha/references/notes.md") $(says "ok   alpha/scripts/tool")"
+
+fresh
+rm "$t/skills/alpha/references/notes.md"
+mkdir "$t/skills/alpha/references/notes.md"
+sync
+check "plain sync refuses to copy into a folder at a wanted copy path" \
+  "1 yes no" "$rc $(says "FAIL alpha/references/notes.md") $(exists references/notes.md/notes.md)"
+
 echo "$passes passed, $failures failed"
 [ "$failures" = 0 ]

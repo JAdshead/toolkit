@@ -1,6 +1,6 @@
 ---
 name: board-setup
-description: Set up a GitHub Project board for a repo so its issues are tracked in project mode. Creates the board under the repo's owner and links it, offers an Agent field for per-run claims, Backlog/Ready and In review columns and an Area field, records the board in the repo's agent instructions, then hands off to place-issues. Use when the user wants to start using a project board, move a repo from plain issues to a board, or add the Agent field to an existing board.
+description: Set up a GitHub Project board for a repo so its issues are tracked in project mode. Creates the board under the repo's owner and links it, offers an Agent field for Agent claims, Backlog/Ready and In review columns and an Area field, records the board in the repo's agent instructions, then hands off to place-issues. Use when the user wants to start using a project board, move a repo from plain issues to a board, or add the Agent field to an existing board.
 license: MIT
 metadata:
   tags: github projects board setup issue-tracking
@@ -33,7 +33,7 @@ Read the board's fields: `gh project field-list <number> --owner <owner> --forma
    ```bash
    gh project field-create <number> --owner <owner> --name Agent --data-type TEXT
    ```
-2. **Backlog and Ready.** Without them, every placed issue can be picked up at once. With them, new issues land in Backlog and only the user moves them to Ready. Rename Todo to Ready and add Backlog before it. Renaming keeps Todo's option id, so every item now in Todo becomes Ready and claimable at once: say so in the offer, and ask whether to move those items to Backlog afterwards (`gh project item-list <number> --owner <owner> --format json --limit 500 --query 'repo:<owner>/<repo> is:open status:Ready'`, then `gh project item-edit <number> --owner <owner> --url <issue-url> --field Status --value Backlog` for each).
+2. **Backlog and Ready.** Without them, every placed issue can be picked up at once. With them, new issues land in Backlog and only the user moves them to Ready. Rename Todo to Ready and add Backlog before it. Items now in Todo should then show as Ready, and so be claimable at once: say so in the offer. Afterwards, list them and ask whether to move them to Backlog (`gh project item-list <number> --owner <owner> --format json --limit 500 --query 'repo:<owner>/<repo> is:open status:Ready'`, then `gh project item-edit <number> --owner <owner> --url <issue-url> --field Status --value Backlog` for each).
 3. **In review.** An In review column between In Progress and Done, for issues with an open PR.
 4. **Area.** A single-select field naming parts of the codebase, so `tackle-issues` can flag two runs working in the same area. Propose options from the repo's top-level folders or labels; the user edits the list.
    ```bash
