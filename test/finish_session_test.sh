@@ -61,6 +61,10 @@ check "unattended, it removes only what it proved merged" "yes" "$(has "$skill" 
 step5fs="$(awk '/^## 5\. Remove/{on=1; next} /^## /{on=0} on' "$skill")"
 check "it deletes a remote branch only when a merged PR's head covers it" "yes|no" \
   "$(says "$step5fs" "a merged PR's \`headRefOid\` is the tip of \`origin/<branch>\` or has it as an ancestor")|$(says "$step5fs" "passes a step 2 check")"
+check "it deletes the remote of the session's own merged branch, though the local one stays" "yes" \
+  "$(says "$step5fs" "also delete the remote of the branch this session runs on")"
+check "it never deletes the remote of a branch an open PR is based on" "yes" \
+  "$(says "$step5fs" "no open PR is based on it")"
 check "it prunes worktree records" "yes" "$(has "$skill" "worktree prune")"
 check "it fast-forwards a clean main checkout on the default branch" "yes" "$(has "$skill" "pull --ff-only")"
 check "it offers to archive the session" "yes" "$(has "$skill" "archive")"
