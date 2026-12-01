@@ -54,7 +54,7 @@ check "ship-pr checks a fork PR out in a detached worktree" "yes" "$(has "$ship"
 check "ship-pr fetches a fork's new head fast-forward only" "yes" "$(has "$ship" "\`git pull --ff-only\`")"
 check "ship-pr stops when a fork's pull can't fast-forward" "yes" "$(has "$ship" "If it fails, stop and report: never rebase, reset or force-push")"
 check "ship-pr asks once per fork PR" "yes" "$(has "$ship" "Ask once per PR")"
-check "review-pr doesn't ask again after a yes for this PR" "yes" "$(has "$review" "unless the user already said yes for this PR")"
+check "review-pr doesn't ask again once the user answered for this PR" "yes" "$(has "$review" "unless the user already answered for this PR")"
 check "ship-pr cleans up a fork PR before the general case" "yes" \
   "$(awk '{t = t $0 "\n"} END{f = index(t, "delete only `pr-<n>`"); g = index(t, "git push origin --delete"); print (f && g && f < g) ? "yes" : "no"}' "$ship")"
 check "address-review re-solves a fork PR from pr-<n>" "yes" "$(has "$address" "\`pr-<n>\` for a PR from a fork")"
@@ -64,7 +64,6 @@ check "ship-pr asks about a fork PR before the first review, and stops on no mai
 check "ship-pr's fork question says the yes covers later commits" "yes" \
   "$(has "$ship" "runs the contributor's code, including commits they push later, with your local credentials")"
 check "ship-pr pushes a fork fix to its upstream, never a typed refspec" "yes" "$(has "$ship" "git -c push.default=upstream push")"
-check "ship-pr no longer says review-pr alone owns the findings file" "no" "$(has "$ship" "its Part 4 owns that file")"
 check "ship-pr says it adds only P3 rounds to the findings file" "yes" "$(has "$ship" "you add only P3 rounds")"
 check "review-pr deletes the loop's files however the loop ends, unless it waits on the user" "yes" "$(has "$review" "when the loop ends, merged or stopped, unless it waits on the user")"
 check "review-pr leaves both loop files to ship-pr, where it deletes them" "2" \
@@ -80,7 +79,9 @@ check "ship-pr stops on a malformed-owner result" "yes" "$(has "$ship" "NOT YET 
 check "review-pr owns the findings file's lifecycle" "yes" "$(has "$review" "or \`ship-pr\` called you, append them to \`<scratch>/pr-<pr>-findings.md\`, beside")"
 check "ship-pr points to review-pr for the findings file" "yes" "$(has "$ship" "\`review-pr\` keeps them in \`<scratch>/pr-<pr>-findings.md\`")"
 check "ship-pr no longer appends a round's findings itself" "no" "$(has "$ship" "under a \`## Round <n> at <sha>\` heading")"
-check "ship-pr stops when the user declines running fork code" "yes" "$(has "$ship" "on a no, stop and report")"
+check "ship-pr passes a no on fork code to review-pr as no-run rounds" "yes" "$(has "$ship" "On a no, every round is no-run")"
+check "ship-pr stops on a no only when a blocking fix must be pushed, leaving P3s" "yes|no" \
+  "$(has "$ship" "stop and report only when a blocking fix would have to be pushed; P3s are left")|$(has "$ship" "On a no, stop and report.")"
 check "ship-pr treats a repo with no checks as green" "yes" "$(has "$ship" "no checks reported")"
 check "ship-pr and review-pr say keep going the same way" "yes|yes" \
   "$(has "$ship" "Keep going allows three more reviews")|$(has "$review" "Keep going allows three more reviews")"
