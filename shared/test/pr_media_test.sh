@@ -49,7 +49,7 @@ for f in app/javascript/controllers/menu_controller.js frontend/src/menu.ts clie
   check "$f, a script under a front-end folder, makes a UI PR" "0" "$?"
 done
 
-for f in src/server/api.ts server/controllers/auth.ts app/controllers/users_controller.rb lib/javascript_helper.js; do
+for f in src/server/api.ts packages/api/src/client/http.ts server/controllers/auth.ts app/controllers/users_controller.rb lib/javascript_helper.js; do
   echo "$f" > "$work/gh/files.txt"
   "$media" ui 5 >/dev/null 2>&1
   check "$f is not a UI PR" "1" "$?"

@@ -24,7 +24,7 @@ check() {
 prompts="$root/skills/tackle-issues/references/review-prompts.md"
 selector="$(grep -F "UI files changed" "$prompts" | sed -E "s/.*grep -Eq '([^']*)'.*/\1/")"
 pr_media_ui="$(sed -nE "s/^ui_files='([^']*)'$/\1/p" "$root/shared/pr-media")"
-folder_clause() { grep -oE '\(\^\|/\)\([a-z|]+\)/\.\*\\\.\([a-z|]+\)\$' <<<"$1"; }
+folder_clause() { grep -oE '(\(\^\|/\)\([a-z|]+\)|\^[a-z]+)/\.\*\\\.\([a-z|]+\)\$' <<<"$1"; }
 
 check "review-prompts has a selector" "yes" "$([ -n "$selector" ] && echo yes || echo no)"
 check "pr-media's ui_files has a front-end-folder clause" "yes" \
@@ -38,6 +38,8 @@ check "a .tsx component is UI" "UI" "$(ui src/widgets/Button.tsx)"
 check "server TypeScript is not UI" "not UI" "$(ui src/server/api.ts)"
 check "a Rails controller is not UI" "not UI" "$(ui app/controllers/u_controller.rb)"
 check "a Node server controller is not UI" "not UI" "$(ui server/controllers/auth.ts)"
+check "a top-level client/ script is UI" "UI" "$(ui client/lib/menu.mjs)"
+check "an API client's code is not UI" "not UI" "$(ui packages/api/src/client/http.ts)"
 
 echo "$passes passed, $failures failed"
 [ "$failures" -eq 0 ]

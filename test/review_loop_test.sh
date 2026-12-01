@@ -67,6 +67,8 @@ check "ship-pr pushes a fork fix to its upstream, never a typed refspec" "yes" "
 check "ship-pr no longer says review-pr alone owns the findings file" "no" "$(has "$ship" "its Part 4 owns that file")"
 check "ship-pr says it adds only P3 rounds to the findings file" "yes" "$(has "$ship" "you add only P3 rounds")"
 check "review-pr deletes the loop's files however the loop ends, unless it waits on the user" "yes" "$(has "$review" "when the loop ends, merged or stopped, unless it waits on the user")"
+check "review-pr leaves both loop files to ship-pr, where it deletes them" "2" \
+  "$(grep -cF "when \`ship-pr\` called you, leave both files; it deletes them after its report (step 5)" "$review")"
 check "ship-pr deletes the loop's files after the report, however the PR ended" "yes" \
   "$(awk '{t = t $0 "\n"} END{r = index(t, "5. **Report**"); d = index(t, "delete `problem.md` and the findings file, however the PR ended"); print (r && d && r < d) ? "yes" : "no"}' "$ship")"
 check "the review loop never reads FETCH_HEAD, which parallel reviews share" "" \
@@ -81,7 +83,7 @@ check "ship-pr no longer appends a round's findings itself" "no" "$(has "$ship" 
 check "ship-pr stops when the user declines running fork code" "yes" "$(has "$ship" "on a no, stop and report")"
 check "ship-pr treats a repo with no checks as green" "yes" "$(has "$ship" "no checks reported")"
 check "ship-pr and review-pr say keep going the same way" "yes|yes" \
-  "$(has "$ship" "Keep going allows three more reviews")|$(has "$review" "Keep going allows three more rounds")"
+  "$(has "$ship" "Keep going allows three more reviews")|$(has "$review" "Keep going allows three more reviews")"
 check "review-pr no longer says keep going until it passes" "no" "$(has "$review" "until it passes")"
 check "ship-pr's merge template takes the flag whole" "yes" "$(has "$ship" "gh pr merge <n> --<method>")"
 check "ship-pr maps each repo setting to a method" "yes|yes|yes" \
