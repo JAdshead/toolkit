@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # The finish-session skill cleans up after a session's last merge: it removes
 # every merged branch and its worktree, subagent worktrees included, and keeps
-# anything that may still hold work. ship-pr and the Finishing rule hand off
-# to it.
+# anything that may still hold work. The Finishing rule and ship-pr's
+# several-PR run hand off to it.
 # Usage: test/finish_session_test.sh
 set -uo pipefail
 
@@ -70,19 +70,24 @@ check "it fast-forwards a clean main checkout on the default branch" "yes" "$(ha
 check "it offers to archive the session" "yes" "$(has "$skill" "archive")"
 check "git runs as plain single commands" "yes" "$(has "$skill" "git -C <path>")"
 
-# Wiring.
+# Wiring. ship-pr cleans up only its own PR after each merge; the sweep runs
+# once, after the session's last merge, so it never removes a worktree that
+# another group of the session still needs.
 step4="$(awk '/^4\. \*\*Clean up\.\*\*/{on=1} /^5\. /{on=0} on' "$ship")"
-check "ship-pr hands cleanup to finish-session" "yes" "$(says "$step4" "run the \`finish-session\` skill")"
-check "ship-pr no longer deletes branches itself" "no" "$(says "$step4" "git push origin --delete")"
-check "ship-pr's finish-session run skips its archive offer" "yes" "$(says "$step4" "without its archive offer")"
+check "ship-pr's step 4 does not run finish-session after each merge" "no" "$(says "$step4" "run the \`finish-session\` skill")"
+check "ship-pr's step 4 deletes its own PR's branch, local and remote" "yes|yes" \
+  "$(says "$step4" "git branch -D <branch>")|$(says "$step4" "git push origin --delete <branch>")"
+check "ship-pr's step 4 keeps a dirty worktree and the one this session runs in" "yes|yes" \
+  "$(says "$step4" "leave it and its local branch")|$(says "$step4" "If this session is running inside that worktree")"
+check "ship-pr's step 4 keeps a fork PR's worktree this session runs in" "yes" "$(says "$step4" "unless this session runs in it")"
 step5="$(awk '/^5\. \*\*Report\*\*/{on=1} /^## /{on=0} on' "$ship")"
+check "ship-pr reports what cleanup did, not a fixed claim" "yes|no" \
+  "$(says "$step5" "cleanup: <")|$(says "$step5" "branch and worktree removed; default branch updated")"
 check "ship-pr offers to archive only once, after its other offers" "1|archive" \
   "$(grep -ci "archive" <<<"$step5")|$(grep -io "archive\|ELSEWHERE findings" <<<"$step5" | tail -n 1)"
 several="$(awk '/^## Several PRs/{on=1; next} /^## /{on=0} on' "$ship")"
-check "the several-PR run skips finish-session's archive offer and offers it last" "yes|archive" \
-  "$(says "$several" "without its archive offer")|$(grep -io "archive\|validate-issues" <<<"$several" | tail -n 1)"
-check "ship-pr's several-PR subagents leave cleanup to one finish-session run" "yes" \
-  "$(says "$(awk '/^## Several PRs/{on=1; next} /^## /{on=0} on' "$ship")" "finish-session")"
+check "the several-PR run sweeps once with finish-session, after all its PRs, and offers archive last" "yes|yes|archive" \
+  "$(says "$several" "run the \`finish-session\` skill once, without its archive offer")|$(says "$several" "no other PR or worktree still in progress")|$(grep -io "archive\|validate-issues" <<<"$several" | tail -n 1)"
 
 finishing="$(awk '/^## Finishing/{on=1; next} /^## /{on=0} on' "$rules")"
 check "the Finishing rule names finish-session" "yes" "$(says "$finishing" "run the \`finish-session\` skill before reporting done")"

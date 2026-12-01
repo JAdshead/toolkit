@@ -41,6 +41,8 @@ check "address-review stops on a patch that still fails" "yes" \
 check "address-review never rewrites history for an untrue commit message" "yes" \
   "$(has "$address" "A finding about a commit message goes to the user")"
 
+check "ship-pr keeps the local branch of a dirty worktree it leaves" "yes" \
+  "$(has "$ship" "leave it and its local branch")"
 check "finish-session keeps a dirty worktree and its branch" "yes|yes" \
   "$(has "$root/skills/finish-session/SKILL.md" "A worktree with uncommitted or untracked changes")|$(has "$root/skills/finish-session/SKILL.md" "any branch checked out in a worktree that stays")"
 check "ship-pr detects a PR from a fork" "yes" "$(has "$ship" "isCrossRepository")"
