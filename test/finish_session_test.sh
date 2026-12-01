@@ -62,7 +62,13 @@ step5fs="$(awk '/^## 5\. Remove/{on=1; next} /^## /{on=0} on' "$skill")"
 check "it deletes a remote branch only when a merged PR's head covers it" "yes|no" \
   "$(says "$step5fs" "a merged PR's \`headRefOid\` is the tip of \`origin/<branch>\` or has it as an ancestor")|$(says "$step5fs" "passes a step 2 check")"
 check "it deletes the remote of the session's own merged branch, though the local one stays" "yes" \
-  "$(says "$step5fs" "also delete the remote of the branch this session runs on")"
+  "$(says "$step5fs" "including the one it runs on, whose local branch stays")"
+# A merge proves the commits are safe, not that the shared branch is done
+# with: a git-flow develop merged through a release PR passes step 2 too.
+check "it deletes only the remotes of branches this session created or pushed" "yes|yes" \
+  "$(says "$step5fs" "Delete a remote branch only if this session created or pushed it")|$(says "$step5fs" "never the remote of any other branch, even a merged one")"
+check "branch -D is not followed by a remote delete for every branch that goes" "no" \
+  "$(says "$step5fs" "branch -D <branch>\`, and if")"
 check "it never deletes the remote of a branch an open PR is based on" "yes" \
   "$(says "$step5fs" "no open PR is based on it")"
 check "it prunes worktree records" "yes" "$(has "$skill" "worktree prune")"

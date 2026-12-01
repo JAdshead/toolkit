@@ -45,7 +45,7 @@ Show one list: what goes (each branch and worktree, with the check that proved i
 
 ## 5. Remove
 
-For each worktree that goes: `git -C <repo> worktree unlock <path>` if it is locked (its lock is stale or its subagent finished), then `git -C <repo> worktree remove <path>`, never `--force`; if git refuses, keep it and say why. Then for each branch that goes: `git -C <repo> branch -D <branch>`, and if `origin/<branch>` still exists and a merged PR's `headRefOid` is the tip of `origin/<branch>` or has it as an ancestor, `git -C <repo> push origin --delete <branch>` (already gone is fine). Also delete the remote of the branch this session runs on, the same way, when step 2 proved it merged and no open PR is based on it: its local branch stays, its remote goes. Finish with `git -C <repo> worktree prune`.
+For each worktree that goes: `git -C <repo> worktree unlock <path>` if it is locked (its lock is stale or its subagent finished), then `git -C <repo> worktree remove <path>`, never `--force`; if git refuses, keep it and say why. Then for each branch that goes: `git -C <repo> branch -D <branch>`. Delete a remote branch only if this session created or pushed it, never the remote of any other branch, even a merged one: leave those to the repo's auto-delete. For each of the session's own branches, including the one it runs on, whose local branch stays: when step 2 proved it merged, no open PR is based on it, `origin/<branch>` still exists, and a merged PR's `headRefOid` is the tip of `origin/<branch>` or has it as an ancestor, run `git -C <repo> push origin --delete <branch>` (already gone is fine). Finish with `git -C <repo> worktree prune`.
 
 ## 6. Update the main checkout
 
