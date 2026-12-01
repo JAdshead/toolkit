@@ -130,6 +130,14 @@ LC_ALL=en_US.UTF-8 init "$repo"
 check "a heading that is not valid UTF-8: the raw byte is dropped" "no" "$(LC_ALL=C grep -qF "$(printf '\x9b')" <<<"$out" && echo yes || echo no)"
 check "a heading that is not valid UTF-8: the warning still lists it" "yes" "$(LC_ALL=C grep -q '^  # raw.*byte$' <<<"$out" && echo yes || echo no)"
 
+# Under a UTF-8 locale some awks read a file with an invalid byte as having no
+# markers, so a re-run appended a second block.
+repo="$(fresh)"
+printf '# Caf\xe9\n' > "$repo/AGENTS.md"
+LC_ALL=en_US.UTF-8 init "$repo"
+LC_ALL=en_US.UTF-8 init "$repo"
+check "AGENTS.md with an invalid UTF-8 byte: a re-run keeps one block" "1" "$(grep -c '<!-- toolkit:start -->' "$repo/AGENTS.md")"
+
 repo="$(fresh)"
 printf 'Before.\n\n<!-- toolkit:start -->\nold rules\n<!-- toolkit:end -->\n\nAfter.\n' > "$repo/AGENTS.md"
 init "$repo"
