@@ -84,7 +84,7 @@ check "the description says small changes skip the critique" "yes" \
 check "the critique stops after two rounds" "yes" \
   "$(printf '%s' "$critique" | grep -qiF "two rounds" && echo yes || echo no)"
 check "the critique falls back to a headless process without subagents" "yes" \
-  "$(printf '%s' "$critique" | grep -qiF "codex exec" && echo yes || echo no)"
+  "$(printf '%s' "$critique" | grep -qiF "If your agent has no subagents, start a new headless process with the same prompt" && echo yes || echo no)"
 
 # implement runs the Look and Critique steps on a UI change before the PR
 # opens, and hands the screenshots on so nothing captures them twice (#73).

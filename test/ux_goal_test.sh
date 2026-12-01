@@ -43,6 +43,8 @@ check "issues are filed the way ux-crawl files them" "yes" "$(has "$skill" "\`ux
 check "before the attempt, only the start URL and test accounts are read" "yes" \
   "$(has "$skill" "only the start URL and test accounts")"
 check "a guessed URL is not both a workaround and a failure" "no" "$(has "$skill" "a guessed link")"
+check "a guessed URL is a give-up (Failed), not a workaround" "yes" \
+  "$(section "$skill" "Give-up rule" | grep -qiF "typing a URL it guessed" && echo yes || echo no)"
 check "the output folder is chosen when framing the goal" "yes" \
   "$(section "$skill" "1. Frame" | grep -qiF "output folder" && echo yes || echo no)"
 check "the attempter is told where to save screenshots" "yes" \
