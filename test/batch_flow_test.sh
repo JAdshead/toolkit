@@ -39,6 +39,9 @@ check "a run-watched kill is reported as a hang, not a test failure" "yes" "$(ha
 # Base drift before merge.
 check "ship-pr checks base drift before merging old CI" "yes" "$(has "$ship" "base drift")"
 check "ship-pr merges the base into a scratch worktree" "yes" "$(has "$ship" "merge --no-edit origin/<base>")"
+# An isolated session refuses git next to $(…), so the base is typed in.
+check "ship-pr fetches the base it typed in, not one captured with \$(gh" "yes|no" \
+  "$(has "$ship" "\`git fetch origin <base>\`")|$(has "$ship" "base=\$(gh")"
 check "ship-pr runs the project's fast affected-tests command" "yes" "$(has "$ship" "fast affected-tests command")"
 check "ship-pr can rerun CI on the current base without moving the head" "yes" "$(has "$ship" "closing and reopening the PR")"
 check "a reopen counts as a rerun only for checks started after it" "yes" "$(has "$ship" "startedAt")"
