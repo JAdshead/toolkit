@@ -49,7 +49,12 @@ check "it keeps worktrees a live session is using" "yes" "$(has "$skill" "live s
 check "it lists sessions when it can" "yes" "$(has "$skill" "list sessions")"
 check "otherwise it keeps worktrees changed in the last hour" "yes" "$(has "$skill" "-mmin -60")"
 check "a lock held by a running process keeps the worktree" "yes" "$(has "$skill" "locked")"
-check "it keeps branches with commits on no remote" "yes" "$(has "$skill" "on no remote")"
+# Step 3 deletes nothing step 2 did not prove merged, and a squash-merged
+# branch always has commits on no remote, so that check only informs.
+step3fs="$(awk '/^## 3\. Keep/{on=1; next} /^## /{on=0} on' "$skill")"
+step4fs="$(awk '/^## 4\. Confirm/{on=1; next} /^## /{on=0} on' "$skill")"
+check "commits on no remote are reported, not a keep rule that keeps nothing" "no|yes" \
+  "$(says "$step3fs" "on no remote")|$(says "$step4fs" "commits on no remote")"
 check "it keeps a branch an open PR is based on" "yes" "$(has "$skill" "gh pr list --base <branch> --state open")"
 check "only worktrees this session made skip the live-session checks" "yes" "$(has "$skill" "worktrees this session made, itself or through subagents that have finished")"
 check "a subagent leaves it to its parent" "yes" "$(has "$skill" "a subagent leaves it to its parent")"

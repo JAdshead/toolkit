@@ -35,13 +35,12 @@ These stay, whatever step 2 found. Say why for each.
 - **The worktree this session is running in, and its branch** (`git rev-parse --show-toplevel` from your working directory), and the main checkout, which is never removed.
 - **A worktree with uncommitted or untracked changes**: `git -C <path> status --porcelain` prints anything.
 - **A worktree a live session may be using.** Keep any worktree a running session works in, if your agent can list sessions; any worktree `locked` by a process that is still running (`ps -p <pid>` from the lock reason); and any with a file changed in the last hour (`find <path> -mmin -60 -print -quit` prints a path), saying that is why, since a session's scratch worktrees don't show in a session list. The one exception: worktrees this session made, itself or through subagents that have finished, are not in use by anyone else, whatever their lock or age.
-- **A branch with commits on no remote** (`git -C <repo> log <branch> --not --remotes --oneline` prints anything), unless step 2 proved it merged: a squash merge leaves the branch's own commits on no remote, and the merged PR or the tree check is what shows they are safe.
 - **A branch an open PR is based on** (`gh pr list --base <branch> --state open` lists one): deleting it would close or retarget that PR.
 - **The default branch itself**, and any branch checked out in a worktree that stays.
 
 ## 4. Confirm
 
-Show one list: what goes (each branch and worktree, with the check that proved it merged), what stays and why, and what needs a decision. When the user is present, ask for one confirmation before removing anything. **Unattended**, remove only what step 2 proved merged and step 3 did not keep, and report the rest.
+Show one list: what goes (each branch and worktree, with the check that proved it merged), what stays and why, and what needs a decision. For each branch that stays or needs a decision, say whether it has commits on no remote (`git -C <repo> log <branch> --not --remotes --oneline` prints anything): that work exists only here. When the user is present, ask for one confirmation before removing anything. **Unattended**, remove only what step 2 proved merged and step 3 did not keep, and report the rest.
 
 ## 5. Remove
 
