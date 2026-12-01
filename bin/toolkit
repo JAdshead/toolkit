@@ -138,9 +138,10 @@ init_import() {
   fi
 }
 
-# Print the headings in FILE outside the toolkit block (not in code fences),
+# Print the headings in FILE outside the toolkit block and code fences,
 # indented, or a note if it has other text but no headings. Prints nothing if
-# the block is all there is. The repo may be hostile, so awk reads bytes (some
+# the block is all there is. A ``` fence closes only on ```, a ~~~ fence only
+# on ~~~. The repo may be hostile, so awk reads bytes (some
 # awks fail on invalid UTF-8 otherwise) and jq then reads the text as UTF-8
 # (invalid bytes become U+FFFD) and drops every Unicode control (Cc: C0, DEL,
 # C1) and format (Cf, e.g. bidi overrides) character; other non-ASCII text is
@@ -151,8 +152,8 @@ outside_headings() {
     k == start { inblock = 1; next }
     k == end { inblock = 0; next }
     inblock || k == "" { next }
-    k ~ /^(```|~~~)/ { fence = !fence; other = 1; next }
-    !fence && k ~ /^#+([ \t]|$)/ { print "  " k; n++; next }
+    k ~ /^(```|~~~)/ { f = substr(k, 1, 3); if (fence == "") fence = f; else if (f == fence) fence = ""; other = 1; next }
+    fence == "" && k ~ /^#+([ \t]|$)/ { print "  " k; n++; next }
     { other = 1 }
     END { if (!n && other) print "  (text with no headings)" }
   ' "$1" | jq -Rr 'gsub("[\\p{Cc}\\p{Cf}]"; "")'
