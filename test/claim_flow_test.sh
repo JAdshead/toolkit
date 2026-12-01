@@ -23,6 +23,7 @@ has() { if [ -f "$1" ] && grep -qiF -- "$2" "$1"; then echo yes; else echo no; f
 anywhere() { if grep -rqiF -- "$1" "$root/skills" "$root/shared" "$root/README.md"; then echo yes; else echo no; fi; }
 
 tracking="$root/shared/issue-tracking.md"
+implement="$root/skills/implement/SKILL.md"
 
 # Status names that can't be quoted safely in the commands.
 # shellcheck disable=SC2016 # the backticks are literal Markdown
@@ -37,6 +38,7 @@ check "an issue already in progress with no holder is not claimed" "yes" "$(has 
 check "an issue not in Ready needs the user's yes" "yes" "$(has "$tracking" "if it isn't in Ready, ask the user")"
 check "Make ready only on the user's say-so" "yes" "$(has "$tracking" "Make ready** only on the user's say-so")"
 check "a crashed run's claim is released only on the user's say-so" "yes" "$(has "$tracking" "release them only on their say-so")"
+check "implement leaves the hold check to the shared rule" "no" "$(has "$implement" "If someone else holds it")"
 
 # Words that no longer fit.
 check "the removed Claims: agent form doesn't come back" "no" "$(anywhere "Claims: agent")"
