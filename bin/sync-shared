@@ -7,7 +7,8 @@
 # With --check, change nothing and fail if any copy is missing, differs
 # from shared/ (content or executable bit) or is stale.
 # Fails when shared/ holds no files, since then nothing was checked, and
-# refuses to touch a copy in a symlinked folder or that is itself a symlink.
+# refuses to touch a copy in a symlinked folder or that is itself a symlink
+# or a folder.
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
@@ -45,14 +46,22 @@ uses() {
   echo "$found"
 }
 
+# Each skill folder and the paths it uses, worked out once.
+dirs=()
+uses_of=()
+for skill in "$root"/skills/*/SKILL.md; do
+  dirs+=("$(dirname "$skill")")
+  uses_of+=("$(uses "$(dirname "$skill")")")
+done
+
 for src in "$root"/shared/*; do
   [ -f "$src" ] || continue
   count=$((count + 1))
   file="$(basename "$src")"
   used=0
-  for skill in "$root"/skills/*/SKILL.md; do
-    dir="$(dirname "$skill")"
-    mentioned="$(uses "$dir")"
+  for i in "${!dirs[@]}"; do
+    dir="${dirs[$i]}"
+    mentioned="${uses_of[$i]}"
     for sub in references scripts; do
       dest="$dir/$sub/$file"
       rel="$(basename "$dir")/$sub/$file"
@@ -64,8 +73,8 @@ for src in "$root"/shared/*; do
       else
         continue
       fi
-      if [ -L "$dir/$sub" ] || [ -L "$dest" ]; then
-        echo "FAIL $rel: $sub/ or the copy is a symlink; fix it by hand"
+      if [ -L "$dir/$sub" ] || [ -L "$dest" ] || [ -d "$dest" ]; then
+        echo "FAIL $rel: $sub/ or the copy is a symlink, or the copy is a folder; fix it by hand"
         status=1
       elif [ "$wanted" -eq 1 ]; then
         if cmp -s "$src" "$dest" && { [ -x "$src" ] && [ -x "$dest" ] || { [ ! -x "$src" ] && [ ! -x "$dest" ]; }; }; then
