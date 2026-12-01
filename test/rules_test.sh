@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# The root rules tell agents in a worktree to keep git apart from values
-# computed at run time, which worktree-isolated sessions refuse, and the
-# skills' snippets don't capture git's output.
+# The root rules keep comments to what the code cannot say, and tell agents
+# in a worktree to keep git apart from values computed at run time, which
+# worktree-isolated sessions refuse, and the skills' snippets don't capture
+# git's output.
 # Usage: test/rules_test.sh
 # shellcheck disable=SC2016 # its patterns are literal shell fragments
 set -uo pipefail
@@ -32,6 +33,18 @@ check "the Git in worktrees rule says to run git on its own and type in what it 
   "$(grep -qF 'Run `git -C <worktree> …` on its own, read what it prints, and type that value into the next command.' <<<"$git_rules" && echo yes || echo no)"
 check "the Git in worktrees section comes just before Pull request review" "## Pull request review" \
   "$(awk '/^## /{if (prev == "## Git in worktrees") {print; exit} prev=$0}' "$rules")"
+
+comment_rules="$(awk '/^## Comments/{on=1; next} /^## /{on=0} on' "$rules")"
+check "the Comments rule says to make the code say it" "yes" \
+  "$(grep -qF '**Make the code say it, not a comment.**' <<<"$comment_rules" && echo yes || echo no)"
+check "the Comments rule keeps a comment only for a why the code can't show" "yes" \
+  "$(grep -qF 'Keep a comment only for a why the code can'"'"'t show' <<<"$comment_rules" && echo yes || echo no)"
+check "the Comments rule treats an excusing comment as wrong code" "yes" \
+  "$(grep -qF '**A comment that excuses the code means the code is wrong.**' <<<"$comment_rules" && echo yes || echo no)"
+check "the Comments rule bans TODO, FIXME and HACK notes" "yes" \
+  "$(grep -qF 'No TODO, FIXME, HACK or "temporary" notes' <<<"$comment_rules" && echo yes || echo no)"
+check "the Comments section comes just after Fixes" "## Comments" \
+  "$(awk '/^## /{if (prev == "## Fixes") {print; exit} prev=$0}' "$rules")"
 
 # No skill or shared markdown captures git's output with $(git …), and no
 # shell snippet in it does so with backticks. Each occurrence is its own hit.

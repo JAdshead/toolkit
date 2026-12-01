@@ -21,6 +21,11 @@ Generic defaults for every project. A project's own instructions win where they 
 - **Attack the premise.** When two fixes that share an assumption both fail the same check, write the assumption down and test it before writing another fix on it.
 - **Fix the root cause.** Trace a symptom back to where things first went wrong and fix it there. A guard is a fix only when the state it handles is legitimate.
 
+## Comments
+
+- **Make the code say it, not a comment.** Comments go stale; the code is the truth. First try a clearer name, a smaller function, or a test that pins the behaviour. Keep a comment only for a why the code can't show: an outside constraint, a non-obvious trade-off, a link to the upstream bug you work around. When you change code, fix or delete the comments beside it that no longer hold.
+- **A comment that excuses the code means the code is wrong.** No TODO, FIXME, HACK or "temporary" notes: solve the problem properly now.
+
 ## Review loops
 
 - **Every review loop needs a finite exit.** Stop when a round finds no serious defects and nothing untrue.
