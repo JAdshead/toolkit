@@ -35,14 +35,12 @@ check "the Git in worktrees section comes just before Pull request review" "## P
 
 # No skill or shared markdown captures git's output with $(git …), and no
 # shell snippet in it does so with backticks. Each occurrence is its own hit.
-# ship-pr's fork push is the one exception: its ref name comes from the
-# contributor, so it stays in a variable rather than being typed in.
-fork_push='git push "$(git config branch.pr-<n>.remote)" "HEAD:refs/heads/$ref"'
-captures="$(grep -rnoF --include='*.md' '$(git' "$root/skills" "$root/shared" |
-  grep -vF "$root/skills/ship-pr/SKILL.md:" || true)"
+captures="$(grep -rnoF --include='*.md' '$(git' "$root/skills" "$root/shared" || true)"
 check "no skill or shared markdown captures git output with \$(git" "" "$captures"
-check "ship-pr's fork push is its only \$(git" "1|1" \
-  "$(grep -oF '$(git' "$root/skills/ship-pr/SKILL.md" | wc -l | tr -d ' ')|$(grep -cF "$fork_push" "$root/skills/ship-pr/SKILL.md")"
+# ship-pr's fork push goes to the upstream gh pr checkout set, so neither the
+# fork nor the contributor-chosen ref name is typed into the command.
+check "ship-pr pushes a fork fix to the branch's upstream" "yes" \
+  "$(grep -qF '`git -c push.default=upstream push`' "$root/skills/ship-pr/SKILL.md" && echo yes || echo no)"
 # Nor does any fenced shell snippet put a git command in the same block as
 # a value computed at run time: $(…), backticks, or a while-read or for-in
 # loop. Each such block is one hit, named by its file and opening line.
