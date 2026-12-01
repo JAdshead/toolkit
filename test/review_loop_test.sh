@@ -69,6 +69,11 @@ check "ship-pr says it adds only P3 rounds to the findings file" "yes" "$(has "$
 check "review-pr deletes the loop's files however the loop ends" "yes" "$(has "$review" "when the loop ends, merged or stopped")"
 check "ship-pr deletes the loop's files after the report, however the PR ended" "yes" \
   "$(awk '{t = t $0 "\n"} END{r = index(t, "5. **Report**"); d = index(t, "delete `problem.md` and the findings file, however the PR ended"); print (r && d && r < d) ? "yes" : "no"}' "$ship")"
+check "the review loop never reads FETCH_HEAD, which parallel reviews share" "" \
+  "$(grep -nE "rev-parse FETCH_HEAD|FETCH_HEAD\)" "$review" "$ship" "$address" || true)"
+check "review-pr fetches the PR head into a ref named for the PR" "yes|yes" \
+  "$(has "$review" "git fetch origin \"+pull/<pr>/head:refs/review/pr-<pr>\"")|$(has "$review" "git rev-parse refs/review/pr-<pr>")"
+check "review-pr deletes the PR's review ref when the round ends" "yes" "$(has "$review" "git update-ref -d refs/review/pr-<pr>")"
 check "ship-pr stops on a malformed-owner result" "yes" "$(has "$ship" "NOT YET with the owner output malformed")"
 check "review-pr owns the findings file's lifecycle" "yes" "$(has "$review" "or \`ship-pr\` called you, append them to \`<scratch>/pr-<pr>-findings.md\`, beside")"
 check "ship-pr points to review-pr for the findings file" "yes" "$(has "$ship" "\`review-pr\` keeps them in \`<scratch>/pr-<pr>-findings.md\`")"

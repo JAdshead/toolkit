@@ -37,14 +37,14 @@ Reviewers hand their output to each other through files, never through you: you 
    - Give every reviewer read-only file access and no shell, if your agent can: a subagent type without a shell tool, or a headless CLI with shell tools off. Step 5 gives them everything they need without one. Such a reviewer cannot write its output file, so it replies with its whole output instead; save it as Fresh context says.
    - If your agent can only give reviewers a shell (for example Claude Code's `general-purpose` agent), the no-run line is a prompt instruction, not a restriction. Tell the user that before starting, and let them choose: go ahead on that basis, or stop and rely on CI and their own reading.
 3. Read CI once, as `references/ci-status.md` says. Red: the result is NOT YET (CI red); act on it as Part 4 says. Pending: go on, since reviewers do not need CI's result; Part 3 reads it again before the verdict. In a no-run round, CI is the reviewers' evidence: treat pending as that file says before going on.
-4. Check out the head in a scratch worktree outside the repo (your temp or scratch directory), so reviewers read and run the PR's code and nobody's checkout changes. Fetch the base too, so reviewers can read the project's rules from it. Run each block below as its own call and type in the values earlier ones print: a worktree-isolated session refuses git in a call that also uses `$(…)` or a loop variable. `<base>` is what the first command prints, and `<sha>` (the `sha` this round reviews; everything below is tied to it) is what `git rev-parse FETCH_HEAD` prints:
+4. Check out the head in a scratch worktree outside the repo (your temp or scratch directory), so reviewers read and run the PR's code and nobody's checkout changes. Fetch the base too, so reviewers can read the project's rules from it. Run each block below as its own call and type in the values earlier ones print: a worktree-isolated session refuses git in a call that also uses `$(…)` or a loop variable. `<base>` is what the first command prints, and `<sha>` (the `sha` this round reviews; everything below is tied to it) is what `git rev-parse refs/review/pr-<pr>` prints (a ref named for the PR, not `FETCH_HEAD`, which every checkout shares and a parallel review's fetch can overwrite):
    ```bash
    gh pr view <pr> --json baseRefName -q .baseRefName
    ```
    ```bash
    git fetch origin "<base>"
-   git fetch origin "pull/<pr>/head"
-   git rev-parse FETCH_HEAD
+   git fetch origin "+pull/<pr>/head:refs/review/pr-<pr>"
+   git rev-parse refs/review/pr-<pr>
    ```
    ```bash
    git worktree add --detach "<scratch>/pr-<pr>" "<sha>"
@@ -74,7 +74,7 @@ Reviewers hand their output to each other through files, never through you: you 
    If the caller supplies screenshots of the change (`implement` takes them with `ui-design` for a UI change) whose `head.txt` is `sha`, copy them to `$in/screenshots/`, for the UX lens.
    `$out` is where reviewers write their output. It sits apart from `$in`, so the inputs stay exactly what was fetched, and starts empty, so no reviewer reads an earlier round's output.
    `problem.md` is the problem the PR set out to solve: its linked issues, or its description if it links none. It is written in the first round and reused unchanged in every later round, so the problem stays fixed while the code changes around it. Delete it once the review loop ends.
-   If `checks.txt` shows a failed or cancelled check, the result is NOT YET (CI red), as in step 3. If the head moved, the PR text and CI results may not match `sha`: remove the worktree and both directories and start again at step 3. After two such restarts, tell the user the PR keeps changing and stop. Remove them when the round ends, after Part 4 (`git worktree remove --force "<scratch>/pr-<pr>"`, `rm -rf "$in" "$out"`).
+   If `checks.txt` shows a failed or cancelled check, the result is NOT YET (CI red), as in step 3. If the head moved, the PR text and CI results may not match `sha`: remove the worktree and both directories and start again at step 3. After two such restarts, tell the user the PR keeps changing and stop. Remove them when the round ends, after Part 4 (`git worktree remove --force "<scratch>/pr-<pr>"`, `git update-ref -d refs/review/pr-<pr>`, `rm -rf "$in" "$out"`).
 
 6. **Size the round.** In the first round, or when there is no `<scratch>/pr-<pr>-findings.md` or it has no `## Round <n> at <sha>` heading, run Parts 1 to 3 as written. In a later round, take `<last-sha>` from the findings file's last `## Round <n> at <sha>` heading (Part 4) and size the round by what changed since then, not by the PR: `git -C "<scratch>/pr-<pr>" diff --stat <last-sha> <sha>`. If that diff fails (`<last-sha>` is gone, for example after a force-push), run a full round.
    - **No new commit** (`sha` is `<last-sha>`; only the PR's title or description was fixed): skip Parts 1 and 2 and run only the validator, on the last round's findings from the findings file, under their labels. It checks them against the current PR text and code, and checks the rewritten PR text for new untrue claims (Part 3).
