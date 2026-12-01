@@ -41,7 +41,7 @@ Generic defaults for every project. A project's own instructions win where they 
 
 ## Finishing
 
-- **When a session's last pull request merges, run the `finish-session` skill before reporting done.** It also removes worktrees your subagents made, and keeps the one you are running in.
+- **When a session's last pull request merges, run the `finish-session` skill before reporting done, or, without it, delete the session's merged branches (local and remote) and their worktrees, except the one you are running in, and fast-forward the main checkout if it is clean and on the default branch.** The skill also removes worktrees your subagents made, and keeps the one you are running in.
 
 ## UI
 

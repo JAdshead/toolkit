@@ -112,6 +112,10 @@ check "the Finishing rule names finish-session" "yes" "$(says "$finishing" "run 
 check "the rule says it removes subagent worktrees and keeps the current one" "yes" \
   "$(says "$finishing" "removes worktrees your subagents made, and keeps the one you are running in")"
 
+# toolkit init copies the rules into projects that may not have the skills.
+check "the Finishing rule says what cleanup means without the skill" "yes" \
+  "$(says "$finishing" "or, without it, delete the session's merged branches (local and remote) and their worktrees, except the one you are running in, and fast-forward the main checkout if it is clean and on the default branch")"
+
 check "the README lists finish-session" "yes" "$(has "$root/README.md" "| \`finish-session\` |")"
 
 echo "$passes passed, $failures failed"
