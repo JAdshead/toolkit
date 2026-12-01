@@ -26,13 +26,13 @@ A finding that can only be fixed by going beyond `problem.md` goes to the user, 
 
 ## 2. Patch
 
-Spawn one fresh subagent with the findings verbatim, `problem.md`, the PR's worktree, and the project's test rules (in `AGENTS.md` or `CLAUDE.md`: test first, and a test that would still pass with the fix deleted is broken; when no good test can reach the behaviour, a named exception with a repeatable check seen failing before the fix). Tell it:
+Spawn one fresh subagent, on the session model, with the findings verbatim, `problem.md`, the PR's worktree, and the project's test rules (in `AGENTS.md` or `CLAUDE.md`: test first, and a test that would still pass with the fix deleted is broken; when no good test can reach the behaviour, a named exception with a repeatable check seen failing before the fix). Tell it:
 
 > Make the smallest change that fixes these findings and still solves `problem.md`. Delete code rather than add guards where you can. Write a failing test first; for a bug, it reproduces the bug. When no good test can reach the behaviour, follow the project's test rules for an exception. Only a change with no behaviour (docs, comments, formatting, plain config) skips the test, and the commit says so. Commit with a message that says what changed.
 
 ## 3. Re-solve
 
-Create a worktree on a new branch from the point the PR branched off, so the result replaces only the PR's own changes: run `git merge-base origin/<base> <pr-branch>` on its own, then `git worktree add -b <pr-branch>-resolve <scratch>/resolve-<pr> <merge-base>` with the commit it printed. Spawn one fresh subagent with `problem.md`, the confirmed findings from this and every earlier round, that worktree and the project's test rules. Never give it the old diff, the PR branch or the PR's worktree. Tell it:
+Create a worktree on a new branch from the point the PR branched off, so the result replaces only the PR's own changes: run `git merge-base origin/<base> <pr-branch>` on its own, then `git worktree add -b <pr-branch>-resolve <scratch>/resolve-<pr> <merge-base>` with the commit it printed. Spawn one fresh subagent, on the session model, with `problem.md`, the confirmed findings from this and every earlier round, that worktree and the project's test rules. Never give it the old diff, the PR branch or the PR's worktree. Tell it:
 
 > Solve `problem.md` from this base, test-first, with the least code that solves it. These findings were raised against an earlier attempt; your solution must not have them. Commit with a message that says what changed.
 

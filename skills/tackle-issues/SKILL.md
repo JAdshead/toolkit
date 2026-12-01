@@ -125,7 +125,7 @@ Below, `<worktree>` is that group's worktree, `$HOME/.worktrees/<repo>/issues/<g
 
 ## Phase 4: Implement (per group)
 
-For each issue in the group, in order, spawn an **implementation subagent** (template in `references/subagent-templates.md`). It works only inside the group's worktree, writes a failing test first (or a named exception's failing check), implements, runs the fast check command and its own tests, checks the real thing, and commits.
+For each issue in the group, in order, spawn an **implementation subagent** on the session model (template in `references/subagent-templates.md`). It works only inside the group's worktree, writes a failing test first (or a named exception's failing check), implements, runs the fast check command and its own tests, checks the real thing, and commits.
 
 **After every subagent returns, verify its work yourself:**
 
@@ -158,7 +158,7 @@ Severities are the lens brief's: **P1**, **P2** and **UNTRUE** (a comment, doc, 
 - never file P3s as an issue. The only issue this loop files is for an ELSEWHERE finding that the `validate-issues` skill marks FILE: validate them all now, draft an issue for each that passes, and file it only on the Phase 6 go-ahead;
 - do not keep iterating on P3s.
 
-**Fix rounds.** If any P1/P2 or untrue finding remains: show the findings grouped by reviewer, spawn a **fix subagent** with only those findings, verify its commits as in Phase 4, then re-run only the reviewers that raised them. Before each fix round, check for a shared root cause: if several findings come from one mistake, fix the cause, not each symptom.
+**Fix rounds.** If any P1/P2 or untrue finding remains: show the findings grouped by reviewer, spawn a **fix subagent** on the session model with only those findings, verify its commits as in Phase 4, then re-run only the reviewers that raised them. Before each fix round, check for a shared root cause: if several findings come from one mistake, fix the cause, not each symptom.
 
 **Cap.** After 3 fix rounds with P1/P2 findings still open, stop and ask the user: keep going, push with the known issues listed in the PR, or abandon the group. Escalate immediately on any critical security finding.
 
@@ -177,7 +177,7 @@ Severities are the lens brief's: **P1**, **P2** and **UNTRUE** (a comment, doc, 
 
 Once the PR is open, hand off to the `review-pr` skill now, for the merge decision, and give it the Phase 5 lens reports in `<scratch>/<group-slug>-lens/`: those whose `Reviewed:` line is the PR's head stand in for its lens reviews. If the go-ahead included shipping, run `ship-pr` on the PR instead, with the same lens reports for its first review; it reviews, fixes, and merges on MERGE, green CI and, for a UI PR, the owner's visual sign-off. `review-pr` and `ship-pr` read CI when they need it, as `references/ci-status.md` says. Any push the go-ahead did not cover needs the user's go-ahead again.
 
-On red CI (unless the host handles CI failures, as that file says), spawn a **CI analysis subagent** to read `gh run view <id> --log-failed` and separate real failures from environmental or flaky ones. Real failures: ask the user, then fix, verify, push (with confirmation). Environmental: report, do not "fix" code for them. Stop after 3 attempts and leave the PR open with a summary.
+On red CI (unless the host handles CI failures, as that file says), spawn a **CI analysis subagent**, on the lighter model (in Claude Code, `model: "sonnet"`; see `references/subagent-models.md`), to read `gh run view <id> --log-failed` and separate real failures from environmental or flaky ones. Real failures: ask the user, then fix, verify, push (with confirmation). Environmental: report, do not "fix" code for them. Stop after 3 attempts and leave the PR open with a summary.
 
 **Never merge** unless the user's go-ahead for that PR included shipping it, or they explicitly ask you to.
 

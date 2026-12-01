@@ -23,7 +23,7 @@ Parse these from the user's request or command arguments:
 
 ## Execution model
 
-Each category is analyzed independently. If your agent can spawn parallel subagents, give each category its own subagent with the scope, detected stack and the category's checklist from `references/categories.md`, and have each return the JSON format below. Otherwise run the categories sequentially, one at a time, to stay inside context limits.
+Each category is analyzed independently. If your agent can spawn parallel subagents, give each category its own subagent, on the lighter model (in Claude Code, `model: "sonnet"`; see `references/subagent-models.md`), with the scope, detected stack and the category's checklist from `references/categories.md`, and have each return the JSON format below. Otherwise run the categories sequentially, one at a time, to stay inside context limits.
 
 A full six category sequential run takes roughly 15 to 30 minutes on a mid-sized codebase. For faster results, suggest `--categories` or a narrower scope.
 

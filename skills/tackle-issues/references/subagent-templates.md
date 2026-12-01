@@ -2,7 +2,7 @@
 
 Prompts for the non-reviewer subagents: implementation, fix and CI analysis, plus verify-command detection, worktree setup and the PR body.
 
-If your agent has no subagents, follow the same prompt yourself, one step at a time. Model choice is up to you: use a strong model for implementation and fixes; a lighter one is fine for CI log parsing.
+If your agent has no subagents, follow the same prompt yourself, one step at a time. Implementation and fix subagents run on the session model, CI analysis on the lighter one, as `subagent-models.md` says.
 
 ## Detecting the verify command
 

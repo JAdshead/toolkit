@@ -47,8 +47,13 @@ check "the output folder is chosen when framing the goal" "yes" \
   "$(section "$skill" "1. Frame" | grep -qiF "output folder" && echo yes || echo no)"
 check "the attempter is told where to save screenshots" "yes" \
   "$(section "$skill" "2. Attempt" | grep -qiF "output folder" && echo yes || echo no)"
-check "the report has a Date line" "yes" "$(has "$skill" "**Date**: YYYY-MM-DD")"
-check "the report has an App line" "yes" "$(has "$skill" "**App**:")"
+report="$(section "$skill" "5. Report")"
+check "the report has a Date line" "yes" "$(printf '%s' "$report" | grep -qF "**Date**: YYYY-MM-DD" && echo yes || echo no)"
+check "the report has an App line" "yes" "$(printf '%s' "$report" | grep -qF "**App**:" && echo yes || echo no)"
+check "the output folder is named" "yes" \
+  "$(section "$skill" "1. Frame" | grep -qF "ux-goal/<goal-slug>/" && echo yes || echo no)"
+check "the attempter keeps real credentials and personal data out of screenshots" "yes" \
+  "$(section "$skill" "2. Attempt" | grep -qiF "keep real credentials and personal data out of screenshots" && echo yes || echo no)"
 
 check "ux-crawl points goal-judging runs to ux-goal" "yes" "$(has "$root/skills/ux-crawl/SKILL.md" "\`ux-goal\` skill")"
 check "the README lists ux-goal" "yes" "$(has "$root/README.md" "| \`ux-goal\` |")"
