@@ -29,17 +29,20 @@ If you still cannot tell, ask the user once rather than guess. Use its parallel 
 
 ## Worktree setup
 
+Run each block as its own call and type in the values earlier ones print: a worktree-isolated session refuses git in a call that also uses `$(…)` or a loop variable. `<repo>` is the last part of the path `git rev-parse --show-toplevel` prints.
+
 ```bash
 git fetch origin
-REPO=$(basename "$(git rev-parse --show-toplevel)")
-BRANCH="issues/<group-slug>"
-WT="$HOME/.worktrees/$REPO/$BRANCH"
-mkdir -p "$(dirname "$WT")"
+git rev-parse --show-toplevel
+```
 
-[ -d "$WT" ] && echo "worktree exists"                                  # ask: resume or recreate
-git show-ref --verify --quiet "refs/heads/$BRANCH" && echo "branch exists"  # ask: resume or recreate
+```bash
+mkdir -p "$HOME/.worktrees/<repo>/issues"
 
-git worktree add "$WT" -b "$BRANCH" origin/<default-branch>
+[ -d "$HOME/.worktrees/<repo>/issues/<group-slug>" ] && echo "worktree exists"           # ask: resume or recreate
+git show-ref --verify --quiet "refs/heads/issues/<group-slug>" && echo "branch exists"  # ask: resume or recreate
+
+git worktree add "$HOME/.worktrees/<repo>/issues/<group-slug>" -b "issues/<group-slug>" origin/<default-branch>
 ```
 
 A fresh worktree often needs setup the main checkout already has: dependency install, generated or compiled assets, environment files, a database. Follow the project's setup docs. When several worktrees run tests at once, give each its own test database or port if the project's test setup allows it; shared test databases are a common source of phantom failures.
@@ -51,7 +54,7 @@ Run tests in the foreground, not as background jobs, so the subagent sees the re
 One per issue, run in order within a group.
 
 ```
-Implement GitHub issue #<n> in the worktree at <WT>.
+Implement GitHub issue #<n> in the worktree at <worktree>.
 
 Title: <title>
 Labels: <labels>
@@ -74,7 +77,7 @@ Steps:
 7. Commit in the worktree using the project's commit style, referencing #<n>.
 
 Do NOT:
-- edit files outside this issue's scope, or outside <WT>;
+- edit files outside this issue's scope, or outside <worktree>;
 - add unrelated refactors, dependencies, migrations or config changes the issue does not need;
 - push, open PRs, or comment on issues;
 - report PASS without having run the check command and your tests.
@@ -94,7 +97,7 @@ After it returns, the orchestrator checks `git status`, `git log origin/<default
 Used after a review round or a real CI failure. A `review-pr` NOT YET goes to `address-review` instead.
 
 ```
-Fix the following findings in the worktree at <WT>.
+Fix the following findings in the worktree at <worktree>.
 
 Check command: <FAST_CMD>
 Project rules: <conventions summary>
@@ -179,16 +182,23 @@ Add whatever attribution footer your agent or the project requires.
 
 ## Resume detection
 
+List the worktrees and their branches; the ones under `~/.worktrees/<repo>/issues/` are this skill's:
+
 ```bash
-REPO=$(basename "$(git rev-parse --show-toplevel)")
-for wt in "$HOME/.worktrees/$REPO"/issues/*; do
-  [ -d "$wt" ] || continue
-  branch=$(git -C "$wt" branch --show-current)
-  ahead=$(git -C "$wt" rev-list --count origin/<default-branch>..HEAD)
-  pr=$(gh pr list --head "$branch" --json url --jq '.[0].url')
-  echo "$wt  branch=$branch  commits=$ahead  pr=${pr:-none}"
-done
+git worktree list
 ```
+
+Then, for each of those, one call per command, with the worktree and branch typed in:
+
+```bash
+git -C "<worktree>" rev-list --count origin/<default-branch>..HEAD
+```
+
+```bash
+gh pr list --head "<branch>" --json url --jq '.[0].url'
+```
+
+The first prints the commits it has; the second its PR, or nothing if it has none.
 
 Then run the mode's List my claims operation from `issue-tracking.md`.
 
