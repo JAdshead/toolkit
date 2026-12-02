@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
-# The root rules keep comments to what the code cannot say, ask for terse
-# fact-only reports, and tell agents
-# in a worktree to keep git apart from values computed at run time, which
-# worktree-isolated sessions refuse, and the skills' snippets don't capture
-# git's output.
+# The root rules keep comments to what the code cannot say, ask for short
+# reports with just enough context, and tell agents in a worktree to keep
+# git apart from values computed at run time, which worktree-isolated
+# sessions refuse, and the skills' snippets don't capture git's output.
 # Usage: test/rules_test.sh
 # shellcheck disable=SC2016 # its patterns are literal shell fragments
 set -uo pipefail
