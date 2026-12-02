@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# The root rules keep comments to what the code cannot say, and tell agents
+# The root rules keep comments to what the code cannot say, ask for terse
+# fact-only reports, and tell agents
 # in a worktree to keep git apart from values computed at run time, which
 # worktree-isolated sessions refuse, and the skills' snippets don't capture
 # git's output.
@@ -45,6 +46,14 @@ check "the Comments rule bans TODO, FIXME and HACK notes" "yes" \
   "$(grep -qF 'No TODO, FIXME, HACK or "temporary" notes' <<<"$comment_rules" && echo yes || echo no)"
 check "the Comments section comes just after Fixes" "## Comments" \
   "$(awk '/^## /{if (prev == "## Fixes") {print; exit} prev=$0}' "$rules")"
+
+comm_rules="$(awk '/^## Communication/{on=1; next} /^## /{on=0} on' "$rules")"
+check "the Communication rule says to report short with just enough context" "yes" \
+  "$(grep -qF '**Report short, with just enough context.**' <<<"$comm_rules" && echo yes || echo no)"
+check "the Communication rule opens a report with what it is about" "yes" \
+  "$(grep -qF 'open each report with one line' <<<"$comm_rules" && echo yes || echo no)"
+check "the Communication rule drops grammar and filler" "yes" \
+  "$(grep -qF 'Grammar optional' <<<"$comm_rules" && echo yes || echo no)"
 
 # No skill or shared markdown captures git's output with $(git …), and no
 # shell snippet in it does so with backticks. Each occurrence is its own hit.

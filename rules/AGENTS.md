@@ -60,3 +60,4 @@ Generic defaults for every project. A project's own instructions win where they 
 ## Communication
 
 - **Show plans and decisions, don't write them.** Whenever you present a plan, compare options, or need the user to decide or approve, use the `visual-plan` skill: shape first, one decision at a time, clickable choices, and a quick quiz before approving a plan.
+- **Report short, with just enough context.** The user juggles several sessions: open each report with one line saying what it is about and where it stands, then only the key facts (what changed, what failed, what needs the user). Grammar optional: short fragments, one fact per line. No preamble, filler, or restating the question.
