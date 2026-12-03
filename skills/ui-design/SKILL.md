@@ -30,7 +30,7 @@ Screenshot each state at 1280 and 375 px wide (the browser or Playwright tooling
 
 ## 5. Critique
 
-Spawn a fresh subagent: no fork, no code, nothing of your reasoning. If your agent has no subagents, start a new headless process with the same prompt (for example `codex exec` or `gemini -p`) in an empty directory outside the repo. Give it the screenshots (as absolute file paths, so a headless process can open them), `DESIGN.md`, this skill's Banned defaults section verbatim, the path to `references/refinement.md`, and who the user is and what the screen is for. Ask it to list what looks generic, broken or off-brand, any banned default it sees, and any refinement rule broken (by its number), each marked serious or minor.
+Spawn a fresh subagent: no fork, no code, nothing of your reasoning. If your agent has no subagents, start a new headless process with the same prompt (for example `codex exec` or `gemini -p`) in an empty directory outside the repo. Give it the screenshots (as absolute file paths, so a headless process can open them), `DESIGN.md`, this skill's Banned defaults section verbatim, the absolute path to `references/refinement.md` (for the same reason), and who the user is and what the screen is for. Ask it to list what looks generic, broken or off-brand, any banned default it sees, and any refinement rule broken (by its number), each marked serious or minor.
 
 Fix the serious problems and take new screenshots. Stop when a round finds nothing serious, or after two rounds; hand the remaining minor findings to the user.
 

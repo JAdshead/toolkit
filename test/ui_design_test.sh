@@ -131,8 +131,8 @@ check "the build step applies the refinement rules" "yes" \
   "$(section "$skill" "3." | grep -qF "references/refinement.md" && echo yes || echo no)"
 check "the look step checks screenshots against the refinement rules" "yes" \
   "$(printf '%s' "$look" | grep -qF "references/refinement.md" && echo yes || echo no)"
-check "the critic is given the refinement rules" "yes" \
-  "$(printf '%s' "$critique" | grep -qF "references/refinement.md" && echo yes || echo no)"
+check "the critic is given the refinement rules as an absolute path, like the screenshots" "yes" \
+  "$(printf '%s' "$critique" | grep -qF "the absolute path to \`references/refinement.md\`" && echo yes || echo no)"
 check "the refinement rules never override DESIGN.md" "yes" "$(has "$rules" "\`DESIGN.md\` wins")"
 check "the refinement rules add no tokens of their own" "yes" "$(has "$rules" "never a reason to add a colour, font, size or shadow")"
 check "the refinement rules run in a fixed order, hierarchy first" "yes" \
