@@ -1,6 +1,6 @@
 # Design
 
-The source of truth for how this project's UI looks. Agents follow it; the `ui-design` skill keeps it current.
+The source of truth for how this project's UI looks. Agents follow it; the `ui-design` skill keeps it current. Every value on a screen comes from the systems below, so inline styles and one-off values need a reason these systems can't cover.
 
 ## Users and purpose
 

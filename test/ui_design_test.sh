@@ -123,5 +123,40 @@ check "the README says implement runs ui-design on a UI change" "yes" \
 
 check "the README lists the skill" "yes" "$(has "$root/README.md" "| \`ui-design\` |")"
 
+# Refinement rules: one reference the builder, the look step and the critic
+# all use, which never overrides the project's DESIGN.md.
+rules="$root/skills/ui-design/references/refinement.md"
+check "the skill ships refinement rules" "yes" "$([ -f "$rules" ] && echo yes || echo no)"
+check "the build step applies the refinement rules" "yes" \
+  "$(section "$skill" "3." | grep -qF "references/refinement.md" && echo yes || echo no)"
+check "the look step checks screenshots against the refinement rules" "yes" \
+  "$(printf '%s' "$look" | grep -qF "references/refinement.md" && echo yes || echo no)"
+check "the critic is given the refinement rules as an absolute path, like the screenshots" "yes" \
+  "$(printf '%s' "$critique" | grep -qF "the absolute path to \`references/refinement.md\`" && echo yes || echo no)"
+check "the refinement rules never override DESIGN.md" "yes" "$(has "$rules" "\`DESIGN.md\` wins")"
+check "the refinement rules add no tokens of their own" "yes" "$(has "$rules" "never a reason to add a colour, font, size or shadow")"
+check "the refinement rules run in a fixed order: systems, then hierarchy" "Systems|Hierarchy" \
+  "$(grep -E '^## [0-9]+\. ' "$rules" 2>/dev/null | head -2 | sed -E 's/^## [0-9]+\. //' | paste -sd '|' -)"
+check "the refinement rules call inline styles and one-off values a smell" "yes" \
+  "$(has "$rules" "Inline styles and one-off values are a smell")"
+check "the refinement rules send many breaches back to the system" "yes" \
+  "$(has "$rules" "Many breaches mean the system needs work")"
+# Run the documented S4 count on a sample view: a value behind a breakpoint or
+# state prefix is the same one-off and must count with the bare one.
+count_cmd="$(awk '/^# S4:/ { on = 1; next } on && !/^#/ { print; exit }' "$rules" 2>/dev/null)"
+mkdir -p "$work/views"
+printf '%s\n' '<p class="text-[10px] md:text-[10px] hover:text-[10px] p-[13px]">x</p>' > "$work/views/sample.html.erb"
+top=""
+[ -n "$count_cmd" ] && top="$(cd "$work" && bash -c "${count_cmd//app\/views/views}" 2>/dev/null | head -1 | tr -s ' ' | sed 's/^ //')"
+check "the refinement checks count repeated one-off values, prefixes and all" "3 text-[10px]" "$top"
+check "the build step names every refinement section, systems first" "yes" \
+  "$(section "$skill" "3." | grep -qF "(systems, hierarchy, spacing, type, colour, depth, images, finishing)" && echo yes || echo no)"
+check "the design source step fixes a missing or thin system before polishing screens" "yes" \
+  "$(section "$skill" "1." | grep -qF "fix \`DESIGN.md\` first" && echo yes || echo no)"
+check "the template says every value comes from its systems" "yes" \
+  "$(has "$template" "inline styles and one-off values")"
+check "the README says ui-design refines against its rules" "yes" \
+  "$(grep -F "| \`ui-design\` |" "$root/README.md" | grep -qiF "refinement rules" && echo yes || echo no)"
+
 echo "$passes passed, $failures failed"
 [ "$failures" -eq 0 ]
