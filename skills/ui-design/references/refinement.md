@@ -291,11 +291,12 @@ grep -rnE 'text-\[[0-9.]+(px|rem|em)\]' app/views
 # L2: spacing off the scale
 grep -rnE '\b(p|px|py|pt|pb|pl|pr|m|mx|my|mt|mb|ml|mr|gap|space-[xy])-\[[0-9.]+(px|rem)\]' app/views
 
-# C1: raw hex in views, outside emails
-grep -rnE '#[0-9A-Fa-f]{6}\b' app/views | grep -v mailer
+# C1: raw hex in views, outside emails. A hex value never follows a letter,
+# digit or arrow, which keeps out Stimulus actions such as list#add.
+grep -rnE '(^|[^[:alnum:]_>-])#([0-9A-Fa-f]{3}){1,2}\b' app/views | grep -v mailer
 
-# C2: text faded with opacity
-grep -rnE '\btext-[a-z-]+/[0-9]+\b' app/views
+# C2: text faded with opacity, on any colour, or the opacity utility
+grep -rnE '\btext-[a-z0-9-]+/[0-9]+\b|\bopacity-[0-9]{1,2}\b' app/views
 
 # H2: weights below regular
 grep -rnE '\bfont-(thin|extralight|light)\b' app/views

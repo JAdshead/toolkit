@@ -149,6 +149,19 @@ printf '%s\n' '<p class="text-[10px] md:text-[10px] hover:text-[10px] p-[13px]">
 top=""
 [ -n "$count_cmd" ] && top="$(cd "$work" && bash -c "${count_cmd//app\/views/views}" 2>/dev/null | head -1 | tr -s ' ' | sed 's/^ //')"
 check "the refinement checks count repeated one-off values, prefixes and all" "3 text-[10px]" "$top"
+# Run the documented C1 and C2 checks on a sample view: each line holds one
+# breach the check must catch.
+doc_cmd() { awk -v h="# $1:" 'index($0, h) == 1 { on = 1; next } on && !/^#/ { print; exit }' "$rules" 2>/dev/null; }
+hits() {
+  local cmd; cmd="$(doc_cmd "$1")"
+  [ -n "$cmd" ] || return 0
+  (cd "$work" && bash -c "${cmd//app\/views/$2}" 2>/dev/null | wc -l | tr -d ' ')
+}
+mkdir -p "$work/hex" "$work/faded"
+printf '%s\n' '<p class="bg-[#fff]">x</p>' '<p class="text-[#1a2b3c]">x</p>' '<button data-action="click->list#add">x</button>' > "$work/hex/sample.html.erb"
+printf '%s\n' '<p class="text-white/70">x</p>' '<p class="text-gray-500/60">x</p>' '<p class="opacity-60">x</p>' > "$work/faded/sample.html.erb"
+check "the raw hex check catches 3- and 6-digit hex, not a Stimulus action" "2" "$(hits C1 hex)"
+check "the faded text check catches named and numbered colours and opacity" "3" "$(hits C2 faded)"
 check "the build step names every refinement section, systems first" "yes" \
   "$(section "$skill" "3." | grep -qF "(systems, hierarchy, spacing, type, colour, depth, images, finishing)" && echo yes || echo no)"
 check "the design source step fixes a missing or thin system before polishing screens" "yes" \
