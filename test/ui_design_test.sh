@@ -135,8 +135,17 @@ check "the critic is given the refinement rules as an absolute path, like the sc
   "$(printf '%s' "$critique" | grep -qF "the absolute path to \`references/refinement.md\`" && echo yes || echo no)"
 check "the refinement rules never override DESIGN.md" "yes" "$(has "$rules" "\`DESIGN.md\` wins")"
 check "the refinement rules add no tokens of their own" "yes" "$(has "$rules" "never a reason to add a colour, font, size or shadow")"
-check "the refinement rules run in a fixed order, hierarchy first" "yes" \
-  "$(grep -E '^## [0-9]+\. ' "$rules" 2>/dev/null | head -1 | grep -qF "Hierarchy" && echo yes || echo no)"
+check "the refinement rules run in a fixed order: systems, then hierarchy" "Systems|Hierarchy" \
+  "$(grep -E '^## [0-9]+\. ' "$rules" 2>/dev/null | head -2 | sed -E 's/^## [0-9]+\. //' | paste -sd '|' -)"
+check "the refinement rules call inline styles and one-off values a smell" "yes" \
+  "$(has "$rules" "Inline styles and one-off values are a smell")"
+check "the refinement rules send many breaches back to the system" "yes" \
+  "$(has "$rules" "Many breaches mean the system needs work")"
+check "the refinement checks count repeated one-off values" "yes" "$(has "$rules" "uniq -c")"
+check "the design source step fixes a missing or thin system before polishing screens" "yes" \
+  "$(section "$skill" "1." | grep -qF "fix \`DESIGN.md\` first" && echo yes || echo no)"
+check "the template says every value comes from its systems" "yes" \
+  "$(has "$template" "inline styles and one-off values")"
 check "the README says ui-design refines against its rules" "yes" \
   "$(grep -F "| \`ui-design\` |" "$root/README.md" | grep -qiF "refinement rules" && echo yes || echo no)"
 

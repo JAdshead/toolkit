@@ -12,7 +12,7 @@ Never call UI work done without seeing it. Plausible CSS read as code produces g
 
 ## 1. Design source
 
-Follow the project's `DESIGN.md`. If it has none, copy [references/DESIGN.md](references/DESIGN.md) to the repo root and fill it in with the user before building.
+Follow the project's `DESIGN.md`. If it has none, copy [references/DESIGN.md](references/DESIGN.md) to the repo root and fill it in with the user before building. Every value on a screen comes from its systems: its scales, tokens and components. If the Systems checks in [references/refinement.md](references/refinement.md) find many one-off values, or the same one repeated, the system is missing a step or doesn't exist: fix `DESIGN.md` first, with the user, then move the screens onto it.
 
 For a small change inside an existing look (a spacing, colour or copy fix), with or without a `DESIGN.md`, skip this step and the critique (step 5); still screenshot it (step 4).
 
