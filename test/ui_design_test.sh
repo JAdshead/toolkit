@@ -141,7 +141,16 @@ check "the refinement rules call inline styles and one-off values a smell" "yes"
   "$(has "$rules" "Inline styles and one-off values are a smell")"
 check "the refinement rules send many breaches back to the system" "yes" \
   "$(has "$rules" "Many breaches mean the system needs work")"
-check "the refinement checks count repeated one-off values" "yes" "$(has "$rules" "uniq -c")"
+# Run the documented S4 count on a sample view: a value behind a breakpoint or
+# state prefix is the same one-off and must count with the bare one.
+count_cmd="$(awk '/^# S4:/ { on = 1; next } on && !/^#/ { print; exit }' "$rules" 2>/dev/null)"
+mkdir -p "$work/views"
+printf '%s\n' '<p class="text-[10px] md:text-[10px] hover:text-[10px] p-[13px]">x</p>' > "$work/views/sample.html.erb"
+top=""
+[ -n "$count_cmd" ] && top="$(cd "$work" && bash -c "${count_cmd//app\/views/views}" 2>/dev/null | head -1 | tr -s ' ' | sed 's/^ //')"
+check "the refinement checks count repeated one-off values, prefixes and all" "3 text-[10px]" "$top"
+check "the build step names every refinement section, systems first" "yes" \
+  "$(section "$skill" "3." | grep -qF "(systems, hierarchy, spacing, type, colour, depth, images, finishing)" && echo yes || echo no)"
 check "the design source step fixes a missing or thin system before polishing screens" "yes" \
   "$(section "$skill" "1." | grep -qF "fix \`DESIGN.md\` first" && echo yes || echo no)"
 check "the template says every value comes from its systems" "yes" \

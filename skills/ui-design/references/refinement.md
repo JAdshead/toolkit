@@ -274,9 +274,10 @@ judge the system (S4), and on the files you touched after it. A hit isn't
 automatically wrong, but each one needs a reason (S2).
 
 ```bash
-# S4: the most repeated one-off values. Each one near the top is likely a
-# step the system is missing.
-grep -rhoE '\b[a-z0-9:-]+-\[[^]]+\]' app/views | sort | uniq -c | sort -rn | head -20
+# S4: the most repeated one-off values, counted without breakpoint or state
+# prefixes (md:, hover:). Each one near the top is likely a step the system
+# is missing.
+grep -rhoE '\b[a-z0-9-]+-\[[^]]+\]' app/views | sort | uniq -c | sort -rn | head -20
 
 # S2: inline styles, outside emails
 grep -rnE 'style="' app/views | grep -v mailer

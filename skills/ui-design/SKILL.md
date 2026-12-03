@@ -22,7 +22,7 @@ For a new look or a restyle, propose two or three genuinely different directions
 
 ## 3. Build
 
-Build one screen at a time. Give it every state: empty, loading, error, long text, many items. Apply [references/refinement.md](references/refinement.md) (hierarchy, spacing, type, colour, depth, images, finishing) using only `DESIGN.md`'s tokens. Avoid every item in Banned defaults below unless `DESIGN.md` asks for it.
+Build one screen at a time. Give it every state: empty, loading, error, long text, many items. Apply [references/refinement.md](references/refinement.md) (systems, hierarchy, spacing, type, colour, depth, images, finishing) using only `DESIGN.md`'s tokens. Avoid every item in Banned defaults below unless `DESIGN.md` asks for it.
 
 ## 4. Look
 
