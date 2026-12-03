@@ -22,15 +22,15 @@ For a new look or a restyle, propose two or three genuinely different directions
 
 ## 3. Build
 
-Build one screen at a time. Give it every state: empty, loading, error, long text, many items. Avoid every item in Banned defaults below unless `DESIGN.md` asks for it.
+Build one screen at a time. Give it every state: empty, loading, error, long text, many items. Apply [references/refinement.md](references/refinement.md) (hierarchy, spacing, type, colour, depth, images, finishing) using only `DESIGN.md`'s tokens. Avoid every item in Banned defaults below unless `DESIGN.md` asks for it.
 
 ## 4. Look
 
-Screenshot each state at 1280 and 375 px wide (the browser or Playwright tooling this session has), signed in as a test account with test data: never real credentials or personal data. Look at every screenshot and fix what is off (alignment, spacing, overflow, contrast, a banned default) before moving on. When the work goes into a pull request, attach the final screenshots, before and after, with the `pr-media` skill.
+Screenshot each state at 1280 and 375 px wide (the browser or Playwright tooling this session has), signed in as a test account with test data: never real credentials or personal data. Look at every screenshot and fix what is off (alignment, spacing, overflow, contrast, a banned default, a breach of `references/refinement.md`) before moving on. To polish a screen that already exists, run that file's pass on it first. When the work goes into a pull request, attach the final screenshots, before and after, with the `pr-media` skill.
 
 ## 5. Critique
 
-Spawn a fresh subagent: no fork, no code, nothing of your reasoning. If your agent has no subagents, start a new headless process with the same prompt (for example `codex exec` or `gemini -p`) in an empty directory outside the repo. Give it the screenshots (as absolute file paths, so a headless process can open them), `DESIGN.md`, this skill's Banned defaults section verbatim, and who the user is and what the screen is for. Ask it to list what looks generic, broken or off-brand, and any banned default it sees, each marked serious or minor.
+Spawn a fresh subagent: no fork, no code, nothing of your reasoning. If your agent has no subagents, start a new headless process with the same prompt (for example `codex exec` or `gemini -p`) in an empty directory outside the repo. Give it the screenshots (as absolute file paths, so a headless process can open them), `DESIGN.md`, this skill's Banned defaults section verbatim, the path to `references/refinement.md`, and who the user is and what the screen is for. Ask it to list what looks generic, broken or off-brand, any banned default it sees, and any refinement rule broken (by its number), each marked serious or minor.
 
 Fix the serious problems and take new screenshots. Stop when a round finds nothing serious, or after two rounds; hand the remaining minor findings to the user.
 

@@ -123,5 +123,22 @@ check "the README says implement runs ui-design on a UI change" "yes" \
 
 check "the README lists the skill" "yes" "$(has "$root/README.md" "| \`ui-design\` |")"
 
+# Refinement rules: one reference the builder, the look step and the critic
+# all use, which never overrides the project's DESIGN.md.
+rules="$root/skills/ui-design/references/refinement.md"
+check "the skill ships refinement rules" "yes" "$([ -f "$rules" ] && echo yes || echo no)"
+check "the build step applies the refinement rules" "yes" \
+  "$(section "$skill" "3." | grep -qF "references/refinement.md" && echo yes || echo no)"
+check "the look step checks screenshots against the refinement rules" "yes" \
+  "$(printf '%s' "$look" | grep -qF "references/refinement.md" && echo yes || echo no)"
+check "the critic is given the refinement rules" "yes" \
+  "$(printf '%s' "$critique" | grep -qF "references/refinement.md" && echo yes || echo no)"
+check "the refinement rules never override DESIGN.md" "yes" "$(has "$rules" "\`DESIGN.md\` wins")"
+check "the refinement rules add no tokens of their own" "yes" "$(has "$rules" "never a reason to add a colour, font, size or shadow")"
+check "the refinement rules run in a fixed order, hierarchy first" "yes" \
+  "$(grep -E '^## [0-9]+\. ' "$rules" 2>/dev/null | head -1 | grep -qF "Hierarchy" && echo yes || echo no)"
+check "the README says ui-design refines against its rules" "yes" \
+  "$(grep -F "| \`ui-design\` |" "$root/README.md" | grep -qiF "refinement rules" && echo yes || echo no)"
+
 echo "$passes passed, $failures failed"
 [ "$failures" -eq 0 ]
