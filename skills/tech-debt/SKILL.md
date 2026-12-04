@@ -197,7 +197,7 @@ Already tracked (skipped): 3. Over the cap (not validated or filed): 12.
 Proceed? You can also drop items by number or change labels.
 ```
 
-Apply any edits the user makes, then create each issue. Every body must stand alone, readable by someone who has not seen this report:
+Apply any edits the user makes, then create each issue. Every body must stand alone, readable by someone who has not seen this report. Run the `unslop` skill on each body before it is shown or posted. The template:
 
 ~~~bash
 gh issue create \

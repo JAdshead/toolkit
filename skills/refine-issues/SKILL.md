@@ -60,7 +60,7 @@ Proposal: close as done, fixed in src/export.ts. CONFIRMED
 [Apply]  [Skip]  [Change]
 ```
 
-Put any new title, body or split in the choice's preview, so the user sees exactly what will be written. Mark refuted proposals with the validator's reason; the user can still approve one.
+Put any new title, body or split in the choice's preview, so the user sees exactly what will be written. Run the `unslop` skill on each body before it is shown or posted. Mark refuted proposals with the validator's reason; the user can still approve one.
 
 ## 4. Apply
 

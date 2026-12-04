@@ -87,7 +87,7 @@ git -C <worktree> push -u origin implement/<id>
 gh pr create --title "<concise title>" --body "<body>"
 ```
 
-The body has: a Summary (what and why), a Test plan listing the tests added, any exceptions with their checks and before-and-after output, and the real-thing check and its result, and a closing reference to the issue (for example `Closes #<n>`) or a pointer to the spec/proposal change. Follow the project's PR template if it has one. If the change touches UI, run the `pr-media` skill to capture it and attach the screenshots and GIFs to the PR; give it Phase 2's screenshots, which it attaches instead of capturing again while their `head.txt` is the PR's head. Then apply the mode's In review operation.
+The body has: a Summary (what and why), a Test plan listing the tests added, any exceptions with their checks and before-and-after output, and the real-thing check and its result, and a closing reference to the issue (for example `Closes #<n>`) or a pointer to the spec/proposal change. Follow the project's PR template if it has one. Run the `unslop` skill on each body before it is shown or posted. If the change touches UI, run the `pr-media` skill to capture it and attach the screenshots and GIFs to the PR; give it Phase 2's screenshots, which it attaches instead of capturing again while their `head.txt` is the PR's head. Then apply the mode's In review operation.
 
 ## Phase 5: Review and CI
 
