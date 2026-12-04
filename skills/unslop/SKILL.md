@@ -29,13 +29,11 @@ Rule numbers are stable ids that other skills cite. A removed rule leaves a gap;
 15. Cut filler. "In order to" becomes "to". Delete "it is important to note that".
 16. One hedge at most, and only where the doubt is real.
 17. No generic conclusion. End on a specific plan or fact, or just stop.
-18. No abstract metaphor nouns: paradigm, north star, flywheel, wedge, nexus, scaffolding, ratchet. Use the concrete word.
-19. Say what it does, not how it feels. Name the mechanism or the number. Cut a sentence that could appear unchanged in another project's docs.
+18. No metaphor, aphorism or personified code where a literal phrase exists. No abstract metaphor nouns: paradigm, north star, flywheel, wedge, nexus, scaffolding, ratchet. Use the concrete word.
+19. Say what it does, not how it feels. Name the mechanism or the number: cut adverbs or use a stronger verb, and give the number instead of "significantly". Cut a sentence that could appear unchanged in another project's docs.
 20. One idea per sentence. Split a sentence the reader has to reread.
 21. Active voice. Name the actor unless it is unknown or doesn't matter.
-22. Cut adverbs, or use a stronger verb. Give the number instead of "significantly".
-23. Use the plain word: "use", not "utilize" or "leverage"; "help", not "facilitate".
-24. No metaphor, aphorism or personified code where a literal phrase exists.
-25. Write prose as whole sentences, with their articles and verbs. Spell out arrows and abbreviations the reader may not know.
+22. Use the plain word: "use", not "utilize" or "leverage"; "help", not "facilitate".
+23. Write prose as whole sentences, with their articles and verbs. Spell out arrows and abbreviations the reader may not know.
 
 Adapted from the `unslop` skill in [pstack](https://github.com/cursor/plugins/tree/main/pstack) (MIT).

@@ -37,7 +37,7 @@ check "facts, links, code, numbers and issue references stay unchanged" "yes" \
 check "required lines such as an attribution footer stay unchanged" "yes" "$(has "$skill" "attribution footer")"
 check "it bans stock AI vocabulary" "yes|yes" "$(has "$skill" "delve")|$(has "$skill" "leverage")"
 check "it credits pstack under MIT" "yes|yes" \
-  "$(has "$skill" "github.com/cursor/plugins/tree/main/pstack")|$(has "$skill" "MIT")"
+  "$(has "$skill" "github.com/cursor/plugins/tree/main/pstack")|$(has "$skill" "(MIT)")"
 check "it carries no Cursor-specific parts" "no|no|no" \
   "$(has "$skill" ".cursor/")|$(has "$skill" "poteto")|$(has "$skill" "disable-model-invocation")"
 
@@ -46,6 +46,8 @@ for s in collect-feedback tech-debt refine-issues ux-crawl implement tackle-issu
   check "$s runs unslop on each issue or PR body before it is shown or posted" "yes" \
     "$(has "$root/skills/$s/SKILL.md" "$handoff")"
 done
+check "implement runs unslop on the PR body and on the ELSEWHERE issues" "2" \
+  "$(grep -cF -- "$handoff" "$root/skills/implement/SKILL.md")"
 
 readme="$root/README.md"
 check "the README lists unslop" "yes" "$(has "$readme" "| \`unslop\` |")"

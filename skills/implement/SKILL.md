@@ -76,7 +76,7 @@ Review the branch through the lenses in `references/lenses.md`, the same brief `
 Consolidate:
 
 - **Any BLOCKING:** show the findings, then fix the P1, P2 and UNTRUE ones under the same test rules (for a bug, a reproduction first), rerun the full local gate, and rerun only the lenses that blocked, with fresh inputs. When a fix is proved by a named exception, add it to EXCEPTIONS so the rerun lenses and the PR body see it. Also ask how each fix could itself fail.
-- **Exit rule:** stop when no lens blocks, or after 3 rounds. Don't run another round for the P3 findings that remain: fix the worthwhile ones in this change, rerun the full local gate, and drop the rest. That commit moves the head, so the Phase 3 lens reports no longer stand in for `review-pr`'s lenses. Never file P3s as an issue. Run the `validate-issues` skill on the ELSEWHERE findings, and offer each it marks FILE to the user as an issue: what goes wrong, how to trigger it, and where, with the validator's evidence. List the ones it drops, one line each with its reason.
+- **Exit rule:** stop when no lens blocks, or after 3 rounds. Don't run another round for the P3 findings that remain: fix the worthwhile ones in this change, rerun the full local gate, and drop the rest. That commit moves the head, so the Phase 3 lens reports no longer stand in for `review-pr`'s lenses. Never file P3s as an issue. Run the `validate-issues` skill on the ELSEWHERE findings, and offer each it marks FILE to the user as an issue: what goes wrong, how to trigger it, and where, with the validator's evidence. Run the `unslop` skill on each body before it is shown or posted. List the ones it drops, one line each with its reason.
 
 ## Phase 4: Pull request
 
