@@ -42,12 +42,14 @@ check "it carries no Cursor-specific parts" "no|no|no" \
   "$(has "$skill" ".cursor/")|$(has "$skill" "poteto")|$(has "$skill" "disable-model-invocation")"
 
 handoff="Run the \`unslop\` skill on each body before it is shown or posted."
-for s in collect-feedback tech-debt refine-issues ux-crawl implement tackle-issues; do
+for s in collect-feedback tech-debt refine-issues ux-crawl implement tackle-issues review-pr ship-pr address-review; do
   check "$s runs unslop on each issue or PR body before it is shown or posted" "yes" \
     "$(has "$root/skills/$s/SKILL.md" "$handoff")"
 done
 check "implement runs unslop on the PR body and on the ELSEWHERE issues" "2" \
   "$(grep -cF -- "$handoff" "$root/skills/implement/SKILL.md")"
+check "address-review runs unslop on both places it rewrites the PR description" "2" \
+  "$(grep -cF -- "$handoff" "$root/skills/address-review/SKILL.md")"
 
 readme="$root/README.md"
 check "the README lists unslop" "yes" "$(has "$readme" "| \`unslop\` |")"

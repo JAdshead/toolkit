@@ -1,6 +1,6 @@
 ---
 name: unslop
-description: Rewrite a text to remove the patterns that mark it as AI-written, keeping its meaning, facts and tone. Checks a short numbered list (stock AI words, trailing "-ing" phrases, vague attributions, forced threes, chatbot openers and closers, filler, stacked hedges, dashes, passive voice) and returns the rewritten text. Run by every skill that writes an issue or PR body (collect-feedback, tech-debt, refine-issues, ux-crawl, implement, tackle-issues), before the body is shown or posted. Use when the user asks to unslop, de-AI or tighten a piece of writing.
+description: Rewrite a text to remove the patterns that mark it as AI-written, keeping its meaning, facts and tone. Checks a short numbered list (stock AI words, trailing "-ing" phrases, vague attributions, forced threes, chatbot openers and closers, filler, stacked hedges, dashes, passive voice) and returns the rewritten text. Run by every skill that writes an issue or PR body (collect-feedback, tech-debt, refine-issues, ux-crawl, implement, tackle-issues, review-pr, ship-pr, address-review), before the body is shown or posted. Use when the user asks to unslop, de-AI or tighten a piece of writing.
 license: MIT
 metadata:
   tags: writing editing issues pull-requests style
