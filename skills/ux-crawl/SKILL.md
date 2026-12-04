@@ -232,7 +232,7 @@ Offer this at the end, and do it only when the user agrees. `--issues` means off
 3. **Dedupe.** `gh issue list --state open --limit 200 --search "<key words>"` for each finding. Mark each as new, duplicate (link it) or related (link it in the body).
 4. **Validate.** Run the `validate-issues` skill on the new findings you would offer, HIGH and MEDIUM by default, with the app's base URL and the test role. Offer only those it marks FILE.
 5. **Show the plan and wait.** Present a table: finding, proposed title, labels, and new / duplicate of #N. Under it, list the findings validation dropped, one line each with its reason. Let the user drop, merge, re-rate or add LOW findings; validate any finding they add the same way before creating it, and file a dropped one only if they ask for it by name. Create nothing until they confirm.
-6. **Create** each confirmed issue:
+6. **Create** each confirmed issue, running its body through the `unslop` skill first:
 
 ```bash
 gh issue create --title "<Category>: <short description>" --label "<existing label>" --body "$(cat <<'EOF'
@@ -261,7 +261,7 @@ EOF
 )"
 ```
 
-Each body must stand on its own: a reader who never saw the report can reproduce it. Run the `unslop` skill on each body before it is shown or posted. Never include passwords, tokens, session cookies or real personal data; name the role ("a standard test user") instead of the account. Local screenshot paths are useless to others, so describe what the screenshot shows, or attach it only if the user asks and it is safe.
+Each body must stand on its own: a reader who never saw the report can reproduce it. Never include passwords, tokens, session cookies or real personal data; name the role ("a standard test user") instead of the account. Local screenshot paths are useless to others, so describe what the screenshot shows, or attach it only if the user asks and it is safe.
 
 7. **Report back** with the list of created issue URLs, any you skipped as duplicates, and any validation dropped. If the repo tracks work on a GitHub Project board (its agent instructions' `Issue tracking` section says `Mode: project`, or there is no such section and `gh repo view --json projectsV2` shows a linked board), offer to run the `place-issues` skill on the new issues.
 

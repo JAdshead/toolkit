@@ -31,7 +31,7 @@ You orchestrate. You do not review or fix: `review-pr` reviews and `address-revi
    ```
    After the lines, make two offers:
    - **Left P3s:** offer a follow-up PR for them, for the user to start: a branch from the updated default branch, the P3s fixed test-first, then a PR and `review-pr`. Don't start it yourself. If the user doesn't want one, they are dropped.
-   - **ELSEWHERE findings**, from every review: run the `validate-issues` skill on them in one run, then offer to file each it marks FILE as an issue (what goes wrong, how to trigger it, and where, with the validator's evidence), and file only on the user's yes. Run the `unslop` skill on each body before it is shown or posted. List the ones it drops, one line each with its reason. Nothing else becomes an issue.
+   - **ELSEWHERE findings**, from every review: run the `validate-issues` skill on them in one run, then offer to file each it marks FILE as an issue (what goes wrong, how to trigger it, and where, with the validator's evidence), and file only on the user's yes. List the ones it drops, one line each with its reason. Nothing else becomes an issue. Run each issue body through the `unslop` skill before filing it.
 
    Then delete `problem.md` and the findings file, however the PR ended, unless it waits on the user. Last, offer to archive the session if your agent can.
 

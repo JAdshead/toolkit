@@ -102,4 +102,4 @@ Tell the user the verdict, steps taken vs shortest, and the top three friction p
 
 ## 6. File issues (only after confirmation)
 
-Offer to file the HIGH and MEDIUM friction points as GitHub issues, and do it only on the user's yes, the way `ux-crawl` step 9 does: existing labels only, dedupe first, run the `validate-issues` skill and offer only what it marks FILE, show the plan with what it dropped, and wait. Each issue names the goal and persona, the step, what happened, and the smallest fix.
+Offer to file the HIGH and MEDIUM friction points as GitHub issues, and do it only on the user's yes, the way `ux-crawl` step 9 does: existing labels only, dedupe first, run the `validate-issues` skill and offer only what it marks FILE, show the plan with what it dropped, and wait. Each issue names the goal and persona, the step, what happened, and the smallest fix. Run each body through the `unslop` skill before filing it.

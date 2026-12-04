@@ -147,7 +147,7 @@ This repo is public. Nothing private goes in: no customer or product names, cred
 | `tackle-issues` | Works through a batch of issues: groups them into PRs, one worktree per group, parallel specialist reviews with a finite exit |
 | `tech-debt` | Read-only audit for dead code, duplication, architecture smells and weak tests; files ranked issues, once `validate-issues` passes them, after you confirm |
 | `ui-design` | Builds, restyles or polishes UI by looking at it: follows `DESIGN.md`, proposes distinct directions, applies its refinement rules (distilled from *Refactoring UI*), bans AI-default styles, screenshots every state on desktop and mobile, and, for all but small changes inside an existing look, has a fresh subagent critique them |
-| `unslop` | Rewrites an issue or PR body without the patterns that mark AI-written text (stock AI words, filler, stacked hedges, forced threes, chatbot openers), keeping its meaning, facts and links; skills that write issues and PRs run it before posting |
+| `unslop` | Rewrites issue and PR bodies to remove AI tells (filler, stock vocabulary, vague claims) with a short numbered list of rules; skills that write those bodies hand their drafts to it |
 | `ux-crawl` | Exploratory crawl of a running web app with browser automation; reports UX, bugs, accessibility and console errors |
 | `ux-goal` | Judges a running app against one user goal: a fresh subagent with no source code attempts it in a browser, then the run is scored against an observable success state and the shortest path, with friction ranked by cost to the goal |
 | `validate-issues` | Checks findings before they become issues: a fresh validator that didn't find them shows each one is real and worth fixing on the default branch, and only those are offered; the rest are listed with the reason they were dropped |
@@ -178,4 +178,4 @@ MIT
 
 ## Credits
 
-The "Attack the premise" and "Fix the root cause" rules, and the `unslop` skill, come from [pstack](https://github.com/cursor/plugins/tree/main/pstack) (MIT).
+The `unslop` skill and the "Attack the premise" and "Fix the root cause" rules come from [pstack](https://github.com/cursor/plugins/tree/main/pstack) (MIT).

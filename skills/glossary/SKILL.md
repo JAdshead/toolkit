@@ -52,7 +52,7 @@ Read-only until the user confirms.
    - *Vague*: a term used often but defined nowhere, or defined by what it does rather than what it is.
    - *Bloat*: entries that are general programming terms, implementation detail, or not used anywhere.
 3. **Present the list**, grouped by problem, most confusing first, each with a proposed resolution. Ask the user to accept, change or skip each one. Don't edit until they answer.
-4. **Apply** the accepted changes to the glossary. Renaming code to match is separate work: offer to file it as an issue (or use `collect-feedback`), don't rename in this skill.
+4. **Apply** the accepted changes to the glossary. Renaming code to match is separate work: offer to file it as an issue (or use `collect-feedback`), don't rename in this skill. Run that issue's body through the `unslop` skill before filing it.
 
 ## Format
 

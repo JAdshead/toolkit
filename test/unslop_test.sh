@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# The unslop skill lists numbered patterns that mark AI-written text and
-# rewrites a text without them, keeping its meaning. Every skill that writes
-# an issue or PR body runs it on the body before the body is shown or posted.
+# The unslop skill rewrites issue and PR bodies to remove AI tells, and every
+# skill that writes an issue or PR body hands off to it before posting (#32).
 # Usage: test/unslop_test.sh
 set -uo pipefail
 
@@ -24,37 +23,47 @@ has() { if [ -f "$1" ] && grep -qiF -- "$2" "$1"; then echo yes; else echo no; f
 
 skill="$root/skills/unslop/SKILL.md"
 check "the unslop skill exists" "yes" "$([ -f "$skill" ] && echo yes || echo no)"
-check "its frontmatter names it unslop" "yes" \
-  "$([ -f "$skill" ] && grep -qx 'name: unslop' "$skill" && echo yes || echo no)"
-rules="$([ -f "$skill" ] && grep -cE '^[0-9]+\. ' "$skill" || echo 0)"
-check "it lists at least ten numbered rules" "yes" "$([ "$rules" -ge 10 ] && echo yes || echo no)"
-check "its rule numbers are stable ids other skills can cite" "yes" "$(has "$skill" "stable ids")"
-check "a removed rule leaves a gap rather than renumbering" "yes" "$(has "$skill" "leaves a gap")"
-check "it rewrites the text and keeps its meaning" "yes|yes" \
-  "$(has "$skill" "rewrite")|$(has "$skill" "keep its meaning")"
-check "facts, links, code, numbers and issue references stay unchanged" "yes" \
-  "$(has "$skill" "facts, links, code, numbers and issue references")"
-check "required lines such as an attribution footer stay unchanged" "yes" "$(has "$skill" "attribution footer")"
-check "it bans stock AI vocabulary" "yes|yes" "$(has "$skill" "delve")|$(has "$skill" "leverage")"
-check "it credits pstack under MIT" "yes|yes" \
-  "$(has "$skill" "github.com/cursor/plugins/tree/main/pstack")|$(has "$skill" "(MIT)")"
-check "it carries no Cursor-specific parts" "no|no|no" \
-  "$(has "$skill" ".cursor/")|$(has "$skill" "poteto")|$(has "$skill" "disable-model-invocation")"
+check "its scope is issue and PR bodies" "yes" "$(has "$skill" "issue and PR bodies")"
+check "commit messages are out of scope" "yes" "$(has "$skill" "not commit messages")"
+check "rule numbers are stable ids other skills cite" "yes" "$(has "$skill" "stable ids")"
+check "required lines such as the attribution footer stay unchanged" "yes|yes" \
+  "$(has "$skill" "required lines")|$(has "$skill" "Generated with")"
+check "toolkit keeps colons as connectors and parentheses" "yes" "$(has "$skill" "colons as connectors")"
+check "the skill has a rule against em dashes and en dashes" "yes" "$(has "$skill" "No em dashes, en dashes")"
 
-handoff="Run the \`unslop\` skill on each body before it is shown or posted."
-for s in collect-feedback tech-debt refine-issues ux-crawl implement tackle-issues review-pr ship-pr address-review; do
-  check "$s runs unslop on each issue or PR body before it is shown or posted" "yes" \
-    "$(has "$root/skills/$s/SKILL.md" "$handoff")"
-done
-check "implement runs unslop on the PR body and on the ELSEWHERE issues" "2" \
-  "$(grep -cF -- "$handoff" "$root/skills/implement/SKILL.md")"
-check "address-review runs unslop on both places it rewrites the PR description" "2" \
-  "$(grep -cF -- "$handoff" "$root/skills/address-review/SKILL.md")"
-
-readme="$root/README.md"
-check "the README lists unslop" "yes" "$(has "$readme" "| \`unslop\` |")"
+# The credit names pstack's link and its license together, so a stray "MIT"
+# (in "omit", or the license: MIT frontmatter) can't pass for it.
+credit='[pstack](https://github.com/cursor/plugins/tree/main/pstack) (MIT)'
+check "the skill credits pstack under MIT" "yes" "$(has "$skill" "$credit")"
 check "the README credits pstack for unslop" "yes" \
-  "$(grep -iF 'unslop' "$readme" | grep -qF 'github.com/cursor/plugins/tree/main/pstack' && echo yes || echo no)"
+  "$(grep -F -- "$credit" "$root/README.md" | grep -qF "\`unslop\`" && echo yes || echo no)"
+check "the README lists unslop" "yes" "$(has "$root/README.md" "| \`unslop\` |")"
+
+# writes_body FILE...: a skill writes an issue or PR body when its text runs
+# gh to create an issue or PR or edit a body, offers its findings as issues
+# (every such skill runs validate-issues first), or offers to file an issue.
+writes_body() {
+  grep -qE "gh (issue|pr) create|gh pr edit|gh issue edit[^\`|]*--body|\`validate-issues\`|\b(file|filing)\b[^.]{0,40}\bas (an |GitHub )?issues?\b" "$@"
+}
+writers=0
+for dir in "$root"/skills/*/; do
+  name="$(basename "$dir")"
+  # validate-issues only checks findings; its callers write the issues.
+  case "$name" in unslop | validate-issues) continue ;; esac
+  files=("$dir/SKILL.md")
+  for ref in "$dir"/references/*.md; do [ -f "$ref" ] && files+=("$ref"); done
+  writes_body "${files[@]}" || continue
+  writers=$((writers + 1))
+  check "$name writes an issue or PR body, so hands it to unslop" "yes" \
+    "$(has "$dir/SKILL.md" "through the \`unslop\` skill")"
+done
+check "the check finds the skills that write issue or PR bodies" "yes" \
+  "$([ "$writers" -ge 10 ] && echo yes || echo no)"
+
+# "List the ones it drops" means validate-issues' drops; a hand-off just
+# before it would make "it" read as unslop.
+check "no hand-off sits before \"List the ones it drops\"" "" \
+  "$(grep -lE "\`unslop\` skill[^.]*\\. List the ones it drops" "$root"/skills/*/SKILL.md)"
 
 echo "$passes passed, $failures failed"
 [ "$failures" -eq 0 ]

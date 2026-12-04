@@ -22,7 +22,7 @@ From `review-pr` Part 4 or `ship-pr`: the PR number, your worktree on the PR bra
 - **Patch** when the findings are few, isolated, and in code the problem needs.
 - **Re-solve** when this is round 2 or later, the findings cluster in one area, or they sit in code that earlier fixes added (`git log` on those lines) or that the problem doesn't need.
 
-A finding that can only be fixed by going beyond `problem.md` goes to the user, not to a subagent; a P3 in the code the PR changes is within it. A finding about the PR's title or description is yours: fix it with `gh pr edit` when you push. Run the `unslop` skill on each body before it is shown or posted. A finding about a commit message goes to the user: fixing it would rewrite history, and the message stays unless the PR is squash-merged.
+A finding that can only be fixed by going beyond `problem.md` goes to the user, not to a subagent; a P3 in the code the PR changes is within it. A finding about the PR's title or description is yours: fix it with `gh pr edit` when you push. A finding about a commit message goes to the user: fixing it would rewrite history, and the message stays unless the PR is squash-merged.
 
 ## 2. Patch
 
@@ -51,4 +51,4 @@ If you re-solved, remove its worktree and branch (`git worktree remove --force <
 
 If a patch fails the checks or leaves a finding in place, stop: show the user what failed and don't push.
 
-Then ask the user before pushing. If you kept a re-solve, update the PR title and description to match the new diff (`gh pr edit`) when you push. Run the `unslop` skill on each body before it is shown or posted. Go back to `review-pr` Part 0.
+Then ask the user before pushing. If you kept a re-solve, update the PR title and description to match the new diff (`gh pr edit`) when you push. Run any description you rewrite through the `unslop` skill first. Go back to `review-pr` Part 0.

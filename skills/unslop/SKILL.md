@@ -1,39 +1,42 @@
 ---
 name: unslop
-description: Rewrite a text to remove the patterns that mark it as AI-written, keeping its meaning, facts and tone. Checks a short numbered list (stock AI words, trailing "-ing" phrases, vague attributions, forced threes, chatbot openers and closers, filler, stacked hedges, dashes, passive voice) and returns the rewritten text. Run by every skill that writes an issue or PR body (collect-feedback, tech-debt, refine-issues, ux-crawl, implement, tackle-issues, review-pr, ship-pr, address-review), before the body is shown or posted. Use when the user asks to unslop, de-AI or tighten a piece of writing.
+description: Rewrite an issue or PR body to remove AI tells (filler, stock vocabulary, vague claims, padded lists) before it is posted, keeping its meaning, tone and required lines. Skills that write issue or PR bodies hand their drafts to it. Use when drafting or editing an issue or PR body, or when the user asks to unslop, de-AI or tighten one.
 license: MIT
 metadata:
-  tags: writing editing issues pull-requests style
+  tags: writing issues pull-requests style
 ---
 
 # Unslop
 
-**Rewrite the text without the patterns below, and keep its meaning.** Facts, links, code, numbers and issue references stay unchanged, and so do quotes, commands, code blocks, template field labels and required lines such as an attribution footer. Match the text's tone. Return the rewritten text only; if no rule fires, return it as it was.
+**Rewrite the draft so it reads like a person who knows the code wrote it.** Scan the draft for the rules below, then rewrite the lines that break one. Keep the meaning and the tone; change nothing that isn't a tell.
 
-Rule numbers are stable ids that other skills cite. A removed rule leaves a gap; a new rule takes the next number.
+Scope: issue and PR bodies (descriptions), not commit messages and not skill prose.
 
-1. No trailing "-ing" phrase that adds no fact ("..., highlighting the need for", "..., ensuring reliability").
+Leave required lines unchanged: an attribution footer such as "🤖 Generated with [Claude Code](https://claude.com/claude-code)", `Closes #n` lines, a template's headings, code, commands, quoted output and links.
+
+Rule numbers are stable ids other skills cite, such as "unslop rule 7". A removed rule leaves a gap; a new rule takes the next number.
+
+## Rules
+
+1. No trailing "-ing" phrase that adds no fact ("ensuring reliability", "highlighting the need").
 2. No vague attributions ("experts agree", "it is widely known"). Name the source or delete the claim.
-3. No stock AI words: additionally, crucial, delve, enhance, foster, landscape, pivotal, robust, seamless, showcase, testament, underscore, vibrant.
+3. Use the plain word: "use", not "leverage" or "utilize". No stock AI vocabulary: additionally, crucial, delve, enhance, foster, landscape, pivotal, robust, seamless, showcase, testament, underscore, vibrant.
 4. Say "is" or "has", not "serves as", "stands as", "boasts" or "features".
-5. No "not just X, but Y". State the point.
+5. No "not just X, but Y", and no "from X to Y" unless X and Y sit on a real scale. State the point.
 6. Don't force ideas into threes. List as many as there are.
-7. One name per thing. Once something has a name, repeat it; don't swap in synonyms.
-8. No "from X to Y" unless X and Y sit on a real scale.
-9. No em dashes, en dashes, or hyphens used as dashes. Use a period, a comma or a colon.
-10. Bold only what the reader must not miss. No bold label that restates its line ("**Performance:** Performance improved").
-11. Sentence case headings.
-12. No decorative emoji.
-13. Straight quotes.
-14. No chatbot openers or closers: no praise or agreement up front, no "I hope this helps" or "Let me know if" at the end.
-15. Cut filler. "In order to" becomes "to". Delete "it is important to note that".
-16. One hedge at most, and only where the doubt is real.
-17. No generic conclusion. End on a specific plan or fact, or just stop.
-18. No metaphor, aphorism or personified code where a literal phrase exists. No abstract metaphor nouns: paradigm, north star, flywheel, wedge, nexus, scaffolding, ratchet. Use the concrete word.
-19. Say what it does, not how it feels. Name the mechanism or the number: cut adverbs or use a stronger verb, and give the number instead of "significantly". Cut a sentence that could appear unchanged in another project's docs.
-20. One idea per sentence. Split a sentence the reader has to reread.
-21. Active voice. Name the actor unless it is unknown or doesn't matter.
-22. Use the plain word: "use", not "utilize" or "leverage"; "help", not "facilitate".
-23. Write prose as whole sentences, with their articles and verbs. Spell out arrows and abbreviations the reader may not know.
+7. One name per thing. Repeat it rather than vary it.
+8. No bold label that restates its line ("**Performance:** Performance improved"). A bold lead-in that adds new detail is fine.
+9. No decorative emoji. Required lines keep theirs.
+10. No chatbot openers or closers: no praise or agreement up front, no "I hope this helps" or "Let me know if" at the end.
+11. Cut filler: "in order to" becomes "to"; delete "it is important to note that". Cut an adverb or give the number. One hedge at most.
+12. Say what it does, not how it feels: name the mechanism, the file or the number. Cut a sentence that could appear unchanged in another project's issue, including a generic conclusion.
+13. No metaphor, personified code or abstract metaphor noun (wedge, nexus, north star, flywheel, paradigm) where a literal word exists.
+14. One idea per sentence, in active voice, naming the actor unless it is unknown or doesn't matter.
+15. Write whole sentences with their articles and verbs. Spell out arrows and abbreviations the reader may not know.
+16. No em dashes, en dashes, or hyphens used as dashes: use a period, a comma, a colon or parentheses. Spell ranges out ("S1 to S5").
+
+pstack's rules against parentheses and colons as connectors are left out: toolkit's own prose keeps colons as connectors and uses parentheses freely.
+
+## Credits
 
 Adapted from the `unslop` skill in [pstack](https://github.com/cursor/plugins/tree/main/pstack) (MIT).
