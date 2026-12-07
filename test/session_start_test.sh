@@ -113,7 +113,14 @@ check "a stale block with the rules loaded globally: the hook does not repeat th
 fresh
 printf '%s\n' "$stale_block" > "$work/project/CLAUDE.md"
 check "a stale block in CLAUDE.md: the hook says to re-run toolkit init" "yes" "$(says_stale)"
-check "a stale block and no global rules: the hook adds the current rules" "yes" "$(mentions_rules)"
+check "a stale block and no global rules: the hook does not add a second copy" "no" "$(mentions_rules)"
+
+fresh
+printf 'x\n%s\n' "$stale_block" > "$work/project/AGENTS.md"
+printf '@AGENTS.md\n' > "$work/project/CLAUDE.md"
+check "an imported stale block and no global rules: the hook does not add a second copy" "no" "$(mentions_rules)"
+check "an imported stale block: the hook says how to bring both up to date" "yes" \
+  "$(out="$(run)"; grep -qF 'toolkit update' <<<"$out" && echo yes || echo no)"
 
 fresh
 printf 'x\n%s\n' "$stale_block" > "$work/project/AGENTS.md"
