@@ -10,7 +10,7 @@ There are three ways in. Most people want 1, and 2 in every repo they work on.
 
 | | Who it's for | Skills | Rules |
 |---|---|---|---|
-| 1. Install on your machine | you, in every repo, in every agent | Claude Code, Codex, Gemini CLI | global, for all three |
+| 1. Install on your machine | you, in every repo, in every agent | Claude Code, Codex, Gemini CLI | global for Codex and Gemini; Claude Code's come from the plugin's hook |
 | 2. `toolkit init` in a repo | everyone who works in that repo, toolkit installed or not | Claude Code (plugin enabled in the repo) | committed to the repo's `AGENTS.md`, read by all three |
 | 3. Claude Code plugin only | trying it out | Claude Code | added at session start by the plugin's hook |
 
@@ -29,7 +29,7 @@ git clone https://github.com/JAdshead/toolkit.git ~/toolkit
 | What | Where |
 |------|-------|
 | Links each skill | `~/.agents/skills/<name>` (Codex and Gemini CLI both read this folder) |
-| Links the shared rules | `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md` → `rules/AGENTS.md` |
+| Links the shared rules for Codex | `~/.codex/AGENTS.md` → `rules/AGENTS.md` |
 | Imports the shared rules for Gemini | adds `@./toolkit-AGENTS.md` to `~/.gemini/GEMINI.md`, with `~/.gemini/toolkit-AGENTS.md` → `rules/AGENTS.md` |
 | Links the `toolkit` command | `~/.local/bin/toolkit` |
 | Adds this repo as a Claude Code marketplace and installs plugin `toolkit` | skills appear as `toolkit:<name>` |
@@ -39,7 +39,9 @@ Any existing file in the way is moved to `<file>.bak.<timestamp>`, never deleted
 
 Gemini gets an import rather than a symlink because Gemini's `save_memory` appends to `~/.gemini/GEMINI.md`; through a symlink those private memories would land in this public repo.
 
-The rules links work in both directions: editing `~/.claude/CLAUDE.md` edits `rules/AGENTS.md` here. Review `git diff` before committing.
+Claude Code gets the rules from the plugin's SessionStart hook (see 3), which leaves them out in a repo whose `toolkit init` block already has them, so they load once. `~/.claude/CLAUDE.md` stays yours: install.sh removes the link to `rules/AGENTS.md` that earlier versions made there, and names any backup of the file it replaced.
+
+The rules links work in both directions: editing `~/.codex/AGENTS.md` edits `rules/AGENTS.md` here. Review `git diff` before committing.
 
 Needs `git`. The Claude Code steps are skipped if `claude` isn't on your `PATH`. Restart running agents after installing.
 
@@ -64,7 +66,7 @@ Codex reads `AGENTS.md` itself. Needs `jq`. init follows no symlinks (a `CLAUDE.
 
 The `CLAUDE.md` import makes Claude Code read all of `AGENTS.md`, not just the block. When `CLAUDE.md` didn't already import it and `AGENTS.md` has content of its own, init prints the headings Claude Code will read for the first time. Review those sections before committing: written for Codex or Gemini, they may contradict the shared rules, and a project's own instructions win.
 
-If `~/.claude/CLAUDE.md` is the rules file from step 1, Claude Code loads the rules twice in a repo with a block: once from each. That is harmless.
+Codex and Gemini CLI read both the global rules from step 1 and the repo's block, so in a repo with a block they load the rules twice. Claude Code loads them once.
 
 Without `toolkit init`, add the plugin to `.claude/settings.json` by hand:
 
@@ -87,7 +89,7 @@ In Claude Code 2.1.275 or later:
 
 On earlier versions, `/plugin marketplace add JAdshead/toolkit`, then `/plugin install toolkit@toolkit`.
 
-The plugin's SessionStart hook ([`hooks/session-start`](hooks/session-start)) adds the shared rules to each session, so plugin-only users get them too. It stays silent when the current rules already reach the session: the repo's `CLAUDE.md` has a `toolkit init` block that matches `rules/AGENTS.md`, or imports (or links to) an `AGENTS.md` that has one, or `~/.claude/CLAUDE.md` is the rules file from step 1 (a link or a copy). When the project's block differs from `rules/AGENTS.md`, the hook notes that the block is out of date and that re-running `toolkit init` updates it, and adds the rules unless `~/.claude/CLAUDE.md` is the rules file.
+The plugin's SessionStart hook ([`hooks/session-start`](hooks/session-start)) adds the shared rules to each session, so plugin-only users get them too. It stays silent when the current rules already reach the session: the repo's `CLAUDE.md` has a `toolkit init` block that matches `rules/AGENTS.md`, or imports (or links to) an `AGENTS.md` that has one, or `~/.claude/CLAUDE.md` is the rules file (a link an earlier install made, or a copy). When the project's block differs from `rules/AGENTS.md`, the hook notes that the block is out of date and that re-running `toolkit init` updates it, and adds the rules unless `~/.claude/CLAUDE.md` is the rules file.
 
 ### Check it worked
 

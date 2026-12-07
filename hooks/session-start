@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Claude Code SessionStart hook: add the toolkit's working rules to the session
 # unless they already reach it, through the project's toolkit block (toolkit
-# init) or a global CLAUDE.md that is the rules file (install.sh). When the
+# init) or a global CLAUDE.md that is the rules file (a link an earlier
+# install.sh made, or the user's own copy). When the
 # project's block differs from these rules, it also says so and how to update
 # it. Its output becomes session context.
 set -uo pipefail
@@ -44,9 +45,10 @@ if [ -n "$block_file" ]; then
   echo "This project's toolkit rules block (between the toolkit:start and toolkit:end markers in $(basename "$block_file")) differs from the toolkit plugin's rules. Tell the user: if their toolkit is up to date, re-running \`toolkit init\` in this project updates the block."
 fi
 
-# install.sh links ~/.claude/CLAUDE.md to some checkout's rules/AGENTS.md,
-# which may be a different version from this plugin's copy. A plain copy of
-# this plugin's rules counts too.
+# install.sh used to link ~/.claude/CLAUDE.md to some checkout's
+# rules/AGENTS.md, which may be a different version from this plugin's copy.
+# Until the next install removes that link, it counts, and so does a plain
+# copy of this plugin's rules.
 global="$HOME/.claude/CLAUDE.md"
 cmp -s "$global" "$rules" && exit 0
 case "$(readlink "$global" 2>/dev/null)" in */rules/AGENTS.md) exit 0 ;; esac
