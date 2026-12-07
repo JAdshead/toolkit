@@ -2,9 +2,9 @@
 # Claude Code SessionStart hook: add the toolkit's working rules to the session
 # unless they already reach it, through the project's toolkit block (toolkit
 # init) or a global CLAUDE.md that is the rules file (a link an earlier
-# install.sh made, or the user's own copy). When the
-# project's block differs from these rules, it also says so and how to update
-# it. Its output becomes session context.
+# install.sh made, or the user's own copy). When the project's block differs
+# from these rules, it says so and how to update both. Its output becomes
+# session context.
 set -uo pipefail
 
 root="${CLAUDE_PLUGIN_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)}"
@@ -40,9 +40,13 @@ block_rules() {
   ' "$1"
 }
 
+# The block already reaches the session, so adding this plugin's rules too
+# would load them twice. Either side may be the older one (a plugin copy that
+# hasn't updated, or a toolkit checkout behind the repo): only say they differ.
 if [ -n "$block_file" ]; then
   [ "$(block_rules "$block_file")" = "$(sed 's/^#/##/' "$rules")" ] && exit 0
-  echo "This project's toolkit rules block (between the toolkit:start and toolkit:end markers in $(basename "$block_file")) differs from the toolkit plugin's rules. Tell the user: if their toolkit is up to date, re-running \`toolkit init\` in this project updates the block."
+  echo "This project's toolkit rules block (between the toolkit:start and toolkit:end markers in $(basename "$block_file")) differs from the toolkit plugin's copy of the rules, so one of them is out of date. Tell the user: run \`toolkit update\`, then \`toolkit init\` in this project, and commit the block if it changed."
+  exit 0
 fi
 
 # install.sh used to link ~/.claude/CLAUDE.md to some checkout's
@@ -53,7 +57,6 @@ global="$HOME/.claude/CLAUDE.md"
 cmp -s "$global" "$rules" && exit 0
 case "$(readlink "$global" 2>/dev/null)" in */rules/AGENTS.md) exit 0 ;; esac
 
-[ -n "$block_file" ] && echo
 echo "The toolkit plugin's working rules apply in this session:"
 echo
 cat "$rules"
