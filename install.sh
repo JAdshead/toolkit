@@ -69,9 +69,24 @@ unlink_gemini_duplicates() {
   done
 }
 
+# Claude Code gets the rules from the plugin's SessionStart hook, which skips
+# them when a repo's toolkit block already has them. A global link would load
+# them a second time in every such repo, so remove the one earlier installs made.
+unlink_claude_rules() {
+  local claude_md="$HOME/.claude/CLAUDE.md" backup
+  [ -L "$claude_md" ] && [ "$(readlink "$claude_md")" = "$TOOLKIT_DIR/rules/AGENTS.md" ] || return 0
+  rm "$claude_md"
+  note "removed $claude_md (Claude Code now gets the rules from the toolkit plugin)"
+  for backup in "$claude_md".bak.*; do
+    if [ -e "$backup" ]; then
+      note "your earlier CLAUDE.md is at $backup; move it back if you still want it"
+    fi
+  done
+}
+
 link_rules() {
   say "Linking shared rules"
-  link "$TOOLKIT_DIR/rules/AGENTS.md" "$HOME/.claude/CLAUDE.md"
+  unlink_claude_rules
   link "$TOOLKIT_DIR/rules/AGENTS.md" "$HOME/.codex/AGENTS.md"
 
   # Gemini's save_memory appends to ~/.gemini/GEMINI.md, so a symlink would
