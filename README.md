@@ -89,7 +89,7 @@ In Claude Code 2.1.275 or later:
 
 On earlier versions, `/plugin marketplace add JAdshead/toolkit`, then `/plugin install toolkit@toolkit`.
 
-The plugin's SessionStart hook ([`hooks/session-start`](hooks/session-start)) adds the shared rules to each session, so plugin-only users get them too. It adds nothing when the rules already reach the session: the repo's `CLAUDE.md` has a `toolkit init` block, or imports (or links to) an `AGENTS.md` that has one, or `~/.claude/CLAUDE.md` is the rules file (a link an earlier install made, or a copy). When the repo's block differs from the plugin's `rules/AGENTS.md`, the hook adds only a note that one of them is out of date, and how to update each: the plugin with `toolkit update` (or `/plugin marketplace update toolkit` without the toolkit command), the block with `toolkit init`. It never adds a second copy of the rules.
+The plugin's SessionStart hook ([`hooks/session-start`](hooks/session-start)) adds the shared rules to each session, so plugin-only users get them too. It adds nothing when the rules already reach the session: the repo's `CLAUDE.md` has a `toolkit init` block, or imports (or links to) an `AGENTS.md` that has one, or `~/.claude/CLAUDE.md` is the rules file (a link an earlier install made, or a copy). When the repo's block differs from the plugin's `rules/AGENTS.md`, the hook adds only a note that one of them is out of date, and how to update each: the plugin with `toolkit update` (or, without the toolkit command, `claude plugin marketplace update toolkit` then `claude plugin update toolkit@toolkit`, and a restart), the block with `toolkit init`. It never adds a second copy of the rules.
 
 ### Check it worked
 

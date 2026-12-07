@@ -45,7 +45,7 @@ block_rules() {
 # hasn't updated, or a toolkit checkout behind the repo): only say they differ.
 if [ -n "$block_file" ]; then
   [ "$(block_rules "$block_file")" = "$(sed 's/^#/##/' "$rules")" ] && exit 0
-  echo "This project's toolkit rules block (between the toolkit:start and toolkit:end markers in $(basename "$block_file")) differs from the toolkit plugin's copy of the rules, so one of them is out of date. Tell the user: bring the plugin up to date (\`toolkit update\`, or \`/plugin marketplace update toolkit\` without the toolkit command), and if the block is still the older one, run \`toolkit init\` in this project and commit the block."
+  echo "This project's toolkit rules block (between the toolkit:start and toolkit:end markers in $(basename "$block_file")) differs from the toolkit plugin's copy of the rules, so one of them is out of date. Tell the user: bring the plugin up to date (\`toolkit update\`, or without the toolkit command \`claude plugin marketplace update toolkit\` then \`claude plugin update toolkit@toolkit\`, then restart Claude Code), and if the block is still the older one, run \`toolkit init\` in this project and commit the block."
   exit 0
 fi
 
