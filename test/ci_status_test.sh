@@ -66,7 +66,7 @@ check "ship-pr stops on NOT YET (CI red) instead of fixing" "yes" "$(has "$ship"
 check "ship-pr still treats no checks as green" "yes" "$(has "$ship" "no checks reported")"
 check "ship-pr merges only on green CI" "yes" "$(has "$ship" "green CI at \`sha\`")"
 
-# implement and tackle-issues hand off to review-pr without waiting for CI.
+# implement and tackle-issues read CI once the reviewed commit is open as a PR.
 check "implement reads CI as ci-status says once the reviewed commit is open" "yes" "$(has "$implement" "Read CI for that commit, as \`references/ci-status.md\` says")"
 check "tackle-issues reads CI as ci-status says once the reviewed commit is open" "yes" "$(has "$tackle" "read CI for that commit, as \`references/ci-status.md\` says")"
 

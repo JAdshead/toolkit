@@ -68,6 +68,11 @@ check "tackle-issues does not review the PR again when its head is the reviewed 
 check "neither hands off to review-pr after opening" "no|no" "$(has "$implement" "Once the PR is open, hand off to the \`review-pr\` skill")|$(has "$tackle" "Once the PR is open, hand off to the \`review-pr\` skill")"
 check "the lens reports go to review-pr before the PR opens" "no" "$(has "$root/shared/lens-inputs.md" "Once the PR is open, give the folder")"
 
+# Follow-ups from the review of this change.
+check "the lens brief names a branch round's drafted PR text and commit messages" "yes|yes" "$(has "$root/shared/lenses.md" "the drafted title and body in \`pr.json\`")|$(has "$root/shared/lenses.md" "commits.txt")"
+check "a branch round on an open PR leaves out step 5's GitHub head check" "yes" "$(in_section "$review" "$before" "leave out its \`headRefOid\` check")"
+check "a resumed open PR has no verdict, so it is reviewed" "yes" "$(in_section "$tackle" "## Resume" "has no MERGE verdict for the PR's current head")"
+
 check "CI runs this test" "yes" "$(has "$root/.github/workflows/validate.yml" "test/pre_pr_review_test.sh")"
 
 echo "$passes passed, $failures failed"
