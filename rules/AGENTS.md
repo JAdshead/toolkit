@@ -41,7 +41,8 @@ Generic defaults for every project. A project's own instructions win where they 
 
 ## Pull request review
 
-- **After opening or updating a pull request, and before merging it, review it with the `review-pr` skill (https://github.com/JAdshead/toolkit), or, without it, a fresh-context reviewer held to the owner's bar.** Don't report a PR as ready until it passes. It passes only if a fresh-context reviewer, acting as the repo's owner, would merge it as it stands.
+- **Before opening a pull request, review the branch with the `review-pr` skill (https://github.com/JAdshead/toolkit), or, without it, a fresh-context reviewer held to the owner's bar, and open it only once it passes.** It passes only if a fresh-context reviewer, acting as the repo's owner, would merge it as it stands. Fix what the review finds on the local branch and review again there: every push to an open pull request runs its CI again.
+- **A pull request that is already open, or whose head moved after it opened, gets the same review before it merges.** Keep its fixes local too, and push them once, when the review passes. Don't report a PR as ready until it passes.
 - **A behaviour change with no proof that fails without it is not ready to merge.** The proof is a test, or a named exception with a repeatable check seen failing before the change (see Tests).
 
 ## Finishing

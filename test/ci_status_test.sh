@@ -66,9 +66,9 @@ check "ship-pr stops on NOT YET (CI red) instead of fixing" "yes" "$(has "$ship"
 check "ship-pr still treats no checks as green" "yes" "$(has "$ship" "no checks reported")"
 check "ship-pr merges only on green CI" "yes" "$(has "$ship" "green CI at \`sha\`")"
 
-# implement and tackle-issues hand off to review-pr without waiting for CI.
-check "implement hands off to review-pr while CI runs" "yes" "$(has "$implement" "hand off to the \`review-pr\` skill now")"
-check "tackle-issues hands off to review-pr while CI runs" "yes" "$(has "$tackle" "hand off to the \`review-pr\` skill now")"
+# implement and tackle-issues read CI once the reviewed commit is open as a PR.
+check "implement reads CI as ci-status says once the reviewed commit is open" "yes" "$(has "$implement" "Read CI for that commit, as \`references/ci-status.md\` says")"
+check "tackle-issues reads CI as ci-status says once the reviewed commit is open" "yes" "$(has "$tackle" "read CI for that commit, as \`references/ci-status.md\` says")"
 
 # #82: follow-ups from the review of #81.
 owner="$root/skills/review-pr/references/owner-review.md"
@@ -83,7 +83,7 @@ check "the README no longer says implement runs a CI loop" "no" "$(has "$root/RE
 # #86: follow-ups from the review of #87.
 check "red CI at step 3 is reported at the head that read showed" "yes" "$(has "$review" "Tell the user which check failed and at which commit (\`sha\`, or in step 3 the head that read showed)")"
 check "review-pr step 5's red CI goes the way of step 3" "yes" "$(has "$review" "the result is NOT YET (CI red), as in step 3")"
-check "the README's implement row says it loops only on red CI" "yes" "$(has "$root/README.md" "loops only on red CI")"
+check "the README's implement row says the review comes before the PR, so CI runs once" "yes" "$(has "$root/README.md" "before the PR opens, so CI runs once")"
 
 echo "$passes passed, $failures failed"
 [ "$failures" -eq 0 ]

@@ -54,7 +54,7 @@ check "implement reviews with the shared lenses" "yes" "$(has "$implement" "refe
 check "implement builds lens inputs as the shared recipe says" "yes" "$(has "$implement" "references/lens-inputs.md")"
 check "implement no longer has its own security checklist" "no" "$(has "$implement" "injection, XSS, CSRF")"
 check "implement no longer has a Code quality reviewer" "no" "$(has "$implement" "**Code quality:**")"
-check "implement hands its lens reports to review-pr" "yes" "$(has "$implement" "with the Phase 3 lens reports")"
+check "implement hands its lens reports to review-pr" "yes" "$(has "$implement" "the lens reports in \`<scratch>/implement-<id>-lens/\`")"
 
 # tackle-issues points at the same lenses instead of its own prompts.
 check "tackle-issues reviews with the shared lenses" "yes" "$(has "$tackle" "references/lenses.md")"

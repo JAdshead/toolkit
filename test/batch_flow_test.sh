@@ -67,7 +67,7 @@ check "Phase 0 records the fast check command" "yes" "$(in_section "$tackle" "##
 check "review-pr skips Part 1 for supplied lens reports at this sha" "yes" "$(in_section "$review" "## Part 1" "lens reports for this exact \`sha\`")"
 check "supplied lens reports reach owners as unverified input" "yes" "$(in_section "$review" "## Part 1" "unverified")"
 check "Phase 5 saves each reviewer's report with its sha" "yes" "$(in_section "$tackle" "## Phase 5" "Reviewed: <sha>")"
-check "Phase 7 passes the Phase 5 lens reports to review-pr" "yes" "$(in_section "$tackle" "## Phase 7" "lens reports")"
+check "Phase 6 passes the Phase 5 lens reports to review-pr" "yes" "$(in_section "$tackle" "## Phase 6" "Phase 5 lens reports")"
 
 # Screenshot capture.
 check "pr-media ships a capture command" "yes" "$(has "$media" "scripts/pr-media capture <spec.json>")"

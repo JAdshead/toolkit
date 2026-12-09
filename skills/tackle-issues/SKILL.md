@@ -149,12 +149,12 @@ Spawn one fresh reviewer per lens in parallel, through the lenses in `references
 | UX | only if UI files changed |
 | Domain (`domain-<name>`) | when the diff touches an area the project's docs treat as high-risk (Phase 0) |
 
-The reports land in `<scratch>/<group-slug>-lens/<lens>.md`, each starting `Reviewed: <sha>`. Phase 7 hands these to `review-pr`, so the PR's head isn't lens-reviewed twice. A P3 fix round moves the head, so after one the reports no longer match it and `review-pr` runs its own lenses.
+The reports land in `<scratch>/<group-slug>-lens/<lens>.md`, each starting `Reviewed: <sha>`. Phase 6 hands these to `review-pr`, so the branch's head isn't lens-reviewed twice. A P3 fix round moves the head, so after one the reports no longer match it and `review-pr` runs its own lenses.
 
 Severities are the lens brief's: **P1**, **P2** and **UNTRUE** (a comment, doc, UI string or PR text that misdescribes the behaviour) block; **P3** (worth fixing in this PR, including a problem that was already there in the code it touches) and **ELSEWHERE** (a real bug in code the group does not touch and is not about) never do.
 
 **Exit rule.** The loop ends when a round returns no P1, no P2 and nothing untrue. Then:
-- take every outstanding P3 from all rounds, and drop those not worth doing now. Fix the rest in one fix round, verified as in Phase 4, with no new review round for them here (`review-pr` reviews the PR's head in Phase 7);
+- take every outstanding P3 from all rounds, and drop those not worth doing now. Fix the rest in one fix round, verified as in Phase 4, with no new review round for them here (`review-pr` reviews the branch's head in Phase 6);
 - never file P3s as an issue. The only issue this loop files is for an ELSEWHERE finding that the `validate-issues` skill marks FILE: validate them all now, draft an issue for each that passes, and file it only on the Phase 6 go-ahead;
 - do not keep iterating on P3s.
 
@@ -162,7 +162,7 @@ Severities are the lens brief's: **P1**, **P2** and **UNTRUE** (a comment, doc, 
 
 **Cap.** After 3 fix rounds with P1/P2 findings still open, stop and ask the user: keep going, push with the known issues listed in the PR, or abandon the group. Escalate immediately on any critical security finding.
 
-## Phase 6: Verify once, then one go-ahead
+## Phase 6: Verify once, owner review, then one go-ahead
 
 1. **One full run.** Once the review loop has exited, run the full verify command once, through `scripts/run-watched` in this skill's folder, so a hang ends in minutes instead of passing for a slow run:
    ```bash
@@ -170,14 +170,15 @@ Severities are the lens brief's: **P1**, **P2** and **UNTRUE** (a comment, doc, 
    ```
    `bash -c` keeps a compound verify command (`lint && rspec`) inside the watch; without it the shell runs everything after the first command unwatched. If the verify command has a single quote of its own (`--tag '~slow'`), put it in a script file and run that instead.
    `20m` kills the run once its log has been silent that long; `<max>` is about three times the project's usual full run, or `3h` if you don't know it. Run it in the background when it is long, and before reporting a background run as still running, check its log's mtime (`find <log> -mmin +20` prints the log only if it has been silent 20 minutes or more): a silent log is a hang, not a slow run, so say so. On exit 124, run-watched killed it (a hang or an overrun, not a test failure): report that with the log's last lines and ask. On any other failure, report the failing tests and ask.
-2. **One combined go-ahead per group.** Ask about each group as soon as it is ready; never hold a finished PR for its sibling. Show the user: branch, commits, diff stat, test result, review summary, the drafted PR title and body (template in `references/subagent-templates.md`), the P3s fixed and dropped, any ELSEWHERE finding drafted as an issue, and those `validate-issues` dropped, one line each with its reason. Then ask one combined go-ahead for everything this PR still needs: push the branch, open the PR, file any ELSEWHERE issue, run `review-pr`, attach `pr-media` screenshots if it touches UI, and ship it with `ship-pr` on the owner's visual sign-off (a PR with no UI change ships on MERGE and green CI). Offer: all of it; all but shipping (stop at MERGE); or change something first. The answer covers this PR only, and only the steps it names.
-3. **On a yes:** `git -C "<worktree>" push -u origin <branch>`, then `gh pr create` with `Closes #<n>` lines for each issue, then the mode's In review operation, then file any ELSEWHERE issue. If the group touches UI, run the `pr-media` skill as soon as the PR is open, not after review: its capture runs in a subagent that returns file paths, and you attach those. Then Phase 7.
+2. **Owner review, before pushing.** Draft the PR title and body (template in `references/subagent-templates.md`), then run the `review-pr` skill on the group's branch as a branch round (its Before the pull request opens section), for the merge decision. Give it the draft and the Phase 5 lens reports in `<scratch>/<group-slug>-lens/`: those whose `Reviewed:` line is the branch's head stand in for its lens reviews. On NOT YET it hands the confirmed findings to `address-review`, which fixes them on the group's branch and pushes nothing, and reviews again; it stops at MERGE, or asks the user after 3 rounds. Every push to an open PR runs its CI again, so these rounds stay local.
+3. **One combined go-ahead per group.** Ask about each group as soon as it is ready; never hold a finished PR for its sibling. Show the user: branch, commits, diff stat, test result, review summary, the owner review's verdict and the commit it covers, the reviewed PR title and body, the P3s fixed and dropped, any ELSEWHERE finding drafted as an issue, and those `validate-issues` dropped, one line each with its reason. Then ask one combined go-ahead for everything this PR still needs: push the branch, open the PR, file any ELSEWHERE issue, attach `pr-media` screenshots if it touches UI, and ship it with `ship-pr` on the owner's visual sign-off (a PR with no UI change ships on green CI). Offer: all of it; all but shipping (stop at green CI); or change something first. The answer covers this PR only, and only the steps it names.
+4. **On a yes:** `git -C "<worktree>" push -u origin <branch>`, then `gh pr create` with the reviewed title and body, which has `Closes #<n>` lines for each issue, then the mode's In review operation, then file any ELSEWHERE issue. If the group touches UI, run the `pr-media` skill as soon as the PR is open, not after review: its capture runs in a subagent that returns file paths, and you attach those. Then Phase 7.
 
-## Phase 7: Review, CI and ship
+## Phase 7: CI and ship
 
-Once the PR is open, hand off to the `review-pr` skill now, for the merge decision, and give it the Phase 5 lens reports in `<scratch>/<group-slug>-lens/`: those whose `Reviewed:` line is the PR's head stand in for its lens reviews. If the go-ahead included shipping, run `ship-pr` on the PR instead, with the same lens reports for its first review; it reviews, fixes, and merges on MERGE, green CI and, for a UI PR, the owner's visual sign-off. `review-pr` and `ship-pr` read CI when they need it, as `references/ci-status.md` says. Any push the go-ahead did not cover needs the user's go-ahead again.
+The PR's head is the commit Phase 6's owner review passed, so it is not reviewed again. If the go-ahead included shipping, run `ship-pr` on the PR and give it that MERGE verdict and its commit, so it goes straight to its merge step: green CI and, for a UI PR, the owner's visual sign-off. Otherwise read CI for that commit, as `references/ci-status.md` says, and report. Any push the go-ahead did not cover needs the user's go-ahead again.
 
-On red CI (unless the host handles CI failures, as that file says), spawn a **CI analysis subagent**, on the lighter model (in Claude Code, `model: "sonnet"`; see `references/subagent-models.md`), to read `gh run view <id> --log-failed` and separate real failures from environmental or flaky ones. Real failures: ask the user, then fix, verify, push (with confirmation). Environmental: report, do not "fix" code for them. Stop after 3 attempts and leave the PR open with a summary.
+On red CI (unless the host handles CI failures, as that file says), spawn a **CI analysis subagent**, on the lighter model (in Claude Code, `model: "sonnet"`; see `references/subagent-models.md`), to read `gh run view <id> --log-failed` and separate real failures from environmental or flaky ones. Real failures: ask the user, then fix, verify, run `review-pr` again on the branch, and push (with confirmation) once it returns MERGE. Environmental: report, do not "fix" code for them. Stop after 3 attempts and leave the PR open with a summary.
 
 **Never merge** unless the user's go-ahead for that PR included shipping it, or they explicitly ask you to.
 
@@ -204,7 +205,7 @@ Worktrees kept at: ~/.worktrees/<repo>/issues/...  (remove with `git worktree re
 `tackle issues --resume`:
 1. List worktrees under `~/.worktrees/<repo>/issues/` and their commits ahead of the default branch.
 2. Match them to the mode's List my claims operation.
-3. Resume at Phase 4 (no commits yet), Phase 5 (commits but no PR) or Phase 7 (PR open).
+3. Resume at Phase 4 (no commits yet), Phase 5 (commits but no PR) or Phase 7 (PR open). A resumed session has no MERGE verdict for the PR's current head: in Phase 7, run `ship-pr` (or `review-pr`) on the PR with no verdict, so the PR is reviewed.
 
 ## Errors
 
