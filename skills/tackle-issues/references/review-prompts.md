@@ -35,9 +35,9 @@ After a round:
 
 Escalate any exploitable security finding to the user immediately, whatever the round.
 
-## After the PR is opened
+## Before the PR is opened
 
-Run the `review-pr` skill on the PR. It reviews in a fresh context and passes the PR only if an owner would merge it.
+Run the `review-pr` skill on the group's branch (Phase 6). It reviews in a fresh context and passes the branch only if an owner would merge it; the PR opens at the commit it passed.
 
 ## Large diffs
 

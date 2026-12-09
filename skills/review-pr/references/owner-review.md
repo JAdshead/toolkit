@@ -6,7 +6,7 @@ Block only for something this PR introduces that you would make its author fix b
 
 You have no context beyond this repository and this PR. That is deliberate: form your own view from the code.
 
-The PR's head is checked out in the worktree you were given; read and run code there. Your inputs directory holds `problem.md` (the problem this PR set out to solve), `head.txt` (the commit under review), `diff.patch` (that commit against the base), `pr.json` (title, body, commits, linked issues), `checks.txt` (CI) and `base-rules/` (the project's rules, from the base branch).
+The PR's head is checked out in the worktree you were given; read and run code there. Your inputs directory holds `problem.md` (the problem this PR set out to solve), `head.txt` (the commit under review), `diff.patch` (that commit against the base), `pr.json` (title, body, commits, linked issues; before the PR opens, its drafted title and body, with the commit messages in `commits.txt`), `checks.txt` (CI) and `base-rules/` (the project's rules, from the base branch).
 
 ## How
 

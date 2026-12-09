@@ -60,4 +60,4 @@ If a lens replies with its whole output instead of only its verdict line, save t
 f="<scratch>/<slug>-lens/<lens>.md"; { echo "Reviewed: $(cat "<inputs>/head.txt")"; cat "$f"; } > "$f.tmp" && mv "$f.tmp" "$f"
 ```
 
-Once the PR is open, give the folder to `review-pr`: a report whose `Reviewed:` line is the PR's head stands in for its lens review of that commit.
+Give the folder to `review-pr` when it reviews the branch: a report whose `Reviewed:` line is the commit under review stands in for its lens review of that commit.

@@ -1,6 +1,6 @@
 ---
 name: review-pr
-description: Review a pull request with fresh-context reviewers that have none of the author's conversation, and pass it only if a reviewer acting as the repo's owner would merge it as it stands. Runs parallel lens reviews (correctness, security, tests, simplicity) on larger PRs, then one or two independent owner reviews that each decide MERGE or NOT YET, and a validator that confirms or refutes every blocking finding before anyone acts on it. Use when the user asks to review a PR, check whether a PR is ready to merge, or after opening a PR from implement or tackle-issues.
+description: Review a pull request, or a branch before its pull request opens, with fresh-context reviewers that have none of the author's conversation, and pass it only if a reviewer acting as the repo's owner would merge it as it stands. Runs parallel lens reviews (correctness, security, tests, simplicity) on larger PRs, then one or two independent owner reviews that each decide MERGE or NOT YET, and a validator that confirms or refutes every blocking finding before anyone acts on it. Use when the user asks to review a PR or a branch, check whether a PR is ready to merge, or before opening a PR from implement or tackle-issues.
 license: MIT
 metadata:
   tags: pull-request code-review fresh-context merge-gate
@@ -30,7 +30,7 @@ Reviewers hand their output to each other through files, never through you: you 
 
 ## Part 0: Prepare
 
-1. Resolve the input (a number, URL or branch; none means the current branch's PR) to a number: `gh pr view <input> --json number,additions,deletions,files`.
+1. Resolve the input (a number, URL or branch; none means the current branch's PR) to a number: `gh pr view <input> --json number,additions,deletions,files`. A branch with no open PR, or one the caller says has unpushed fixes, is a branch round: prepare it as Before the pull request opens says.
    Then run `scripts/pr-media ui <pr>`, with `scripts/pr-media` in this skill's folder: exit 0 makes it a UI PR (its files changed views, components, styles, copy or front-end scripts). If it exits 2, report "UI status unknown" with the error it printed, and carry on with the review; an error is never "not UI".
 2. Decide whether the PR's code may run on this machine: `gh pr view <pr> --json isCrossRepository` and `gh api "repos/{owner}/{repo}/pulls/<pr>" --jq .author_association` (`gh` fills in `{owner}/{repo}`). Running it is fine when the PR is not from a fork and its author is `OWNER`, `MEMBER` or `COLLABORATOR`. Otherwise ask the user before anything runs it, unless the user already answered for this PR in this session (`ship-pr` asks once per PR); that answer covers later rounds. On a no, this round is **no-run**:
    - Add `Do not run the PR's code; rely on CI.` to every reviewer prompt.
@@ -83,6 +83,17 @@ Reviewers hand their output to each other through files, never through you: you 
    - **Anything broader** (a re-solve, many files, or code outside the findings' files): a full round, sized as in Part 1.
 
    A PR small enough that Part 1 skips it still gets no lens: one owner. Two owners in a later round only when a changed file is security-sensitive (as in Part 1) or the last round's owners disagreed (the unindented `Owners:` line directly under a round heading, in the latest round whose line is not `none`); otherwise one. However small the round, each reviewer still gets the whole PR and is never told what changed or what the last reviewers said.
+
+## Before the pull request opens
+
+Review a branch while it is still local, so its fix rounds cost no CI runs: every push to an open PR runs its CI again. This is a **branch round**. Its input is a local branch or worktree and the drafted PR title and body (from `implement`, `tackle-issues`, `ship-pr` or the author; draft them yourself if nobody did). It is Parts 0 to 4 as written, with `<pr>` the branch's slug (`implement/42` → `implement-42`) and "the PR" the branch, except:
+
+- **Nothing comes from GitHub, and CI is not read** (Part 0, steps 1 to 3, and the CI read in Part 3): no CI has run on this commit. The code is the author's own, so it may run. Judge the UI status from the changed files' names yourself (views, components, styles, copy or front-end scripts); `pr-media ui` needs the PR. Sizes come from `git -C <author's worktree> diff --shortstat "origin/<base>...HEAD"`.
+- **The commit** (step 4): `sha` is what `git -C <author's worktree> rev-parse HEAD` prints, with uncommitted changes committed first. Fetch the base and add the scratch worktree from `sha`; there is no `refs/review/pr-<pr>` to fetch or delete.
+- **The inputs** (step 5): `head.txt`, `diff.patch` and `base-rules/` as written. Then, in place of the `gh` call, write `pr.json` with your file-write tool, holding the drafted title and body (`{"title": "...", "body": "..."}`), write `checks.txt` as the one line `No pull request yet: CI has not run. Run the project's checks yourself.`, and save the commit messages with `git -C "<scratch>/pr-<pr>" log --format='%h %B' "origin/<base>..<sha>" > "$in/commits.txt"`. `problem.md` is the issues the caller names, else the drafted body. The head has moved if the author's worktree is no longer at `sha`.
+- **A PR that is already open, with fixes not pushed yet** (`ship-pr`'s later rounds): keep `<pr>` as its number, so the findings file and round sizes carry on, and fetch `pr.json` and `problem.md` from the PR as step 5 says. `checks.txt` is the same one line, since the PR's checks ran on an older commit.
+- **MERGE** covers `sha` and the drafted title and body. Tell the caller to push `sha` and open the PR with exactly that text (or, for a PR already open, only to push `sha`); with no caller, ask the user, then do it yourself. Once the PR is open with `sha` as its head and that text, the verdict stands: the PR is not reviewed again, and only CI at `sha`, and on a UI change the owner's visual sign-off, are left before it merges. If the head moves after that (a red-CI fix, a merge of the base), review the PR.
+- **NOT YET:** `address-review` fixes on the local branch and pushes nothing, and the next round is another branch round.
 
 ## Part 1: Lens reviews (larger PRs only)
 

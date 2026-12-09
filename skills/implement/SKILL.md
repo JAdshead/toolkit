@@ -1,6 +1,6 @@
 ---
 name: implement
-description: Implement a GitHub issue or a spec/proposal change end to end. Works in an isolated git worktree, test-first (red, green, refactor), runs the project's full local checks, then reviews the diff through the same correctness, security, tests and simplicity lenses review-pr uses and loops on their findings. Opens a pull request only after the user confirms, then hands it to review-pr, which reads CI when it needs it. Use when the user asks to implement, build or ship a specific issue, ticket or change, or says "implement #N".
+description: Implement a GitHub issue or a spec/proposal change end to end. Works in an isolated git worktree, test-first (red, green, refactor), runs the project's full local checks, then reviews the diff through the same correctness, security, tests and simplicity lenses review-pr uses and loops on their findings. Then has review-pr's fresh owners review the branch, and fixes what they find, before anything is pushed, so CI runs once, on the reviewed commit. Opens the pull request only after the user confirms. Use when the user asks to implement, build or ship a specific issue, ticket or change, or says "implement #N".
 license: MIT
 metadata:
   tags: implement worktree tdd review pull-request ci
@@ -13,7 +13,8 @@ Take one issue or change from requirement to a reviewed, green pull request:
 - an isolated git worktree, so the main checkout stays clean
 - test-driven development
 - independent reviews through the shared lenses (correctness, security, tests, simplicity)
-- a PR and a CI fix loop, with the user deciding when to push, open and merge
+- the owner review (`review-pr`) on the local branch, so its fixes cost no CI runs
+- a PR opened at the reviewed commit, with the user deciding when to push, open and merge
 
 A project's own instructions (AGENTS.md, CLAUDE.md, GEMINI.md, CONTRIBUTING) win wherever they differ from this skill.
 
@@ -67,7 +68,7 @@ Delegate this to one implementation subagent, on the session model, if your tool
 
 If verification fails, show the output and ask the user whether to keep fixing or stop.
 
-If the diff touches UI (views, components, templates, styles or copy, email templates included), run the `ui-design` skill's Look and Critique steps on each changed screen before Phase 3, following that skill for the widths, when to skip the critique and when to stop, and making its fixes under the same test rules. Take the screenshots at the base and at the head, into `<scratch>/implement-<id>-screens/`, named as `pr-media` names them (`stay-card-after-1280.png`), and write the head's sha to `head.txt` there. Phase 3's UX lens, `review-pr` and `pr-media` use these screenshots while `head.txt` is still the head, so they aren't captured twice.
+If the diff touches UI (views, components, templates, styles or copy, email templates included), run the `ui-design` skill's Look and Critique steps on each changed screen before Phase 3, following that skill for the widths, when to skip the critique and when to stop, and making its fixes under the same test rules. Take the screenshots at the base and at the head, into `<scratch>/implement-<id>-screens/`, named as `pr-media` names them (`stay-card-after-1280.png`), and write the head's sha to `head.txt` there. Phase 3's UX lens and owner review and `pr-media` use these screenshots while `head.txt` is still the head, so they aren't captured twice.
 
 ## Phase 3: Review
 
@@ -76,11 +77,13 @@ Review the branch through the lenses in `references/lenses.md`, the same brief `
 Consolidate:
 
 - **Any BLOCKING:** show the findings, then fix the P1, P2 and UNTRUE ones under the same test rules (for a bug, a reproduction first), rerun the full local gate, and rerun only the lenses that blocked, with fresh inputs. When a fix is proved by a named exception, add it to EXCEPTIONS so the rerun lenses and the PR body see it. Also ask how each fix could itself fail.
-- **Exit rule:** stop when no lens blocks, or after 3 rounds. Don't run another round for the P3 findings that remain: fix the worthwhile ones in this change, rerun the full local gate, and drop the rest. That commit moves the head, so the Phase 3 lens reports no longer stand in for `review-pr`'s lenses. Never file P3s as an issue. Run the `validate-issues` skill on the ELSEWHERE findings, and offer each it marks FILE to the user as an issue: what goes wrong, how to trigger it, and where, with the validator's evidence. List the ones it drops, one line each with its reason.
+- **Exit rule:** stop when no lens blocks, or after 3 rounds. Don't run another round for the P3 findings that remain: fix the worthwhile ones in this change, rerun the full local gate, and drop the rest. That commit moves the head, so the lens reports no longer stand in for `review-pr`'s lenses. Never file P3s as an issue. Run the `validate-issues` skill on the ELSEWHERE findings, and offer each it marks FILE to the user as an issue: what goes wrong, how to trigger it, and where, with the validator's evidence. List the ones it drops, one line each with its reason.
+
+**Owner review, before the PR.** When no lens blocks, draft the PR's title and body (Phase 4 says what the body holds), then run the `review-pr` skill on the branch as a branch round (its Before the pull request opens section), for the merge decision. Give it the draft, the lens reports in `<scratch>/implement-<id>-lens/` (those whose `Reviewed:` line is the branch's head stand in for its lens reviews) and, for a UI change, Phase 2's screenshots. On NOT YET it hands the confirmed findings to `address-review`, which fixes them on this branch and pushes nothing, and reviews again; it stops at MERGE, or asks the user after 3 rounds. Nothing is pushed while this runs: every push to an open PR runs its CI again.
 
 ## Phase 4: Pull request
 
-Pushing and opening a PR are visible to others. **Ask the user before pushing**, unless the project's instructions or the user's request already say to open the PR. Then:
+Pushing and opening a PR are visible to others. **Ask the user before pushing**, unless the project's instructions or the user's request already say to open the PR. Open it at the commit the owner review passed, with the reviewed title and body:
 
 ```bash
 git -C <worktree> push -u origin implement/<id>
@@ -89,11 +92,11 @@ gh pr create --title "<concise title>" --body "<body>"
 
 The body has: a Summary (what and why), a Test plan listing the tests added, any exceptions with their checks and before-and-after output, and the real-thing check and its result, and a closing reference to the issue (for example `Closes #<n>`) or a pointer to the spec/proposal change. Follow the project's PR template if it has one. If the change touches UI, run the `pr-media` skill to capture it and attach the screenshots and GIFs to the PR; give it Phase 2's screenshots, which it attaches instead of capturing again while their `head.txt` is the PR's head. Then apply the mode's In review operation.
 
-## Phase 5: Review and CI
+## Phase 5: CI
 
-Once the PR is open, hand off to the `review-pr` skill now, for the merge decision, with the Phase 3 lens reports in `<scratch>/implement-<id>-lens/` (those whose `Reviewed:` line is the PR's head stand in for its lens reviews) and, for a UI change, Phase 2's screenshots; it reads CI when it needs it, as `references/ci-status.md` says. Then report. **Never merge**; that is the user's call unless the project's instructions say otherwise.
+The PR's head is the commit Phase 3's owner review passed, so it is not reviewed again. Read CI for that commit, as `references/ci-status.md` says, holding for a pending check as it describes. Then report. **Never merge**; that is the user's call unless the project's instructions say otherwise.
 
-- **Red CI** (unless the host handles CI failures, as that file says): read the failing job's log (`gh run view <run-id> --log-failed`), diagnose the root cause (a real failure, not something to retry away), fix test-first (a reproduction of the failure, unless the fix has no behaviour: docs, comments, formatting, plain config), push, and run `review-pr` again. Stop after 3 rounds and report.
+- **Red CI** (unless the host handles CI failures, as that file says): read the failing job's log (`gh run view <run-id> --log-failed`), diagnose the root cause (a real failure, not something to retry away), fix test-first (a reproduction of the failure, unless the fix has no behaviour: docs, comments, formatting, plain config), run `review-pr` again on the branch, with Phase 2's screenshots if they still show the head, and push once it returns MERGE. Stop after 3 rounds and report.
 
 ## Phase 6: Report
 
@@ -116,7 +119,7 @@ Remove after merge: git worktree remove <path>
 
 - Keep the change scoped to the requested outcome; prefer the simplest implementation that meets it.
 - Production code is written only to make a failing test, or a named exception's failing check, pass.
-- Fix every P1 and P2 security finding before the PR is opened.
+- Fix every P1 and P2 security finding, and reach the owner review's MERGE, before the PR is opened; if the user chooses to open it with findings still open, list them in its body.
 - Mock only at the system boundary; mocking internal code is a review failure.
 - Never merge, force-push over requested changes, or skip hooks without the user's say-so.
 - On an unrecoverable failure, report what was done, what failed, and the worktree path for manual recovery, and release the issue claim.
