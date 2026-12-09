@@ -68,7 +68,7 @@ Build two or three clickable prototypes that differ in their organising idea (wh
 
 Smoke-test every route of each prototype on a fresh load before a persona sees it: a route reached only by clicking can hide a crash on the first screen.
 
-Run the typical personas and the heavy persona through the same goals on each prototype. Then iterate: fix what blocked them, merge the best parts of two prototypes when the evidence points that way, and rerun. Stop when a round has no failure and no workaround, or after three rounds; then show the user the table (baseline against each prototype, per goal) and your pick, and let them choose.
+Run every persona through the same goals on each prototype. Then iterate: fix what blocked them, merge the best parts of two prototypes when the evidence points that way, and rerun. Stop when a round has no failure and no workaround, or after three rounds; then show the user the table (baseline against each prototype, per goal) and your pick, and let them choose.
 
 ## 5. Mockup
 
@@ -88,7 +88,7 @@ Record each decision with its date where the build will find it (the tracker in 
 
 ## 7. Build plan
 
-Write one tracker issue: why, the decisions, mockup screenshots (the `pr-media` skill's way of hosting them), the slices as a checklist, and "Done when".
+Write one tracker issue: why, the decisions, mockup screenshots (ask the user to drag them into the issue: `pr-media` hosts pictures only for a pull request), the slices as a checklist, and "Done when".
 
 - **Each slice is one pull request that ships on its own** and leaves the app working. Order them: moves that need nothing new, then additive groundwork (new tables and columns, written alongside the old), then the switch-over slices where users first see the new flow, then cleanup, one deploy each where a deploy must be live before the next.
 - **Say what each slice removes or moves**, not only what it adds, and which inventory rows it carries. A slice diagram that shows only the new parts reads as if the old ones stay.
