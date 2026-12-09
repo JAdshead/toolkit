@@ -62,6 +62,11 @@ check "the final walk includes the heavy and old-data personas" "yes" "$(in_sect
 check "persona runs are fresh subagents with no source code" "yes" "$(in_section "Persona runs" "never the source code")"
 check "each persona gets its own browser context" "yes" "$(in_section "Persona runs" "own browser context")"
 check "persona runs reuse ux-goal's give-up rule" "yes" "$(in_section "Persona runs" "give-up rule")"
+check "the persona's description replaces ux-goal's first-time line" "yes" \
+  "$(in_section "Persona runs" "in place of \"using this app for the first time\"")"
+check "the persona reports an outcome, not a verdict" "yes" "$(in_section "Persona runs" "ends each goal with the outcome")"
+check "the persona is not asked for a verdict" "no" "$(in_section "Persona runs" "ends each goal with a verdict")"
+check "the orchestrator sets the verdict" "yes" "$(in_section "Persona runs" "and set the verdict")"
 
 check "ux-goal points whole-area redesigns to redesign-flow" "yes" \
   "$(has "$root/skills/ux-goal/SKILL.md" "\`redesign-flow\` skill")"

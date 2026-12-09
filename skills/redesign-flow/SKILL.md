@@ -115,10 +115,10 @@ A goal that fails or needs a workaround is fixed now, in a follow-up pull reques
 
 Every walk in stages 3, 4, 5, 8 and 9 follows the attempt in `ux-goal` step 2, with its give-up rule:
 
-- Each persona is a fresh subagent that gets the persona, the goals with their end states, the start URL, the test account and the output folder, and never the source code, the inventory, the other prototypes or your reasoning.
+- Each persona is a fresh subagent that gets the persona, the goals with their end states, the start URL, the test account and the output folder, and never the source code, the inventory, the other prototypes or your reasoning. In `ux-goal`'s prompt, put the persona's description in place of "using this app for the first time": a heavy or old-data persona is not a first-time user.
 - Each persona gets its own browser context, and personas run one after another unless each has a separate browser. Shared cookies or storage leak one run's state into the next.
-- It logs `| Step | Action | Expected | Happened |` for each goal, and ends each goal with a verdict (Completed, Completed with workaround, Failed) and an ease score from 1 to 5 with one line of why.
-- You check each end state yourself from the final page or a screenshot.
+- It logs `| Step | Action | Expected | Happened |` for each goal, and ends each goal with the outcome (where it ended up) and an ease score from 1 to 5 with one line of why.
+- You check each end state yourself from the final page or a screenshot, and set the verdict (Completed, Completed with workaround, Failed) as `ux-goal` step 4 does.
 - If clicks or keys stop landing partway through a long run, restart the browser and rerun that goal; do not record a tool fault as friction.
 - For full-page screenshots, fixed or sticky elements land mid-page and hide content: make them static before capturing, or a reviewer will report bugs that aren't there.
 
