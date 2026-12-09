@@ -76,6 +76,7 @@ check "a resumed open PR has no verdict, so it is reviewed" "yes" "$(in_section 
 check "a branch round says what its base is" "yes" "$(in_section "$review" "$before" "\`<base>\` is the base the caller names, else the repo's default branch")"
 check "ship-pr's 3-review ask covers a branch with no PR yet" "yes" "$(has "$ship" "For a branch with no PR yet, that merge opens the PR with the open findings listed in its body")"
 check "ship-pr reports a branch with no PR by its branch name" "yes" "$(has "$ship" "A branch whose PR never opened has no number: report it by its branch name")"
+check "review-pr's 3-round ask covers a branch with no PR yet" "yes" "$(has "$review" "For a branch with no PR yet, that merge opens the PR with the open findings listed in its body")"
 
 check "CI runs this test" "yes" "$(has "$root/.github/workflows/validate.yml" "test/pre_pr_review_test.sh")"
 
