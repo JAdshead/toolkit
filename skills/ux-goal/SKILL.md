@@ -12,7 +12,7 @@ Find out whether a real user could reach this goal, and what it cost them on the
 
 A tester who has read the code knows where everything is and finds the path no real user would. So the attempt goes to a fresh subagent that only has the browser, and you judge its run afterwards against what the code says the path should be.
 
-For a broad sweep with no single goal, use the `ux-crawl` skill instead.
+For a broad sweep with no single goal, use the `ux-crawl` skill instead. To redesign a whole area around several goals, use the `redesign-flow` skill, which runs these attempts at each stage.
 
 ## Requirements
 
