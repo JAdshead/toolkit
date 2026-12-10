@@ -44,7 +44,7 @@ A real user doesn't search forever. The attempter stops and records Failed when 
 
 Spawn a fresh subagent (not a fork). Give it the goal, persona, start, success state, the test account, the output folder, and the give-up rule, and never the source code, routes, your shortest path, or your guesses about where things are. Tell it:
 
-> You are this persona, using this app for the first time. Using only the browser, try to reach the goal. Before each action, write what you expect to happen; after it, write what happened. Note every moment you hesitate, guess, backtrack or misread something, and screenshot it into the output folder. Stop at success or under the give-up rule. Do not change any code. Use only the test account you were given, and keep real credentials and personal data out of screenshots and the log. Return the log as a table: `| Step | Action | Expected | Happened |`, then the outcome, the screenshots, and any console errors or failed requests you saw.
+> You are this persona, using this app for the first time. Using only the browser, try to reach the goal. Before each action, write what you expect to happen; after it, write what happened. On each new screen, before acting, write what caught your eye first. Note every moment you hesitate, guess, backtrack or misread something, and screenshot it into the output folder. Stop at success or under the give-up rule. Do not change any code. Use only the test account you were given, and keep real credentials and personal data out of screenshots and the log. Return the log as a table: `| Step | Action | Expected | Happened |`, then the outcome, the screenshots, and any console errors or failed requests you saw.
 
 If you cannot start a fresh subagent, do the attempt yourself before you read anything for this app but the start URL and test accounts, and say so in the report.
 
@@ -62,6 +62,7 @@ Compare the attempt's log with the shortest path. Check the success state yourse
   - **HIGH:** blocked the goal or forced a workaround
   - **MEDIUM:** caused a detour or a retry
   - **LOW:** slowed or confused, but the next step was still found
+- **Noticed:** for each screen, what caught the persona's eye first against what the goal needed next. Where they looked past the element that would have led them on, that is friction even if they found it later.
 - **Confirmation:** did the persona know they had succeeded, without checking elsewhere?
 - **Recovery:** when something went wrong, did the page say what and how to fix it?
 

@@ -71,6 +71,8 @@ check "the orchestrator sets the verdict" "yes" "$(in_section "Persona runs" "an
 check "ux-goal points whole-area redesigns to redesign-flow" "yes" \
   "$(has "$root/skills/ux-goal/SKILL.md" "\`redesign-flow\` skill")"
 check "the README lists redesign-flow" "yes" "$(has "$root/README.md" "| \`redesign-flow\` |")"
+check "framing writes each screen's intended journey" "yes" "$(in_section "1. Frame" "Journey:")"
+check "persona walks are compared with the intended journey" "yes" "$(in_section "Persona runs" "what caught its eye first; compare that with the screen's journey")"
 
 echo "$passes passed, $failures failed"
 [ "$failures" -eq 0 ]

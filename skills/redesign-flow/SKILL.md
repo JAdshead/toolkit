@@ -33,6 +33,7 @@ Write these down and show the user before anything else. Ask only for what you c
 - **Personas:** two typical users described by what they know and the device they use, never by job title alone. Then two more, because typical accounts hide the worst problems:
   - **heavy:** an account with far more data than the typical one (ten times the rows, several of whatever the area lists)
   - **old:** an account holding the oldest data shapes that exist in production (records made before a migration, optional fields left empty, states the current UI can no longer create). Read the schema and migrations to find these, and seed them.
+- **Journey:** for each screen in the area, what a user should notice first there and the action that moves them on to the next step. Persona walks are judged against it.
 - **Goals:** four to seven things a user comes to this area to do, each in the user's words with an observable end state, as `ux-goal` step 1 defines one. Include the everyday goal, the rare but important one, and one that changes something made earlier.
 
 The same personas and goals are used at every later stage. Change them only with the user, and rerun the baseline if you do.
@@ -118,6 +119,7 @@ Every walk in stages 3, 4, 5, 8 and 9 follows the attempt in `ux-goal` step 2, w
 - Each persona is a fresh subagent that gets the persona, the goals with their end states, the start URL, the test account and the output folder, and never the source code, the inventory, the other prototypes or your reasoning. In `ux-goal`'s prompt, put the persona's description in place of "using this app for the first time": a heavy or old-data persona is not a first-time user.
 - Each persona gets its own browser context, and personas run one after another unless each has a separate browser. Shared cookies or storage leak one run's state into the next.
 - It logs `| Step | Action | Expected | Happened |` for each goal, and ends each goal with the outcome (where it ended up) and an ease score from 1 to 5 with one line of why.
+- On each new screen it writes what caught its eye first; compare that with the screen's journey from stage 1, and record each screen where they differ as friction.
 - You check each end state yourself from the final page or a screenshot, and set the verdict (Completed, Completed with workaround, Failed) as `ux-goal` step 4 does.
 - If clicks or keys stop landing partway through a long run, restart the browser and rerun that goal; do not record a tool fault as friction.
 - For full-page screenshots, fixed or sticky elements land mid-page and hide content: make them static before capturing, or a reviewer will report bugs that aren't there.
