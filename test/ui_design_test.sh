@@ -178,8 +178,8 @@ check "the look step compares those states side by side in greyscale" "yes" \
   "$(section "$skill" "4." | grep -qF "side by side in greyscale" && echo yes || echo no)"
 check "the critic gets no journey and reports a five-second read" "yes" \
   "$(section "$skill" "5." | grep -qF "five seconds" && section "$skill" "5." | grep -qF "not the journey" && echo yes || echo no)"
-check "a five-second read that misses the journey is serious" "yes" \
-  "$(section "$skill" "5." | grep -qF "differs from the journey is serious" && echo yes || echo no)"
+check "the orchestrator compares the five-second read with the journey" "yes" \
+  "$(section "$skill" "5." | grep -qF "Compare its five-second read with the journey yourself" && echo yes || echo no)"
 
 echo "$passes passed, $failures failed"
 [ "$failures" -eq 0 ]

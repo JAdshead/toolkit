@@ -60,7 +60,7 @@ check "the attempter keeps real credentials and personal data out of screenshots
 check "ux-crawl points goal-judging runs to ux-goal" "yes" "$(has "$root/skills/ux-crawl/SKILL.md" "\`ux-goal\` skill")"
 check "the README lists ux-goal" "yes" "$(has "$root/README.md" "| \`ux-goal\` |")"
 check "the attempter logs what caught its eye first on each new screen" "yes" \
-  "$(section "$skill" "2. Attempt" | grep -qF "what caught your eye first" && echo yes || echo no)"
+  "$(section "$skill" "2. Attempt" | grep -qF "start that step's Expected with what caught your eye first" && echo yes || echo no)"
 check "looking past the element that led on is friction" "yes" \
   "$(section "$skill" "4. Evaluate" | grep -qF "looked past" && echo yes || echo no)"
 
