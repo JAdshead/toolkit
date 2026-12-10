@@ -177,7 +177,7 @@ check "the build step builds the states that change what matters most" "yes" \
 check "the look step compares those states side by side in greyscale" "yes" \
   "$(section "$skill" "4." | grep -qF "side by side in greyscale" && echo yes || echo no)"
 check "the critic gets no journey and reports a five-second read" "yes" \
-  "$(section "$skill" "5." | grep -qF "five seconds" && section "$skill" "5." | grep -qF "not the journey" && echo yes || echo no)"
+  "$(section "$skill" "5." | grep -qF "five seconds" && section "$skill" "5." | grep -qF "Do not give it the journey" && echo yes || echo no)"
 check "the orchestrator compares the five-second read with the journey" "yes" \
   "$(section "$skill" "5." | grep -qF "Compare its five-second read with the journey yourself" && echo yes || echo no)"
 
