@@ -33,6 +33,7 @@ Write these down and show the user before anything else. Ask only for what you c
 - **Personas:** two typical users described by what they know and the device they use, never by job title alone. Then two more, because typical accounts hide the worst problems:
   - **heavy:** an account with far more data than the typical one (ten times the rows, several of whatever the area lists)
   - **old:** an account holding the oldest data shapes that exist in production (records made before a migration, optional fields left empty, states the current UI can no longer create). Read the schema and migrations to find these, and seed them.
+- **Journey:** for each screen in the area as it is today, what a user should notice first there and the action that moves them on to the next step. The baseline walk is judged against it.
 - **Goals:** four to seven things a user comes to this area to do, each in the user's words with an observable end state, as `ux-goal` step 1 defines one. Include the everyday goal, the rare but important one, and one that changes something made earlier.
 
 The same personas and goals are used at every later stage. Change them only with the user, and rerun the baseline if you do.
@@ -64,7 +65,7 @@ Then decide whether this is a redesign at all, and tell the user:
 
 ## 4. Prototypes
 
-Build two or three clickable prototypes that differ in their organising idea (what the area is grouped by, what the first screen answers, where an action lives), not in styling. Keep them rough: one HTML file each, plain styles, sample data that includes the heavy and old personas' shapes. Never real data.
+Build two or three clickable prototypes that differ in their organising idea (what the area is grouped by, what the first screen answers, where an action lives), not in styling. Keep them rough: one HTML file each, plain styles, sample data that includes the heavy and old personas' shapes. Never real data. Each prototype writes its own journey, in the form stage 1 uses, for its own screens.
 
 Smoke-test every route of each prototype on a fresh load before a persona sees it: a route reached only by clicking can hide a crash on the first screen.
 
@@ -72,7 +73,7 @@ Run every persona through the same goals on each prototype. Then iterate: fix wh
 
 ## 5. Mockup
 
-Rebuild the chosen prototype as a mockup on the app's real stylesheet and components, following `DESIGN.md` and the `ui-design` skill, so the user judges the real thing and not a wireframe. It is still a static page with sample data, outside the app's code.
+Rebuild the chosen prototype as a mockup on the app's real stylesheet and components, following `DESIGN.md` and the `ui-design` skill, so the user judges the real thing and not a wireframe. It is still a static page with sample data, outside the app's code. It writes its own journey, in the form stage 1 uses; the build and final walks are judged against it too.
 
 - Fill in the inventory's last two columns against the mockup. Every Keep and Move row names where it now lives, and you can click to it.
 - Run one more persona round on it, with every persona.
@@ -118,6 +119,7 @@ Every walk in stages 3, 4, 5, 8 and 9 follows the attempt in `ux-goal` step 2, w
 - Each persona is a fresh subagent that gets the persona, the goals with their end states, the start URL, the test account and the output folder, and never the source code, the inventory, the other prototypes or your reasoning. In `ux-goal`'s prompt, put the persona's description in place of "using this app for the first time": a heavy or old-data persona is not a first-time user.
 - Each persona gets its own browser context, and personas run one after another unless each has a separate browser. Shared cookies or storage leak one run's state into the next.
 - It logs `| Step | Action | Expected | Happened |` for each goal, and ends each goal with the outcome (where it ended up) and an ease score from 1 to 5 with one line of why.
+- On each new screen it writes what caught its eye first; compare that with the journey of the design being walked (stage 1's for today's app, the prototype's or the mockup's own after that), and record each screen where they differ as friction.
 - You check each end state yourself from the final page or a screenshot, and set the verdict (Completed, Completed with workaround, Failed) as `ux-goal` step 4 does.
 - If clicks or keys stop landing partway through a long run, restart the browser and rerun that goal; do not record a tool fault as friction.
 - For full-page screenshots, fixed or sticky elements land mid-page and hide content: make them static before capturing, or a reviewer will report bugs that aren't there.

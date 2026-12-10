@@ -170,6 +170,16 @@ check "the template says every value comes from its systems" "yes" \
   "$(has "$template" "inline styles and one-off values")"
 check "the README says ui-design refines against its rules" "yes" \
   "$(grep -F "| \`ui-design\` |" "$root/README.md" | grep -qiF "refinement rules" && echo yes || echo no)"
+check "the build step writes the screen's journey down before building" "yes" \
+  "$(section "$skill" "3." | grep -qF "what they should notice first" && echo yes || echo no)"
+check "the build step builds the states that change what matters most" "yes" \
+  "$(section "$skill" "3." | grep -qF "states that change what matters most" && echo yes || echo no)"
+check "the look step compares those states side by side in greyscale" "yes" \
+  "$(section "$skill" "4." | grep -qF "side by side in greyscale" && echo yes || echo no)"
+check "the critic gets no journey and reports a five-second read" "yes" \
+  "$(section "$skill" "5." | grep -qF "five seconds" && section "$skill" "5." | grep -qF "Do not give it the journey" && echo yes || echo no)"
+check "the orchestrator compares the five-second read with the journey" "yes" \
+  "$(section "$skill" "5." | grep -qF "Compare its five-second read with the journey yourself" && echo yes || echo no)"
 
 echo "$passes passed, $failures failed"
 [ "$failures" -eq 0 ]
