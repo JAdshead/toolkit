@@ -26,7 +26,7 @@ Build one screen at a time. First write its journey in a few lines: what the use
 
 ## 4. Look
 
-Screenshot each state at 1280 and 375 px wide (the browser or Playwright tooling this session has), signed in as a test account with test data: never real credentials or personal data. Look at the states that change what matters most side by side in greyscale: what catches the eye first should follow the journey, and move when the state moves. If two such states read the same, the hierarchy is not doing its job. Look at every screenshot and fix what is off (alignment, spacing, overflow, contrast, a banned default, a breach of `references/refinement.md`) before moving on. To polish a screen that already exists, run that file's pass on it first. When the work goes into a pull request, attach the final screenshots, before and after, with the `pr-media` skill.
+Screenshot each state at 1280 and 375 px wide (the browser or Playwright tooling this session has), signed in as a test account with test data: never real credentials or personal data. Look at the states that change what matters most side by side in greyscale: what catches the eye first should follow the journey, and move when the state moves. If two such states read the same, the hierarchy is not doing its job. Look at every screenshot and fix what is off (alignment, spacing, overflow, contrast, a banned default, a breach of `references/refinement.md`) before moving on. To polish a screen that already exists, run that file's pass on it first. When the work goes into a pull request, attach the final screenshots, the new ones only, with the `pr-media` skill.
 
 ## 5. Critique
 

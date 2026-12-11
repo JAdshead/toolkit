@@ -68,7 +68,7 @@ Delegate this to one implementation subagent, on the session model, if your tool
 
 If verification fails, show the output and ask the user whether to keep fixing or stop.
 
-If the diff touches UI (views, components, templates, styles or copy, email templates included), run the `ui-design` skill's Look and Critique steps on each changed screen before Phase 3, following that skill for the widths, when to skip the critique and when to stop, and making its fixes under the same test rules. Take the screenshots at the base and at the head, into `<scratch>/implement-<id>-screens/`, named as `pr-media` names them (`stay-card-after-1280.png`), and write the head's sha to `head.txt` there. Phase 3's UX lens and owner review and `pr-media` use these screenshots while `head.txt` is still the head, so they aren't captured twice.
+If the diff touches UI (views, components, templates, styles or copy, email templates included), run the `ui-design` skill's Look and Critique steps on each changed screen before Phase 3, following that skill for the widths, when to skip the critique and when to stop, and making its fixes under the same test rules. Take the screenshots at the head, into `<scratch>/implement-<id>-screens/`, named as `pr-media` names them (`stay-card-1280.png`), and the base's into its `base/` folder, for the reviewers to compare; write the head's sha to `head.txt` there. Phase 3's UX lens and owner review and `pr-media` use these screenshots while `head.txt` is still the head, so they aren't captured twice.
 
 ## Phase 3: Review
 

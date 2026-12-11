@@ -31,7 +31,15 @@ rules="$root/rules/AGENTS.md"
 
 check "the pr-media skill keeps media on a hidden ref per PR" "yes" "$(has "$media" "refs/pr-media/<pr>")"
 check "the pr-media skill attaches through its script, naming the commit captured at" "yes" "$(has "$media" "scripts/pr-media attach <pr> <sha> <file>...")"
-check "the pr-media skill captures before and after" "yes" "$(has "$media" "before and after")"
+check "the pr-media skill attaches only the new screenshots, never before-and-after pairs" "yes|no" \
+  "$(has "$media" "Attach only the new screenshots")|$(has "$media" "before and after")"
+check "the pr-media skill never attaches a caller's base screenshots" "yes" "$(has "$media" "never the \`base/\` folder")"
+check "ui-design hands pr-media only the new screenshots" "yes|no" \
+  "$(has "$root/skills/ui-design/SKILL.md" "attach the final screenshots, the new ones only")|$(has "$root/skills/ui-design/SKILL.md" "before and after, with the")"
+check "the pr-media skill shows the user each before-and-after pair in the conversation, never in the PR" "yes|yes" \
+  "$(has "$media" "show the user each pair in this conversation, base then head")|$(has "$media" "keep the base's in a \`base/\` folder")"
+check "ship-pr shows the base screenshots beside the URLs it asks the user to sign off" "yes" \
+  "$(has "$ship" "beside them the base screenshots from the \`base/\` folder \`pr-media\` or \`implement\` kept, for comparison (if there are none, such as for a new screen, say so)")"
 check "the pr-media skill captures desktop and mobile" "yes|yes" "$(has "$media" "1280")|$(has "$media" "375")"
 check "the pr-media skill records interactions with Playwright recordVideo" "yes" "$(has "$media" "recordVideo")"
 check "the pr-media skill turns the video into a GIF with ffmpeg" "yes" "$(has "$media" "ffmpeg")"
@@ -83,8 +91,8 @@ check "the pr-media skill says the media commit records the sha" "yes" \
   "$(grep -qF "Media for PR <pr> at <sha>" <<<"$attach_part" && echo yes || echo no)"
 check "the pr-media skill says ship-pr trusts the section only through pr-media check" "yes" \
   "$(grep -qF "scripts/pr-media check <pr> <sha>" <<<"$signoff_part" && echo yes || echo no)"
-check "the pr-media skill says <sha> is the commit the \"after\" captures were taken at" "yes" \
-  "$(says "$attach_part" "\`<sha>\` is the full 40-character sha of the commit the \"after\" captures were taken at")"
+check "the pr-media skill says <sha> is the commit the captures were taken at" "yes" \
+  "$(says "$attach_part" "\`<sha>\` is the full 40-character sha of the commit the captures were taken at")"
 check "the pr-media skill says check prints the tip's URLs, and the sign-off is on those, not the body" "yes|yes" \
   "$(says "$signoff_part" "prints, one per line, the URL of each file in the tip")|$(says "$signoff_part" "not on the PR body, which others can edit")"
 check "ship-pr accepts the user's own words at the reviewed commit" "yes" "$(has "$ship" "the user's own words in this session")"
