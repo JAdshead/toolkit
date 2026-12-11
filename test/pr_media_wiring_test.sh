@@ -39,7 +39,7 @@ check "ui-design hands pr-media only the new screenshots" "yes|no" \
 check "the pr-media skill shows the user each before-and-after pair in the conversation, never in the PR" "yes|yes" \
   "$(has "$media" "show the user each pair in this conversation, base then head")|$(has "$media" "keep the base's in a \`base/\` folder")"
 check "ship-pr shows the base screenshots beside the URLs it asks the user to sign off" "yes" \
-  "$(has "$ship" "beside them the base screenshots \`pr-media\` kept, for comparison")"
+  "$(has "$ship" "beside them the base screenshots from the \`base/\` folder \`pr-media\` or \`implement\` kept, for comparison (if there are none, such as for a new screen, say so)")"
 check "the pr-media skill captures desktop and mobile" "yes|yes" "$(has "$media" "1280")|$(has "$media" "375")"
 check "the pr-media skill records interactions with Playwright recordVideo" "yes" "$(has "$media" "recordVideo")"
 check "the pr-media skill turns the video into a GIF with ffmpeg" "yes" "$(has "$media" "ffmpeg")"
