@@ -97,10 +97,11 @@ build="$(section "$implement" "Phase 2")"
 in_build() { printf '%s' "$build" | grep -qiF -- "$1" && echo yes || echo no; }
 check "implement runs ui-design's Look and Critique steps when the diff touches UI" "yes|yes" \
   "$(in_build "If the diff touches UI")|$(in_build "\`ui-design\` skill's Look and Critique steps")"
-check "implement screenshots the base as well as the head" "yes" "$(in_build "at the base and at the head")"
+check "implement screenshots the base as well as the head" "yes|yes" "$(in_build "at the head")|$(in_build "the base's")"
 check "implement keeps the screenshots with the commit they show" "yes|yes" \
   "$(in_build "<scratch>/implement-<id>-screens/")|$(in_build "head.txt")"
-check "implement names the screenshots as pr-media does" "yes" "$(in_build "stay-card-after-1280.png")"
+check "implement names the head's screenshots as pr-media does, and keeps the base's apart" "yes|yes" \
+  "$(in_build "stay-card-1280.png")|$(in_build "the base's into its \`base/\` folder")"
 # ui-design owns the widths, when to skip the critique and its fix-and-retake
 # loop; implement defers to it rather than keeping a second copy (#96).
 check "implement leaves the widths, the critique's exemption and its loop to ui-design" "yes|no|no|no|no" \

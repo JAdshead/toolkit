@@ -1,6 +1,6 @@
 ---
 name: pr-media
-description: Put screenshots and interaction GIFs of a UI change inline in its pull request, so the owner can sign it off by looking. Captures each changed screen before and after, on desktop and mobile, records each changed interaction with Playwright, publishes the files to a hidden per-PR git ref that renders inline and stays as private as the repo, and writes a Screenshots section into the PR body. Use after opening or updating a pull request that changes UI, or when the user asks to add screenshots or a video to a PR.
+description: Put screenshots and interaction GIFs of a UI change inline in its pull request, so the owner can sign it off by looking. Captures each changed screen as it now looks, on desktop and mobile, records each changed interaction with Playwright, publishes the files to a hidden per-PR git ref that renders inline and stays as private as the repo, and writes a Screenshots section into the PR body. Use after opening or updating a pull request that changes UI, or when the user asks to add screenshots or a video to a PR.
 license: MIT
 metadata:
   tags: pull-request screenshots video ui sign-off
@@ -22,13 +22,13 @@ Exit 0: it changes views, components, templates, styles, copy or front-end scrip
 
 ## 2. Capture
 
-If the caller hands you screenshots whose `head.txt` is the PR's head (`implement` takes them with `ui-design` before the PR opens), attach those instead of capturing them again, and capture only what they lack, such as each changed interaction's GIF.
+If the caller hands you screenshots whose `head.txt` is the PR's head (`implement` takes them with `ui-design` before the PR opens), attach those instead of capturing them again (the head's only, never the `base/` folder), and capture only what they lack, such as each changed interaction's GIF.
 
 Capturing runs the PR's code. Before running its head, check `gh pr view <pr> --json isCrossRepository` and `gh api "repos/{owner}/{repo}/pulls/<pr>" --jq .author_association`: running it is fine when the PR is not from a fork and its author is `OWNER`, `MEMBER` or `COLLABORATOR`. Otherwise ask the user before running it.
 
-Run the app at the base branch and again at the PR's head, and for each changed screen and state take a screenshot before and after, at 1280 and 375 px wide, with the browser or Playwright tooling this session has. Name the files so they sort and say what they show, using only letters, digits, `.`, `_` and `-`: `stay-card-after-1280.png`.
+Attach only the new screenshots, never before-and-after pairs: a comparison is hard to read in a PR, and the owner signs off on how it looks now. Run the app at the PR's head, and for each changed screen and state take a screenshot at 1280 and 375 px wide, with the browser or Playwright tooling this session has. Name the files so they sort and say what they show, using only letters, digits, `.`, `_` and `-`: `stay-card-1280.png`.
 
-For the screenshots, `scripts/pr-media capture <spec.json>` does this with Playwright. Run it from a checkout whose `node_modules` has Playwright (it falls back to a global install), once against the base and once against the head:
+For the screenshots, `scripts/pr-media capture <spec.json>` does this with Playwright. Run it from a checkout whose `node_modules` has Playwright (it falls back to a global install), against the head:
 
 ```json
 {
@@ -36,7 +36,7 @@ For the screenshots, `scripts/pr-media capture <spec.json>` does this with Playw
   "out": "<scratch>/media",
   "signIn": { "path": "/users/sign_in", "clickFirst": ["#tab-password"], "fields": { "#user_email": "<test user>", "#user_password": "<test password>" }, "submit": "[type=submit]" },
   "widths": [1280, 375],
-  "shots": [{ "name": "stay-card-after", "path": "/stays/1", "crop": ".stay-card" }]
+  "shots": [{ "name": "stay-card", "path": "/stays/1", "crop": ".stay-card" }]
 }
 ```
 
@@ -60,7 +60,7 @@ From a checkout with a git remote for the PR's repo on github.com:
 scripts/pr-media attach <pr> <sha> <file>...
 ```
 
-`<sha>` is the full 40-character sha of the commit the "after" captures were taken at: the one you ran the app at (`git rev-parse HEAD` in that checkout), or, for screenshots a caller handed over, their `head.txt`. If the PR's head has moved since, attach exits 2 and changes nothing: capture again at the new head.
+`<sha>` is the full 40-character sha of the commit the captures were taken at: the one you ran the app at (`git rev-parse HEAD` in that checkout), or, for screenshots a caller handed over, their `head.txt`. If the PR's head has moved since, attach exits 2 and changes nothing: capture again at the new head.
 
 It pushes the files to `refs/pr-media/<pr>` on the remote whose URL is the PR's repo on github.com, where the links point (the repo `gh` names, over https or ssh, preferring `origin` when several are; an ssh URL's host counts as the host name `ssh -G` gives it, so an alias in ssh config for github.com, or for ssh.github.com, GitHub's ssh over the https port, works too; a mirror on another host never counts, nor does a remote with more than one URL), so a fork-style clone works when it has a remote for that repo. The media commit holds only the files given, and its message, `Media for PR <pr> at <sha>`, records the sha. It writes them, in the order given, into the PR body's Screenshots section, replacing the one an earlier attach wrote. Images and GIFs render inline; a video is a link, so pass each GIF before its video. The section opens with a `Head: <sha>` line. `ship-pr` asks for sign-off only on screenshots attached at the reviewed `<sha>` (section 4), so after any new commit, capture and attach again. Any error exits 2 and leaves the body as it was; report it.
 
