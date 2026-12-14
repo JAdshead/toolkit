@@ -49,6 +49,20 @@ check "the skill copies in the template when there is no DESIGN.md" "yes" \
   "$(has "$skill" "references/DESIGN.md")"
 check "the skill proposes two or three directions before building" "yes" \
   "$(has "$skill" "two or three genuinely different directions")"
+options="$(section "$skill" "2.")"
+in_options() { printf '%s' "$options" | grep -qiF -- "$1" && echo yes || echo no; }
+check "a noticeable change to an existing screen gets mocked-up options before building" "yes|yes" \
+  "$(in_options "noticeable change inside an existing look")|$(in_options "two or three options")"
+check "the options differ in structure, not styling" "yes" "$(in_options "differ in structure, not styling")"
+check "the options stay inside the project's design system" "yes" "$(in_options "only \`DESIGN.md\`'s systems")"
+check "the user picks an option before anything is built" "yes" "$(in_options "before building")"
+check "mock-ups avoid the banned defaults too" "yes" "$(in_options "Banned defaults")"
+check "the scope is said back before mocking" "yes" "$(in_options "which screens")"
+check "a small change still skips directions and options" "yes" "$(in_options "A small change")"
+check "changes inside an existing look no longer skip the step wholesale" "no" \
+  "$(in_options "Skip this for changes inside an existing look")"
+check "the description names the options" "yes" \
+  "$(sed -n 3p "$skill" | grep -qiF "mocked-up options" && echo yes || echo no)"
 look="$(section "$skill" "4.")"
 check "the look step screenshots at desktop width" "yes" \
   "$(printf '%s' "$look" | grep -qF "1280" && echo yes || echo no)"
