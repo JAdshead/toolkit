@@ -74,5 +74,26 @@ check "pr-media ships a capture command" "yes" "$(has "$media" "scripts/pr-media
 check "capture runs in a subagent that returns file paths" "yes" "$(has "$media" "subagent that returns")"
 check "the capture script never statics every element" "no" "$(grep -qF '*{position:static' "$root/shared/pr-media" && echo yes || echo no)"
 
+# Picking what to work on, and one session per group.
+check "with no focus, tackle-issues picks the top three" "yes" "$(in_section "$tackle" "## Arguments" "the top three")"
+check "everything open is still one word away" "yes" "$(in_section "$tackle" "## Arguments" "tackle issues all")"
+check "the pick ranks by urgency first" "yes" "$(in_section "$tackle" "## Phase 1" "most urgent")"
+check "the pick leaves out what an open pull request or a live session covers" "yes|yes" \
+  "$(in_section "$tackle" "## Phase 1" "open pull request")|$(in_section "$tackle" "## Phase 1" "live session")"
+check "each pick is shown in plain words, not a number and title alone" "yes" \
+  "$(in_section "$tackle" "## Phase 2" "never a number and title alone")"
+check "the user can swap in a runner-up" "yes" "$(in_section "$tackle" "## Phase 2" "next two in line")"
+check "groups can each run in their own session" "yes" "$(in_section "$tackle" "## One session per group" "one session per group")"
+check "sessions are offered only where the agent can start them" "yes" \
+  "$(in_section "$tackle" "## One session per group" "Where your agent can start separate sessions")"
+check "a session's brief stands on its own" "yes" "$(in_section "$tackle" "## One session per group" "stands on its own")"
+check "a one-issue group runs implement in its session" "yes" "$(in_section "$tackle" "## One session per group" "\`implement\` skill")"
+check "each session claims its own issues" "yes" "$(in_section "$tackle" "## One session per group" "claims its own issues")"
+check "no more than three sessions start at once" "yes" "$(in_section "$tackle" "## One session per group" "at most three")"
+check "the orchestrator stops once the sessions have started" "yes" \
+  "$(in_section "$tackle" "## One session per group" "Phases 3 to 8 do not run here")"
+check "the description says when to pick the next issues" "yes" "$(sed -n 3p "$tackle" | grep -qiF "what to work on next" && echo yes || echo no)"
+check "the README says tackle-issues picks the top three" "yes" "$(grep -F "| \`tackle-issues\` |" "$root/README.md" | grep -qiF "top three" && echo yes || echo no)"
+
 echo "$passes passed, $failures failed"
 [ "$failures" -eq 0 ]

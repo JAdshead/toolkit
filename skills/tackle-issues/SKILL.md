@@ -1,6 +1,6 @@
 ---
 name: tackle-issues
-description: Work through a batch of open GitHub issues end to end. Selects and filters issues, groups related ones into coherent pull requests, implements each group in its own git worktree, runs parallel specialist code reviews with a finite fix loop, verifies every subagent's output, and asks before pushing or merging anything. Use when the user asks to "tackle issues", "work through issues", "process GitHub issues", "batch implement issues", or "clear the backlog". Accepts an optional focus filter such as "calendar bugs", "P1 enhancements" or "tech-debt", and --resume to continue interrupted work.
+description: Work through a batch of open GitHub issues end to end. Picks the top three when no filter is given, or selects by a filter, groups related ones into coherent pull requests, implements each group in its own git worktree or, where the agent can start sessions, its own fresh session, runs parallel specialist code reviews with a finite fix loop, verifies every subagent's output, and asks before pushing or merging anything. Use when the user asks to "tackle issues", "work through issues", "process GitHub issues", "batch implement issues" or "clear the backlog", or asks what to work on next or for the top three issues. Accepts an optional focus filter such as "calendar bugs", "P1 enhancements" or "tech-debt", `all` for every open issue, and --resume to continue interrupted work.
 license: MIT
 metadata:
   tags: github issues pull-requests worktrees code-review automation
@@ -36,7 +36,8 @@ This skill works in any coding agent that can run shell commands and `gh` (Claud
 
 ## Arguments
 
-- `tackle issues` with no filter: all open, unassigned, implementable issues.
+- `tackle issues` with no filter: the top three open, unassigned, implementable issues (Phase 1 picks them).
+- `tackle issues all`: every open, unassigned, implementable issue.
 - `tackle issues <focus>`: filter by label or text, e.g. `calendar bugs`, `P1 enhancements`, `tech-debt test quality`.
 - `tackle issues --resume`: continue interrupted work (see Resume).
 
@@ -78,6 +79,16 @@ Exclude:
 - tracking issues (titles starting `Epic:`, labelled `epic`/`tracking`, or parents with open sub-issues, whose sub-issues are the work);
 - issues that need a decision rather than code (questions, open design discussions). List these separately so the user can see why they were skipped.
 
+### Pick the top three
+
+With no focus filter and no `all`, do not take everything: rank what is left and keep three.
+
+1. What the board's priority or the labels mark most urgent.
+2. Then what hurts users now or blocks other issues, before polish.
+3. Then the oldest.
+
+Leave out any issue that an open pull request or a live session already covers: check `gh pr list`, and your agent's list of sessions if it has one.
+
 ## Phase 2: Group into pull requests
 
 **Group together** issues that share a feature area or module, touch the same files, or are small related fixes that read well as one change.
@@ -85,6 +96,8 @@ Exclude:
 **Keep apart** issues that are unrelated, carry different risk (a risky migration next to a safe copy fix), are large on their own (roughly 500+ changed lines), or need different reviewers.
 
 Sub-issues of one parent usually make one group; don't mix sub-issues of different parents in one PR.
+
+After a pick, say each issue in plain words (what it is, who it hurts, why it made the top three), never a number and title alone, and name the next two in line so the user can swap one in.
 
 Order groups so independent, low-risk ones come first. With Agent claims, flag any group whose Area is already busy in another run (`scripts/board ... busy`) and suggest leaving it for later unless the user says otherwise. Present the plan and wait for confirmation:
 
@@ -104,6 +117,19 @@ Skipped: #<n> (needs a product decision), #<n> (epic)
 
 Proceed with this grouping?
 ```
+
+## One session per group
+
+A long batch runs one context out, and one stuck group holds up the rest. Where your agent can start separate sessions (Claude Code's desktop app can), offer one session per group at the Phase 2 confirmation whenever there is more than one group, and take it as given when the user asked for fresh sessions.
+
+On a yes, start one session per group, at most three at a time, or fewer where the project's rules limit open pull requests. Give each a brief that stands on its own:
+
+- the project in two lines, and what Phase 0 recorded
+- the group's issues: number, title, and each in a sentence of plain words
+- what to run: for one issue, the `implement` skill on it; for several, this skill from Phase 3 for that one group, already confirmed
+- the sibling groups and their issues, so it leaves their work alone
+
+Each session claims its own issues and asks the user for its own go-aheads. Report the sessions started, one line each, and any group left waiting for a free slot, then stop: Phases 3 to 8 do not run here.
 
 ## Phase 3: Claim issues and create worktrees
 
