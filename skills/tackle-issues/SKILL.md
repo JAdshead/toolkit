@@ -1,6 +1,6 @@
 ---
 name: tackle-issues
-description: Work through a batch of open GitHub issues end to end. Picks the top three when no filter is given, or selects by a filter, groups related ones into coherent pull requests, implements each group in its own git worktree or, where the agent can start sessions, its own fresh session, runs parallel specialist code reviews with a finite fix loop, verifies every subagent's output, and asks before pushing or merging anything. Use when the user asks to "tackle issues", "work through issues", "process GitHub issues", "batch implement issues" or "clear the backlog", or asks what to work on next or for the top three issues. Accepts an optional focus filter such as "calendar bugs", "P1 enhancements" or "tech-debt", `all` for every open issue, and --resume to continue interrupted work.
+description: Work through a batch of open GitHub issues end to end. Picks the top three when no filter is given, or selects by a filter, groups related ones into coherent pull requests, implements each group in its own git worktree, and in its own fresh session where the agent can start them, runs parallel specialist code reviews with a finite fix loop, verifies every subagent's output, and asks before pushing or merging anything. Use when the user asks to "tackle issues", "work through issues", "process GitHub issues", "batch implement issues" or "clear the backlog", or asks what to work on next or for the top three issues. Accepts an optional focus filter such as "calendar bugs", "P1 enhancements" or "tech-debt", `all` for every open issue, and --resume to continue interrupted work.
 license: MIT
 metadata:
   tags: github issues pull-requests worktrees code-review automation
@@ -14,7 +14,7 @@ Take a set of open GitHub issues from "open" to "pull request ready for a human"
 
 - **The orchestrator stays lean.** It selects, groups, delegates, verifies and asks. Heavy work (implementing, reviewing, fixing) goes to subagents when the agent supports them.
 - **Sequential within a group, isolated across groups.** Issues in one PR are implemented one after another on the same branch. Each group has its own worktree, so separate runs (or separate terminals) never touch the same files.
-- **Claim before you build.** Issues are claimed as soon as the user confirms the grouping, so a second run does not pick them up.
+- **Claim before you build.** Issues are claimed as soon as the user confirms the grouping, or, with one session per group, by each session before it builds, so a second run does not pick them up.
 - **Follow the repo's issue-tracking mode.** Simple (plain issues and labels) or project (a GitHub Project board). Find work, Claim, In review, Done and Release are the mode's operations from `references/issue-tracking.md`; settle the mode in Phase 0 from `references/issue-tracking-mode.md`. With Agent claims, those operations go through `scripts/board` under one agent id per PR group.
 - **Trust, but verify.** Every subagent report is checked against `git log` and `git diff` before it counts as done.
 - **Reviews end.** The review loop has a fixed exit rule, not "until nobody has anything to say".
@@ -77,6 +77,7 @@ Exclude:
 - issues with any assignee (claimed);
 - issues already claimed or in progress under the mode's rules;
 - tracking issues (titles starting `Epic:`, labelled `epic`/`tracking`, or parents with open sub-issues, whose sub-issues are the work);
+- issues that an open pull request or a live session already covers: check `gh pr list`, and your agent's list of sessions if it has one;
 - issues that need a decision rather than code (questions, open design discussions). List these separately so the user can see why they were skipped.
 
 ### Pick the top three
@@ -87,8 +88,6 @@ With no focus filter and no `all`, do not take everything: rank what is left and
 2. Then what hurts users now or blocks other issues, before polish.
 3. Then the oldest.
 
-Leave out any issue that an open pull request or a live session already covers: check `gh pr list`, and your agent's list of sessions if it has one.
-
 ## Phase 2: Group into pull requests
 
 **Group together** issues that share a feature area or module, touch the same files, or are small related fixes that read well as one change.
@@ -97,7 +96,7 @@ Leave out any issue that an open pull request or a live session already covers: 
 
 Sub-issues of one parent usually make one group; don't mix sub-issues of different parents in one PR.
 
-After a pick, say each issue in plain words (what it is, who it hurts, why it made the top three), never a number and title alone, and name the next two in line so the user can swap one in.
+Show every issue in plain words, never a number and title alone, and after a pick name the next two in line so the user can swap one in.
 
 Order groups so independent, low-risk ones come first. With Agent claims, flag any group whose Area is already busy in another run (`scripts/board ... busy`) and suggest leaving it for later unless the user says otherwise. Present the plan and wait for confirmation:
 
@@ -106,13 +105,17 @@ Order groups so independent, low-risk ones come first. With Agent claims, flag a
 
 ### PR 1: <theme>
 - #<n>: <title>
+  <plain words: what it is, who it hurts, and after a pick why it made the top three>
 - #<n>: <title>
+  <plain words: ...>
 Why together: same module / related fix
 
 ### PR 2: <theme>
 - #<n>: <title>
+  <plain words: ...>
 Why alone: higher risk, touches the data model
 
+Next in line: #<n> (<plain words>), #<n> (<plain words>)
 Skipped: #<n> (needs a product decision), #<n> (epic)
 
 Proceed with this grouping?
@@ -122,14 +125,14 @@ Proceed with this grouping?
 
 A long batch runs one context out, and one stuck group holds up the rest. Where your agent can start separate sessions (Claude Code's desktop app can), offer one session per group at the Phase 2 confirmation whenever there is more than one group, and take it as given when the user asked for fresh sessions.
 
-On a yes, start one session per group, at most three at a time, or fewer where the project's rules limit open pull requests. Give each a brief that stands on its own:
+On a yes, start one session per group, three at most. Give each a brief that stands on its own:
 
 - the project in two lines, and what Phase 0 recorded
-- the group's issues: number, title, and each in a sentence of plain words
+- the group's slug and issues: number, title, and each in a sentence of plain words
 - what to run: for one issue, the `implement` skill on it; for several, this skill from Phase 3 for that one group, already confirmed
 - the sibling groups and their issues, so it leaves their work alone
 
-Each session claims its own issues and asks the user for its own go-aheads. Report the sessions started, one line each, and any group left waiting for a free slot, then stop: Phases 3 to 8 do not run here.
+Each session claims its own issues and asks the user for its own go-aheads. Report the sessions started, one line each, and any group not started, for the user to run next, then stop: Phases 3 to 8 do not run here.
 
 ## Phase 3: Claim issues and create worktrees
 
@@ -232,6 +235,8 @@ Worktrees kept at: ~/.worktrees/<repo>/issues/...  (remove with `git worktree re
 1. List worktrees under `~/.worktrees/<repo>/issues/` and their commits ahead of the default branch.
 2. Match them to the mode's List my claims operation.
 3. Resume at Phase 4 (no commits yet), Phase 5 (commits but no PR) or Phase 7 (PR open). A resumed session has no MERGE verdict for the PR's current head: in Phase 7, run `ship-pr` (or `review-pr`) on the PR with no verdict, so the PR is reviewed.
+
+A group handed to its own session resumes there (`implement <id> --resume`).
 
 ## Errors
 

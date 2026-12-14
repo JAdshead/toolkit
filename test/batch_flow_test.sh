@@ -78,20 +78,33 @@ check "the capture script never statics every element" "no" "$(grep -qF '*{posit
 check "with no focus, tackle-issues picks the top three" "yes" "$(in_section "$tackle" "## Arguments" "the top three")"
 check "everything open is still one word away" "yes" "$(in_section "$tackle" "## Arguments" "tackle issues all")"
 check "the pick ranks by urgency first" "yes" "$(in_section "$tackle" "## Phase 1" "most urgent")"
-check "the pick leaves out what an open pull request or a live session covers" "yes|yes" \
-  "$(in_section "$tackle" "## Phase 1" "open pull request")|$(in_section "$tackle" "## Phase 1" "live session")"
-check "each pick is shown in plain words, not a number and title alone" "yes" \
-  "$(in_section "$tackle" "## Phase 2" "never a number and title alone")"
-check "the user can swap in a runner-up" "yes" "$(in_section "$tackle" "## Phase 2" "next two in line")"
-check "groups can each run in their own session" "yes" "$(in_section "$tackle" "## One session per group" "one session per group")"
+check "an open pull request or a live session excludes an issue on every run" "yes|yes|no" \
+  "$(section "$tackle" "Exclude:" | sed '/^### /,$d' | grep -qiF "open pull request" && echo yes || echo no)|$(section "$tackle" "Exclude:" | sed '/^### /,$d' | grep -qiF "live session" && echo yes || echo no)|$(in_section "$tackle" "### Pick the top three" "open pull request")"
+# The plan template's "## Proposed PR grouping" line starts a section of its own here.
+check "the plan shows each issue in plain words, not a number and title alone" "yes|yes" \
+  "$(in_section "$tackle" "## Phase 2" "never a number and title alone")|$(in_section "$tackle" "## Proposed PR grouping" "  <plain words:")"
+check "the user can swap in a runner-up" "yes|yes" \
+  "$(in_section "$tackle" "## Phase 2" "next two in line")|$(in_section "$tackle" "## Proposed PR grouping" "Next in line: #<n> (<plain words>), #<n> (<plain words>)")"
+check "groups can each run in their own session" "yes" "$(in_section "$tackle" "## One session per group" "start one session per group")"
 check "sessions are offered only where the agent can start them" "yes" \
   "$(in_section "$tackle" "## One session per group" "Where your agent can start separate sessions")"
 check "a session's brief stands on its own" "yes" "$(in_section "$tackle" "## One session per group" "stands on its own")"
+check "a session's brief gives the group's slug" "yes" "$(in_section "$tackle" "## One session per group" "the group's slug and issues")"
 check "a one-issue group runs implement in its session" "yes" "$(in_section "$tackle" "## One session per group" "\`implement\` skill")"
 check "each session claims its own issues" "yes" "$(in_section "$tackle" "## One session per group" "claims its own issues")"
-check "no more than three sessions start at once" "yes" "$(in_section "$tackle" "## One session per group" "at most three")"
+check "the claim principle covers sessions that claim their own" "yes" "$(in_section "$tackle" "## Principles" "by each session before it builds")"
+check "no more than three sessions start, and no queue is promised" "yes|no|no" \
+  "$(in_section "$tackle" "## One session per group" "three at most.")|$(in_section "$tackle" "## One session per group" "at a time")|$(in_section "$tackle" "## One session per group" "left waiting")"
+check "a group not started is reported for the user to run next" "yes" \
+  "$(in_section "$tackle" "## One session per group" "any group not started, for the user to run next")"
 check "the orchestrator stops once the sessions have started" "yes" \
   "$(in_section "$tackle" "## One session per group" "Phases 3 to 8 do not run here")"
+check "a group handed to a session resumes there" "yes" "$(in_section "$tackle" "## Resume" "\`implement <id> --resume\`")"
+check "the description puts each group in a worktree, and in a session where it can" "yes|no" \
+  "$(sed -n 3p "$tackle" | grep -qF "in its own git worktree, and in its own fresh session where the agent can start them" && echo yes || echo no)|$(sed -n 3p "$tackle" | grep -qF "worktree or" && echo yes || echo no)"
+check "the description stays under 1024 characters" "yes" "$([ "$(sed -n 3p "$tackle" | sed 's/^description: //' | wc -c)" -lt 1024 ] && echo yes || echo no)"
+check "the README puts each group in a worktree, and in a session where it can" "yes|no" \
+  "$(grep -F "| \`tackle-issues\` |" "$root/README.md" | grep -qF "in its own git worktree, and in its own fresh session where the agent can start them" && echo yes || echo no)|$(grep -F "| \`tackle-issues\` |" "$root/README.md" | grep -qF "worktree or" && echo yes || echo no)"
 check "the description says when to pick the next issues" "yes" "$(sed -n 3p "$tackle" | grep -qiF "what to work on next" && echo yes || echo no)"
 check "the README says tackle-issues picks the top three" "yes" "$(grep -F "| \`tackle-issues\` |" "$root/README.md" | grep -qiF "top three" && echo yes || echo no)"
 
