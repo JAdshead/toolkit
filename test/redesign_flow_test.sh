@@ -62,6 +62,9 @@ check "the final walk includes the heavy and old-data personas" "yes" "$(in_sect
 check "persona runs go through the persona-walk skill" "yes" "$(in_section "Persona runs" "\`persona-walk\` skill")"
 check "a persona never gets the inventory" "yes" "$(in_section "Persona runs" "never the inventory")"
 check "a persona never gets the other prototypes" "yes" "$(in_section "Persona runs" "never the other prototypes")"
+check "each stage keeps its own follow-up on friction" "yes" \
+  "$(in_section "Persona runs" "skip \`persona-walk\`'s offer of fixes and issues")"
+check "each walk writes to its own subfolder" "yes" "$(in_section "Persona runs" "one subfolder per walk")"
 
 check "ux-goal points whole-area redesigns to redesign-flow" "yes" \
   "$(has "$root/skills/ux-goal/SKILL.md" "\`redesign-flow\` skill")"

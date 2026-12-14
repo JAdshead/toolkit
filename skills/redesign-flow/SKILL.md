@@ -114,7 +114,8 @@ A goal that fails or needs a workaround is fixed now, in a follow-up pull reques
 
 ## Persona runs
 
-Every walk in stages 3, 4, 5, 8 and 9 is a walk from the `persona-walk` skill, with stage 1's personas and goals and this skill's output folder. Two things are this skill's own:
+Every walk in stages 3, 4, 5, 8 and 9 is a walk from the `persona-walk` skill, with stage 1's personas and goals and this skill's output folder, one subfolder per walk (`baseline/`, `prototypes-1/`, and so on). Three things are this skill's own:
 
 - Keep out of a persona's brief what only this skill has: never the inventory, never the other prototypes.
 - Compare what caught each persona's eye first on a screen with the journey of the design being walked (stage 1's for today's app, the prototype's or the mockup's own after that), and record each screen where they differ as friction.
+- What happens to the friction is each stage's own: skip `persona-walk`'s offer of fixes and issues.

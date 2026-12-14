@@ -40,13 +40,17 @@ check "personas come from the project's own file first" "yes" "$(in_section "$sk
 check "new personas are saved only on the user's yes" "yes" "$(in_section "$skill" "1. Frame" "offer to save")"
 check "a persona is what they know and their device, not a job title" "yes" \
   "$(in_section "$skill" "1. Frame" "never by job title alone")"
+check "a caller can bring more goals than three" "yes" \
+  "$(in_section "$skill" "1. Frame" "one to three, unless the caller brings its own")"
 check "each goal has an observable end state" "yes" "$(in_section "$skill" "1. Frame" "observable end state")"
 check "a persona walking a change is not told what changed" "yes" "$(in_section "$skill" "1. Frame" "what changed")"
 
 check "each persona is a fresh subagent with no source code" "yes" "$(in_section "$skill" "2. Walk" "never the source code")"
+check "a persona never gets the diff or the pull request's text" "yes" "$(in_section "$skill" "2. Walk" "the diff")"
 check "a persona gets none of the orchestrator's reasoning" "yes" "$(in_section "$skill" "2. Walk" "your reasoning")"
 check "each persona gets its own browser context" "yes" "$(in_section "$skill" "2. Walk" "own browser context")"
 check "the browser is sized to the persona's device" "yes" "$(in_section "$skill" "2. Walk" "persona's device")"
+check "personas run one after another without separate browsers" "yes" "$(in_section "$skill" "2. Walk" "one after another")"
 check "walks reuse ux-goal's give-up rule" "yes" "$(in_section "$skill" "2. Walk" "give-up rule")"
 check "the persona's description replaces ux-goal's first-time line" "yes" \
   "$(in_section "$skill" "2. Walk" "in place of \"using this app for the first time\"")"
@@ -58,6 +62,12 @@ check "the walk never uses real credentials or personal data" "yes" \
 
 check "the orchestrator sets the verdict" "yes" "$(in_section "$skill" "3. Report" "and set the verdict")"
 check "the report is one table of persona by goal" "yes" "$(in_section "$skill" "3. Report" "persona by goal")"
+check "no step reads a shortest path from the code" "yes" \
+  "$(in_section "$skill" "3. Report" "no shortest path is read from the code")"
+check "the report does not imply a shortest path in code" "no" \
+  "$(in_section "$skill" "3. Report" "no shortest path in code to compare with")"
+check "looking past what the goal needed next is friction" "yes" \
+  "$(in_section "$skill" "3. Report" "looked past what the goal needed next")"
 check "friction is ranked by what it cost" "yes" "$(in_section "$skill" "3. Report" "ranked by what it cost")"
 check "issues are filed only through ux-goal's confirmation step" "yes" \
   "$(in_section "$skill" "3. Report" "\`ux-goal\` step 6")"

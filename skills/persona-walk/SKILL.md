@@ -22,7 +22,7 @@ Write these down and show the user before the walk. Ask only for what you cannot
 
 - **What is walked:** today's app, a branch or pull request running locally, a prototype or a mockup, and the URL each persona starts at.
 - **Personas:** two to four. Use the project's own: `PERSONAS.md` at the repo root, or wherever its agent instructions say they are. If it has none, propose them from the project's docs, each described by what they know and the device they use, never by job title alone, and offer to save them as `PERSONAS.md` so the next walk meets the same people. Include a phone or a tablet when the app is used on one.
-- **Goals:** one to three things a user comes here to do, each in the user's words with an observable end state, as `ux-goal` step 1 defines one. For a change, pick the goals it touches, and never tell a persona what changed or why.
+- **Goals:** one to three, unless the caller brings its own: things a user comes here to do, each in the user's words with an observable end state, as `ux-goal` step 1 defines one. For a change, pick the goals it touches, and never tell a persona what changed or why.
 - **Output folder:** `persona-walk/<slug>/` at the repo root, for logs, screenshots and the report. Do not commit it.
 
 To compare two versions (before and after a change, or two prototypes), walk the same personas through the same goals on each.
@@ -40,12 +40,12 @@ Every walk follows the attempt in `ux-goal` step 2, with its give-up rule:
 
 ## 3. Report
 
-Check each end state yourself from the final page or a screenshot, and set the verdict (Completed, Completed with workaround, Failed) as `ux-goal` step 4 does. On a prototype or mockup there is no shortest path in code to compare with; compare against the path the design intends.
+Check each end state yourself from the final page or a screenshot, and set the verdict (Completed, Completed with workaround, Failed) as `ux-goal` step 4 does. A workaround is anything off the path the design intends; no shortest path is read from the code.
 
 Write `persona-walk-report.md` in the output folder:
 
 - one table of persona by goal, each cell the verdict and the ease score, with a column per version when two are compared
-- the friction ranked by what it cost, each with who hit it and the smallest fix. What every persona hit comes first.
+- the friction ranked by what it cost, each with who hit it and the smallest fix. What every persona hit comes first. Where a persona looked past what the goal needed next, that is friction too.
 
 Tell the user the table and the top three friction points, one line each.
 
