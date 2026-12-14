@@ -24,7 +24,7 @@ Show the user what it could look like before you build it, and build only what t
 - **A structural change inside an existing look** (a screen's layout, what it leads with, how an interaction works, a new component): mock up two or three options that differ in structure, not styling, using only `DESIGN.md`'s scales and tokens, and its components where one exists. Each is a screenshot of a static page on the app's real stylesheet, with one line on what it leads with and what it gives up. Mock-ups avoid the Banned defaults below, as built screens do.
 - **A small change** (a spacing, colour or copy fix): skip this step.
 
-Let the user pick one, or a mix, before building. If the design is already picked (an issue, spec or approved mock-up fixes it, as after `redesign-flow`), build that.
+Let the user pick one, or a mix, before building. If the design is already picked (an issue, spec, chosen prototype or approved mock-up fixes it, as in and after `redesign-flow`), build that.
 
 ## 3. Build
 
