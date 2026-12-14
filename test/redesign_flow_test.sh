@@ -59,14 +59,9 @@ check "the real app is walked at each switch-over slice" "yes" "$(in_section "8.
 check "the build uses implement and ship-pr" "yes" "$(in_section "8. Build" "\`implement\`")"
 check "the final walk includes the heavy and old-data personas" "yes" "$(in_section "9. Final walk" "heavy and old included")"
 
-check "persona runs are fresh subagents with no source code" "yes" "$(in_section "Persona runs" "never the source code")"
-check "each persona gets its own browser context" "yes" "$(in_section "Persona runs" "own browser context")"
-check "persona runs reuse ux-goal's give-up rule" "yes" "$(in_section "Persona runs" "give-up rule")"
-check "the persona's description replaces ux-goal's first-time line" "yes" \
-  "$(in_section "Persona runs" "in place of \"using this app for the first time\"")"
-check "the persona reports an outcome, not a verdict" "yes" "$(in_section "Persona runs" "ends each goal with the outcome")"
-check "the persona is not asked for a verdict" "no" "$(in_section "Persona runs" "ends each goal with a verdict")"
-check "the orchestrator sets the verdict" "yes" "$(in_section "Persona runs" "and set the verdict")"
+check "persona runs go through the persona-walk skill" "yes" "$(in_section "Persona runs" "\`persona-walk\` skill")"
+check "a persona never gets the inventory" "yes" "$(in_section "Persona runs" "never the inventory")"
+check "a persona never gets the other prototypes" "yes" "$(in_section "Persona runs" "never the other prototypes")"
 
 check "ux-goal points whole-area redesigns to redesign-flow" "yes" \
   "$(has "$root/skills/ux-goal/SKILL.md" "\`redesign-flow\` skill")"
