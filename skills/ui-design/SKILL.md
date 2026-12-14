@@ -1,6 +1,6 @@
 ---
 name: ui-design
-description: Build or restyle UI by looking at it. Follows the project's DESIGN.md (or starts one from a template), proposes two or three distinct directions with screenshots before a new look and two or three mocked-up options before a noticeable change to an existing screen, builds one screen at a time with every state, avoids banned AI-default styles, screenshots each state on desktop and mobile, and, unless the change is small and inside an existing look, has a fresh subagent critique the screenshots. Use when building, restyling or polishing a page, screen or component, or when the user says the UI looks generic or off.
+description: Build or restyle UI by looking at it. Follows the project's DESIGN.md (or starts one from a template), proposes two or three distinct directions with screenshots before a new look and two or three mocked-up options before a structural change to an existing screen, builds one screen at a time with every state, avoids banned AI-default styles, screenshots each state on desktop and mobile, and, unless the change is small and inside an existing look, has a fresh subagent critique the screenshots. Use when building, restyling or polishing a page, screen or component, or when the user says the UI looks generic or off.
 license: MIT
 metadata:
   tags: ui design frontend screenshots visual-review
@@ -21,10 +21,10 @@ For a small change inside an existing look (a spacing, colour or copy fix), with
 Show the user what it could look like before you build it, and build only what they pick. First say in one line what you take the work to cover: which screens, and whether the design system itself changes or only the screens that use it.
 
 - **A new look or a restyle:** propose two or three genuinely different directions (type, colour, density, layout), each with a screenshot of one key screen. Use the `ui-ux-pro-max` skill for palettes, font pairings and styles when it is available. Record the chosen direction in `DESIGN.md`.
-- **A noticeable change inside an existing look** (a screen's layout, what it leads with, how an interaction works, a new component): mock up two or three options that differ in structure, not styling, using only `DESIGN.md`'s systems. Each is a screenshot of the real screen or of a static page on the app's real stylesheet, with one line on what it leads with and what it gives up. Mock-ups avoid the Banned defaults below, as built screens do.
+- **A structural change inside an existing look** (a screen's layout, what it leads with, how an interaction works, a new component): mock up two or three options that differ in structure, not styling, using only `DESIGN.md`'s scales and tokens, and its components where one exists. Each is a screenshot of a static page on the app's real stylesheet, with one line on what it leads with and what it gives up. Mock-ups avoid the Banned defaults below, as built screens do.
 - **A small change** (a spacing, colour or copy fix): skip this step.
 
-Let the user pick one, or a mix, before building.
+Let the user pick one, or a mix, before building. If the design is already picked (an issue, spec or approved mock-up fixes it, as after `redesign-flow`), build that.
 
 ## 3. Build
 
