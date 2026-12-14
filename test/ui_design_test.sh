@@ -43,12 +43,34 @@ check "an init'd repo's rules say never call UI done unseen" "yes" \
 check "an init'd repo's rules point to the ui-design skill" "yes" "$(has "$agents" "\`ui-design\` skill")"
 check "an init'd repo's rules critique all but small changes inside an existing look, as the skill does" "yes" \
   "$(has "$agents" "critique all but small changes inside an existing look")"
+check "an init'd repo's rules name both things settled first: a direction, or options" "yes" \
+  "$(has "$agents" "(setting a new look's direction, or picking between options for a structural change, first)")"
 
 check "the skill ships a DESIGN.md template" "yes" "$([ -f "$template" ] && echo yes || echo no)"
 check "the skill copies in the template when there is no DESIGN.md" "yes" \
   "$(has "$skill" "references/DESIGN.md")"
 check "the skill proposes two or three directions before building" "yes" \
   "$(has "$skill" "two or three genuinely different directions")"
+options="$(section "$skill" "2.")"
+in_options() { printf '%s' "$options" | grep -qiF -- "$1" && echo yes || echo no; }
+check "a structural change inside an existing look gets mocked-up options before building" "yes|yes" \
+  "$(in_options "A structural change inside an existing look")|$(in_options "two or three options")"
+check "the options differ in structure, not styling" "yes" "$(in_options "differ in structure, not styling")"
+check "the options stay inside the project's design system" "yes" \
+  "$(in_options "only \`DESIGN.md\`'s scales and tokens, and its components where one exists")"
+check "the user picks an option before anything is built" "yes" \
+  "$(in_options "Let the user pick one, or a mix, before building")"
+check "a design already picked is built, not put to the user again" "yes" "$(in_options "If the design is already picked")"
+check "an option is mocked up on a static page, not built on the real screen" "yes|no" \
+  "$(in_options "Each is a screenshot of a static page on the app's real stylesheet")|$(in_options "of the real screen or")"
+check "mock-ups avoid the banned defaults too" "yes" "$(in_options "Banned defaults")"
+check "the scope is said back before mocking" "yes" \
+  "$(in_options "whether the design system itself changes")"
+check "a small change still skips directions and options" "yes" "$(in_options "A small change")"
+check "changes inside an existing look no longer skip the step wholesale" "no" \
+  "$(in_options "Skip this for changes inside an existing look")"
+check "the description names the options, for a structural change" "yes" \
+  "$(sed -n 3p "$skill" | grep -qiF "mocked-up options before a structural change to an existing screen" && echo yes || echo no)"
 look="$(section "$skill" "4.")"
 check "the look step screenshots at desktop width" "yes" \
   "$(printf '%s' "$look" | grep -qF "1280" && echo yes || echo no)"
