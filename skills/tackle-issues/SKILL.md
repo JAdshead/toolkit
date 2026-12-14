@@ -1,6 +1,6 @@
 ---
 name: tackle-issues
-description: Work through a batch of open GitHub issues end to end. Picks the top three when no filter is given, or selects by a filter, groups related ones into coherent pull requests, implements each group in its own git worktree, and in its own fresh session where the agent can start them, runs parallel specialist code reviews with a finite fix loop, verifies every subagent's output, and asks before pushing or merging anything. Use when the user asks to "tackle issues", "work through issues", "process GitHub issues", "batch implement issues" or "clear the backlog", or asks what to work on next or for the top three issues. Accepts an optional focus filter such as "calendar bugs", "P1 enhancements" or "tech-debt", `all` for every open issue, and --resume to continue interrupted work.
+description: Work through a batch of open GitHub issues end to end. Picks the top three when no filter is given, or selects by a filter, groups related ones into coherent pull requests, implements each group in its own git worktree, and offers a fresh session per group where the agent can start them, runs parallel specialist code reviews with a finite fix loop, verifies every subagent's output, and asks before pushing or merging anything. Use when the user asks to "tackle issues", "work through issues", "process GitHub issues", "batch implement issues" or "clear the backlog", or asks what to work on next or for the top three issues. Accepts an optional focus filter such as "calendar bugs", "P1 enhancements" or "tech-debt", `all` for every open issue, and --resume to continue interrupted work.
 license: MIT
 metadata:
   tags: github issues pull-requests worktrees code-review automation
@@ -236,7 +236,7 @@ Worktrees kept at: ~/.worktrees/<repo>/issues/...  (remove with `git worktree re
 2. Match them to the mode's List my claims operation.
 3. Resume at Phase 4 (no commits yet), Phase 5 (commits but no PR) or Phase 7 (PR open). A resumed session has no MERGE verdict for the PR's current head: in Phase 7, run `ship-pr` (or `review-pr`) on the PR with no verdict, so the PR is reviewed.
 
-A group handed to its own session resumes there (`implement <id> --resume`).
+A group handed to its own session resumes in that session: `implement <id> --resume` for a one-issue group, `tackle issues --resume` for a several-issue group.
 
 ## Errors
 

@@ -99,12 +99,13 @@ check "a group not started is reported for the user to run next" "yes" \
   "$(in_section "$tackle" "## One session per group" "any group not started, for the user to run next")"
 check "the orchestrator stops once the sessions have started" "yes" \
   "$(in_section "$tackle" "## One session per group" "Phases 3 to 8 do not run here")"
-check "a group handed to a session resumes there" "yes" "$(in_section "$tackle" "## Resume" "\`implement <id> --resume\`")"
+check "a group handed to a session resumes there, by the skill it ran" "yes|yes" \
+  "$(in_section "$tackle" "## Resume" "\`implement <id> --resume\` for a one-issue group")|$(in_section "$tackle" "## Resume" "\`tackle issues --resume\` for a several-issue group")"
 check "the description puts each group in a worktree, and in a session where it can" "yes|no" \
-  "$(sed -n 3p "$tackle" | grep -qF "in its own git worktree, and in its own fresh session where the agent can start them" && echo yes || echo no)|$(sed -n 3p "$tackle" | grep -qF "worktree or" && echo yes || echo no)"
+  "$(sed -n 3p "$tackle" | grep -qF "in its own git worktree, and offers a fresh session per group where the agent can start them" && echo yes || echo no)|$(sed -n 3p "$tackle" | grep -qF "worktree or" && echo yes || echo no)"
 check "the description stays under 1024 characters" "yes" "$([ "$(sed -n 3p "$tackle" | sed 's/^description: //' | wc -c)" -lt 1024 ] && echo yes || echo no)"
 check "the README puts each group in a worktree, and in a session where it can" "yes|no" \
-  "$(grep -F "| \`tackle-issues\` |" "$root/README.md" | grep -qF "in its own git worktree, and in its own fresh session where the agent can start them" && echo yes || echo no)|$(grep -F "| \`tackle-issues\` |" "$root/README.md" | grep -qF "worktree or" && echo yes || echo no)"
+  "$(grep -F "| \`tackle-issues\` |" "$root/README.md" | grep -qF "in its own git worktree, and offers a fresh session per group where the agent can start them" && echo yes || echo no)|$(grep -F "| \`tackle-issues\` |" "$root/README.md" | grep -qF "worktree or" && echo yes || echo no)"
 check "the description says when to pick the next issues" "yes" "$(sed -n 3p "$tackle" | grep -qiF "what to work on next" && echo yes || echo no)"
 check "the README says tackle-issues picks the top three" "yes" "$(grep -F "| \`tackle-issues\` |" "$root/README.md" | grep -qiF "top three" && echo yes || echo no)"
 
