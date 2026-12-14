@@ -45,7 +45,7 @@ Check each end state yourself from the final page or a screenshot, and set the v
 Write `persona-walk-report.md` in the output folder:
 
 - one table of persona by goal, each cell the verdict and the ease score, with a column per version when two are compared
-- the friction ranked by what it cost, each with who hit it and the smallest fix. What every persona hit comes first. Where a persona looked past what the goal needed next, that is friction too.
+- the friction ranked by what it cost, rated HIGH, MEDIUM or LOW as `ux-goal` step 4 does, each with who hit it and the smallest fix. What every persona hit comes first. Where a persona looked past what the goal needed next, that is friction too.
 
 Tell the user the table and the top three friction points, one line each.
 
